@@ -974,3 +974,13 @@ any Kotlin module. The libraries are 16 KB page-aligned (check with the NDK's `l
 to `0x4000`), which Android 15+ needs on 16 KB-page phones. Only arm64 is bundled; elsewhere `System.loadLibrary`
 throws, the read fails with `NATIVE_UNAVAILABLE` and the header keeps the sync age. The native code finds its Kotlin
 classes by JNI name, so the module's `consumer-rules.pro` keeps `com.fitbit.goldengate.bindings.**` from R8.
+
+## HealthKit on iOS
+
+The iOS build reads Apple Health with `@kingstinct/react-native-healthkit` 16 (Nitro modules, so it also needs
+`react-native-nitro-modules`; neither runs in Expo Go). Its config plugin adds the HealthKit entitlement, background
+delivery and `NSHealthShareUsageDescription`; `NSHealthUpdateUsageDescription: false` leaves out the write string
+because the iOS build writes nothing. Queries take `limit: 0` for "no limit" and a `filter.date` of `startDate` /
+`endDate`. HealthKit never says whether a read was granted (a denied type just returns no samples), so Pulse treats
+every type as granted once it has asked. The packages were added with `EXPO_OFFLINE=1 npx expo install`, which picks
+versions from `expo/bundledNativeModules.json` when the Expo API is unreachable.

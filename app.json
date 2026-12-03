@@ -3,7 +3,8 @@
     "name": "Pulse",
     "slug": "pulse",
     "platforms": [
-      "android"
+      "android",
+      "ios"
     ],
     "version": "0.5.0",
     "orientation": "portrait",
@@ -118,18 +119,58 @@
           "microphonePermission": false
         }
       ],
-      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it"] } }]
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "android": [
+              "en",
+              "de",
+              "fr",
+              "es",
+              "pt-BR",
+              "ru",
+              "pl",
+              "it"
+            ],
+            "ios": [
+              "en",
+              "de",
+              "fr",
+              "es",
+              "pt-BR",
+              "ru",
+              "pl",
+              "it"
+            ]
+          }
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Pulse reads your sleep, heart rate, HRV and activity from Apple Health to work out your scores on this iPhone. Nothing leaves the phone.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "8901b7ae-3c84-4057-9ef2-613ec7c4343e"
+      "router": {}
+    },
+    "ios": {
+      "bundleIdentifier": "com.ubaid.pulse",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
-    "owner": "adityajindals-team"
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }
