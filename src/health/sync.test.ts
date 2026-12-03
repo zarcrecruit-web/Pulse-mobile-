@@ -258,6 +258,33 @@ describe("syncHealthConnect re-import", () => {
     expect((await store.allExercises()).some((e) => e.id === "gone")).toBe(false);
   });
 
+  it("under Apple Health's change shim (one deletion every sync), a night no longer read leaves the store", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
+    // An unstaged in-bed night stored before Zepp wrote its staged one, which the overlap rule now drops from the read.
+    await store.upsertSessions([{ id: "in-bed", day: "2026-10-07", startTs: sec("2026-10-06T22:00:00Z"), endTs: sec("2026-10-07T07:30:00Z"), isMain: true, efficiency: null, minutesAsleep: 540, minutesAwake: 0, minutesDeep: null, minutesLight: null, minutesRem: null, source: "com.apple.health" } as never], []);
+    const later = new Date(NOW.getTime() + 15 * 60_000);
+    vi.mocked(getChanges).mockResolvedValue({ nextChangesToken: "apple", upsertionChanges: [{ record: { startTime: later.toISOString() } }], deletionChanges: [{ recordId: "apple" }], hasMore: false, changesTokenExpired: false } as never);
+    await syncHealthConnect(store, { timeZone: TZ, now: later, historyDays: 5 });
+    expect((await store.allSessions()).some((x) => x.id === "in-bed")).toBe(false);
+  });
+
+  it("a locked phone (Apple Health unreadable) fails the sync before anything stored is cleared", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    const { ensureInitialized } = await import("@/health/connect");
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
+    const before = { values: await store.dailyValues(), exercises: await store.allExercises(), sync: (await store.getSyncState()).lastSyncTs };
+    const later = new Date(NOW.getTime() + 15 * 60_000);
+    vi.mocked(getChanges).mockResolvedValue({ nextChangesToken: "apple", upsertionChanges: [], deletionChanges: [{ recordId: "apple" }], hasMore: false, changesTokenExpired: false } as never);
+    vi.mocked(ensureInitialized).mockRejectedValueOnce(new Error("healthLocked"));
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: later, historyDays: 5 })).rejects.toThrow("healthLocked");
+    expect(await store.dailyValues()).toEqual(before.values);
+    expect(await store.allExercises()).toEqual(before.exercises);
+    expect((await store.getSyncState()).lastSyncTs).toBe(before.sync);
+  });
+
   it("a deleted record Pulse holds reaches back to its day, however old", async () => {
     const { getChanges } = await import("react-native-health-connect");
     const store = await staleStore();

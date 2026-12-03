@@ -8,7 +8,7 @@ export type AppleSource = { bundleIdentifier: string; name: string };
 export type AppleSample = { uuid: string; startDate: Date; endDate: Date; source: AppleSource; quantity?: number; value?: number };
 
 /** An HKWorkout: `activityType` is HKWorkoutActivityType's raw value. */
-export type AppleWorkout = AppleSample & { activityType: number; activeKcal?: number; distanceM?: number };
+export type AppleWorkout = AppleSample & { activityType: number };
 
 /** HKCategoryValueSleepAnalysis. */
 export const APPLE_SLEEP = { inBed: 0, asleepUnspecified: 1, awake: 2, asleepCore: 3, asleepDeep: 4, asleepREM: 5 } as const;

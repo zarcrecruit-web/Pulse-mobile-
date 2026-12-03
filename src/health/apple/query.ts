@@ -1,6 +1,6 @@
 // HealthKit queries as Apple samples (src/health/apple/types.ts), for connect.ios.ts and the iOS HRV check. Imports the
 // native library, so only iOS code reaches it.
-import { queryCategorySamples, queryQuantitySamples, queryWorkoutSamples } from "@kingstinct/react-native-healthkit";
+import { isProtectedDataAvailableAsync, queryCategorySamples, queryQuantitySamples, queryWorkoutSamples } from "@kingstinct/react-native-healthkit";
 
 import type { Range } from "../connectShared";
 import type { AppleSample, AppleWorkout } from "./types";
@@ -16,7 +16,10 @@ const toSample = (r: Raw): AppleSample => ({
   value: r.value,
 });
 
-/** One identifier's samples in the range; a refused or failed query is read as none. */
+/**
+ * One identifier's samples in the range; a refused or failed query is read as none. A query that fails because the phone
+ * is locked throws instead: an empty read there would erase what the sync replaces.
+ */
 export async function query(kind: "quantity" | "category" | "workout", id: string, unit: string | undefined, range: Range, limit: number): Promise<AppleSample[]> {
   const filter = { date: { startDate: range.start, endDate: range.end } };
   try {
@@ -24,7 +27,8 @@ export async function query(kind: "quantity" | "category" | "workout", id: strin
     if (kind === "category") return ((await queryCategorySamples(id as never, { filter, limit, ascending: true } as never)) as unknown as Raw[]).map(toSample);
     const workouts = (await queryWorkoutSamples({ filter, limit, ascending: true } as never)) as unknown as (Raw & { workoutActivityType: number })[];
     return workouts.map((w): AppleWorkout => ({ ...toSample(w), activityType: Number(w.workoutActivityType) }));
-  } catch {
+  } catch (e) {
+    if (!(await isProtectedDataAvailableAsync().catch(() => true))) throw e;
     return [];
   }
 }

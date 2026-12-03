@@ -1,8 +1,8 @@
 // The iOS health module over a mocked HealthKit: the HRV gate, a refused query read as empty, the conversion, the
 // permission state HealthKit lets Pulse know, and the change feed that always re-reads.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { queryCategorySamples, queryQuantitySamples, requestAuthorization } from "@kingstinct/react-native-healthkit";
-import { askPermissions, getChanges, permissionState, readAll } from "./connect.ios";
+import { isProtectedDataAvailableAsync, queryCategorySamples, queryQuantitySamples, requestAuthorization } from "@kingstinct/react-native-healthkit";
+import { askPermissions, ensureInitialized, getChanges, permissionState, readAll } from "./connect.ios";
 import { READ_TYPES } from "./connectShared";
 import { APPLE_TYPES } from "./apple/convert";
 
@@ -13,6 +13,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.mock("@kingstinct/react-native-healthkit", () => ({
   isHealthDataAvailableAsync: vi.fn(async () => true),
+  isProtectedDataAvailableAsync: vi.fn(async () => true),
   requestAuthorization: vi.fn(async () => true),
   queryQuantitySamples: vi.fn(async () => []),
   queryCategorySamples: vi.fn(async () => []),
@@ -30,6 +31,7 @@ beforeEach(() => {
   quantity.mockResolvedValue([]);
   category.mockReset();
   category.mockResolvedValue([]);
+  vi.mocked(isProtectedDataAvailableAsync).mockResolvedValue(true);
 });
 
 describe("readAll", () => {
@@ -41,6 +43,12 @@ describe("readAll", () => {
   it("reads a refused query as empty", async () => {
     quantity.mockRejectedValue(new Error("Authorization not determined"));
     expect(await readAll("RestingHeartRate", day)).toEqual([]);
+  });
+
+  it("fails a read when the phone locks mid-sync instead of reading it as empty", async () => {
+    quantity.mockRejectedValue(new Error("Protected health data is inaccessible"));
+    vi.mocked(isProtectedDataAvailableAsync).mockResolvedValue(false);
+    await expect(readAll("RestingHeartRate", day)).rejects.toThrow();
   });
 
   it("converts steps through the Apple mapping, asking for the whole range with no limit", async () => {
@@ -63,6 +71,10 @@ describe("readAll", () => {
 });
 
 describe("permissions", () => {
+  it("are the mapped types missing before Pulse asks", async () => {
+    expect((await permissionState()).missing).toEqual(READ_TYPES.filter((t) => APPLE_TYPES[t]));
+  });
+
   it("are all missing before Pulse asks and every mapped type after", async () => {
     expect((await permissionState()).granted).toEqual([]);
     await askPermissions();
@@ -70,19 +82,32 @@ describe("permissions", () => {
     const state = await permissionState();
     const mapped = READ_TYPES.filter((t) => APPLE_TYPES[t]);
     expect(state.granted).toEqual(mapped);
-    expect(state.missing).toEqual(READ_TYPES.filter((t) => !APPLE_TYPES[t]));
+    // Types Apple Health has no mapping for are neither granted nor missing: no sheet could grant them.
+    expect(state.missing).toEqual([]);
+    expect(state.granted.length + state.missing.length).toBeLessThan(READ_TYPES.length);
     expect(state.history).toBe(true);
     expect(state.background).toBe(true);
   });
 });
 
+describe("ensureInitialized", () => {
+  it("fails while the phone is locked, so a background sync clears nothing and counts as failed", async () => {
+    vi.mocked(isProtectedDataAvailableAsync).mockResolvedValue(false);
+    await expect(ensureInitialized()).rejects.toThrow("healthLocked");
+    vi.mocked(isProtectedDataAvailableAsync).mockResolvedValue(true);
+    expect(await ensureInitialized()).toBe(true);
+  });
+});
+
 describe("getChanges", () => {
-  it("reports one change now and never expires, so every sync re-reads its recent window", async () => {
+  it("reports one change and one deletion now and never expires, so every sync replaces its recent window", async () => {
     const before = Date.now();
     const res = await getChanges({ changesToken: "apple" });
     expect(res.changesTokenExpired).toBe(false);
     expect(res.hasMore).toBe(false);
-    expect(res.deletionChanges).toEqual([]);
+    // A deletion makes sync.ts replace the window (clearImported, scores kept): a night or workout Apple Health no
+    // longer returns, or that the overlap rule now drops, leaves the store.
+    expect(res.deletionChanges).toHaveLength(1);
     const t = Date.parse((res.upsertionChanges[0].record as { startTime: string }).startTime);
     expect(t).toBeGreaterThanOrEqual(before);
     expect((await getChanges({ recordTypes: ["Steps"] })).nextChangesToken).toBe("apple");

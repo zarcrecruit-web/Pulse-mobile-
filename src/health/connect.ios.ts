@@ -2,7 +2,7 @@
 // fails tsc when they drift) but reads Apple Health, converting HealthKit samples into Health Connect's record shapes
 // (src/health/apple/convert.ts) so the import, pipeline and engine run unchanged. It writes nothing back.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { isHealthDataAvailableAsync, requestAuthorization } from "@kingstinct/react-native-healthkit";
+import { isHealthDataAvailableAsync, isProtectedDataAvailableAsync, requestAuthorization } from "@kingstinct/react-native-healthkit";
 import { Linking } from "react-native";
 import type { getChanges as hcGetChanges, RecordResult } from "react-native-health-connect";
 
@@ -22,23 +22,28 @@ export async function availability(): Promise<Availability> {
   return (await isHealthDataAvailableAsync().catch(() => false)) ? "available" : "unavailable";
 }
 
-/** HealthKit needs no client set-up. */
-export function ensureInitialized(): Promise<boolean> {
-  return Promise.resolve(true);
+/**
+ * HealthKit needs no client set-up, but it can't be read while the phone is locked (a background run usually is). sync.ts
+ * calls this before it clears or reads anything, so a locked run fails and leaves the store and lastSyncTs as they were.
+ */
+export async function ensureInitialized(): Promise<boolean> {
+  if (!(await isProtectedDataAvailableAsync().catch(() => true))) throw new Error("healthLocked");
+  return true;
 }
 
 const MAPPED = READ_TYPES.filter((t) => APPLE_TYPES[t] !== undefined);
 
 /**
  * HealthKit never tells an app whether a read was allowed (a refused type just returns nothing), so once Pulse has
- * asked, every type it reads on iOS counts as granted; the rest are missing. History has no 30-day cap and a closed
- * app may read when iOS wakes it.
+ * asked, every type it reads on iOS counts as granted. Types with no Apple mapping are neither granted nor missing: no
+ * sheet could grant them, so they must not keep the "more permissions" callout up. History has no 30-day cap and a
+ * closed app may read when iOS wakes it.
  */
 export async function permissionState(): Promise<PermissionState> {
   const asked = (await AsyncStorage.getItem(ASKED_KEY).catch(() => null)) === "1";
   return {
     granted: asked ? [...MAPPED] : [],
-    missing: asked ? READ_TYPES.filter((t) => !MAPPED.includes(t)) : [...READ_TYPES],
+    missing: asked ? [] : [...MAPPED],
     history: true,
     background: true,
   };
@@ -62,8 +67,10 @@ export async function openHealthConnectSettings(): Promise<void> {
 }
 
 /**
- * Apple Health has no change feed Pulse uses yet: every token is current and every read reports one change now, so a
- * sync never takes the "nothing changed" shortcut and re-reads from three days before the last sync (sync.ts).
+ * Apple Health has no change feed Pulse uses yet: every token is current and every read reports one change and one
+ * deletion now. So a sync never takes the "nothing changed" shortcut, re-reads from three days before the last sync,
+ * and replaces that window (sync.ts, replaceWindow): a night or workout Apple Health no longer returns, or that the
+ * sleep overlap rule now drops, leaves the store. The deletion's id matches no stored record.
  */
 export const getChanges = (async (req: { changesToken?: string }) =>
   req.changesToken === undefined
@@ -71,12 +78,12 @@ export const getChanges = (async (req: { changesToken?: string }) =>
     : {
         changesTokenExpired: false,
         hasMore: false,
-        deletionChanges: [],
+        deletionChanges: [{ recordId: "apple" }],
         nextChangesToken: "apple",
         upsertionChanges: [{ record: { startTime: new Date().toISOString() } }],
       }) as unknown as typeof hcGetChanges;
 
-/** iOS writes nothing back: a workout recorded in Pulse is not offered on iOS (src/lib/features.ts). */
+/** iOS writes nothing back: a workout recorded in Pulse is not offered on iOS (src/lib/platformFeatures.ts). */
 export async function exerciseWriteAllowed(_ask: boolean): Promise<boolean> {
   return false;
 }

@@ -141,11 +141,12 @@ the sum" rule applies.
   1. Use the values as-is (baselines are personal, so a consistent measure may still rank days correctly).
   2. Use them with a minimum-sample rule; nights below it get Recovery's "not enough data" reason.
   3. Mark Recovery/Stress unavailable for this source.
-- **Until that decision (designer's call):** on iOS, Apple HRV is imported and kept, but it does **not** reach the
-  engine. The engine today needs only one reading for Recovery (the nightly mean `Metrics.hrvMs`, built in
+- **Until that decision (designer's call):** on iOS, Apple HRV is not imported (the data check reads it directly), so it
+  does **not** reach the engine. The engine today needs only one reading for Recovery (the nightly mean `Metrics.hrvMs`, built in
   `mapMetricsSteps`) and blends every daytime reading into Stress, so there is no existing minimum to lean on. A
   source-level gate in the Apple import leaves `hrvMs` and the HRV samples passed to the pipeline empty, so Recovery,
-  Stress and HRV-derived extras (HRV status, illness signals, Recovery drivers) show their existing "no HRV" reasons.
+  HRV-derived extras (HRV status, illness signals, Recovery drivers) show their existing "no HRV" reasons; Stress
+  falls back to heart rate alone (its existing path when a day has no HRV).
   The gate is one flag, removed or changed when option 1, 2 or 3 is chosen. Option 2 would be new pipeline logic
   (a per-night minimum), sized in phase 3.
 
@@ -213,6 +214,17 @@ through i18n keys.
 - **Apple Developer Program: not yet enrolled.** Without it nothing can be installed on the iPhone (EAS cannot sign
   device builds with a free Apple ID, and free sideloading needs a Mac). Code, tests and bundle checks proceed in the
   meantime; the first install waits for enrollment.
+
+## Rulings made during the build
+
+- **No HealthKit change feed yet.** Anchored queries are deferred: the iOS `getChanges` shim reports one change and one
+  deletion every sync, so each sync re-reads from three days before the last one and replaces that window (the path
+  Health Connect deletions take). Nights and workouts Apple Health no longer returns, or that the sleep overlap rule now
+  drops, leave the store. Cost: no "nothing changed" shortcut, so every sync re-reads a few days of local HealthKit data.
+- **Locked phone.** HealthKit can't be read while the phone is locked. `ensureInitialized` on iOS throws `healthLocked`
+  before the sync clears or reads anything, and a query that fails while locked throws instead of reading as empty.
+- **Types Apple Health can't provide** (skin temperature, floors, hydration, nutrition, glucose, blood pressure, body
+  temperature, cycle tracking) are neither granted nor missing on iOS, so no permission callout asks for them.
 
 ## Open for the owner
 

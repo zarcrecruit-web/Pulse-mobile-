@@ -92,7 +92,8 @@ npx expo start --tunnel
 2. In **Pulse**: on the first screen, connect, and allow every Apple Health type.
 3. Open Zepp each morning so it pulls the night from the strap and writes it to Apple Health; then open Pulse.
 
-On iPhone, Recovery and Stress show "no HRV" for now, by design: Apple Health's HRV from the Helio is checked first.
+On iPhone, Recovery shows "no HRV" and Stress uses heart rate only for now, by design: Apple Health's HRV from the
+Helio is checked first.
 
 ## 7. Send the check after three nights
 

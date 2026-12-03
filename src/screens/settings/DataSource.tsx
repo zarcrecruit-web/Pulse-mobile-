@@ -77,7 +77,9 @@ function usePermissions(enabled: boolean) {
 function DataTypes({ perms }: { perms: PermissionState }) {
   const { t } = useTranslation("settings");
   const missing = perms.missing.length + (perms.history ? 0 : 1);
-  const rows = [...READ_TYPES.map((ty) => ({ key: ty, label: typeLabel(ty), ok: perms.granted.includes(ty) })), { key: "history", label: t("source.pastData"), ok: perms.history }];
+  // Types the source can never grant (on iOS, those with no Apple Health mapping) are in neither list and are not shown.
+  const shown = READ_TYPES.filter((ty) => perms.granted.includes(ty) || perms.missing.includes(ty));
+  const rows = [...shown.map((ty) => ({ key: ty, label: typeLabel(ty), ok: perms.granted.includes(ty) })), { key: "history", label: t("source.pastData"), ok: perms.history }];
   const summary = missing ? t("source.notAllowedCount", { count: missing }) : t("source.allAllowed");
   const [open, setOpen] = useState(missing > 0);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: withTiming(open ? "180deg" : "0deg", { duration: DURATION.base }) }] }), [open]);

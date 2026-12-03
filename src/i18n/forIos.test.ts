@@ -26,3 +26,30 @@ describe("forIos", () => {
     expect(input.a.b).toBe("Health Connect");
   });
 });
+
+describe("forIos and the band's app", () => {
+  it("names Zepp where the copy names Fitbit as the source, and leaves the Android-only Fitbit Air alone", () => {
+    const out = forIos({
+      a: "Pulse reads your Fitbit data from Health Connect.",
+      b: "Start or log the workout in the Fitbit app.",
+      c: "In Google Health, open your Fitbit Air › Connections.",
+    });
+    expect(out.a).toBe("Pulse reads your Zepp data from Apple Health.");
+    expect(out.b).toBe("Start or log the workout in the Zepp app.");
+    expect(out.c).toContain("Fitbit Air");
+  });
+
+  it("calls the device itself the band: Zepp is the app", () => {
+    const out = forIos({ a: "Measured by your Fitbit.", b: "Your Fitbit, scored every morning", c: "Until your Fitbit syncs, from your Fitbit’s heart rate." });
+    expect(out).toEqual({ a: "Measured by your band.", b: "Your band, scored every morning", c: "Until your band syncs, from your band’s heart rate." });
+  });
+
+  it("drops the claims that blood oxygen isn't shared, which Apple Health does share", () => {
+    const out = forIos({
+      note: "The morning reading from the Fitbit app (Google Health doesn’t share blood oxygen with Health Connect).",
+      rec: "There is no score rather than a guess. Blood oxygen is not used: Fitbit does not share it with Health Connect. Recovery is an estimate.",
+    });
+    expect(out.note).toBe("The morning reading from the Zepp app.");
+    expect(out.rec).toBe("There is no score rather than a guess. Blood oxygen is not used. Recovery is an estimate.");
+  });
+});
