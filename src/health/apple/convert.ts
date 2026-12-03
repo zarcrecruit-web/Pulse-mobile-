@@ -2,8 +2,9 @@
 // import, pipeline and engine. Pure: no native import (react-native-health-connect is referenced for its types only).
 import type { RecordResult } from "react-native-health-connect";
 
-import { SleepStageType } from "@/health/import";
-import { APPLE_SLEEP, type AppleSample } from "./types";
+import type { ReadType } from "@/health/connect";
+import { ExerciseType, SleepStageType, Vo2MaxMeasurementMethod, type ExerciseTypeName } from "@/health/import";
+import { APPLE_SLEEP, type AppleSample, type AppleWorkout } from "./types";
 
 const iso = (d: Date) => d.toISOString();
 
@@ -91,4 +92,99 @@ export function toHeartRate(samples: AppleSample[]): RecordResult<"HeartRate">[]
       endTime: iso(s.endDate),
       samples: [{ time: iso(s.startDate), beatsPerMinute: s.quantity as number }],
     }));
+}
+
+// ───────────────────────────── quantities and workouts ─────────────────────────────
+
+type AppleRead = { kind: "quantity" | "category" | "workout"; ids: string[]; unit?: string };
+
+/** HealthKit identifiers read for each Pulse ReadType, with the unit asked for; types absent here are not read on iOS. */
+export const APPLE_TYPES: Partial<Record<ReadType, AppleRead>> = {
+  SleepSession: { kind: "category", ids: ["HKCategoryTypeIdentifierSleepAnalysis"] },
+  HeartRate: { kind: "quantity", ids: ["HKQuantityTypeIdentifierHeartRate"], unit: "count/min" },
+  RestingHeartRate: { kind: "quantity", ids: ["HKQuantityTypeIdentifierRestingHeartRate"], unit: "count/min" },
+  // Apple Health keeps HRV as SDNN only; Zepp writes the Helio's there (src/health/apple/hrvPolicy.ts gates its use).
+  HeartRateVariabilityRmssd: { kind: "quantity", ids: ["HKQuantityTypeIdentifierHeartRateVariabilitySDNN"], unit: "ms" },
+  RespiratoryRate: { kind: "quantity", ids: ["HKQuantityTypeIdentifierRespiratoryRate"], unit: "count/min" },
+  OxygenSaturation: { kind: "quantity", ids: ["HKQuantityTypeIdentifierOxygenSaturation"], unit: "%" },
+  Steps: { kind: "quantity", ids: ["HKQuantityTypeIdentifierStepCount"], unit: "count" },
+  Distance: { kind: "quantity", ids: ["HKQuantityTypeIdentifierDistanceWalkingRunning"], unit: "m" },
+  ActiveCaloriesBurned: { kind: "quantity", ids: ["HKQuantityTypeIdentifierActiveEnergyBurned"], unit: "kcal" },
+  TotalCaloriesBurned: { kind: "quantity", ids: ["HKQuantityTypeIdentifierActiveEnergyBurned", "HKQuantityTypeIdentifierBasalEnergyBurned"], unit: "kcal" },
+  Vo2Max: { kind: "quantity", ids: ["HKQuantityTypeIdentifierVO2Max"], unit: "ml/(kg*min)" },
+  Weight: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyMass"], unit: "kg" },
+  BodyFat: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyFatPercentage"], unit: "%" },
+  ExerciseSession: { kind: "workout", ids: ["HKWorkoutTypeIdentifier"] },
+};
+
+/** HKWorkoutActivityType raw value → Pulse exercise; anything else is OTHER_WORKOUT. */
+export const APPLE_ACTIVITY: Record<number, ExerciseTypeName> = {
+  13: "BIKING",
+  16: "ELLIPTICAL",
+  20: "STRENGTH_TRAINING",
+  35: "ROWING_MACHINE",
+  37: "RUNNING",
+  46: "SWIMMING_POOL",
+  48: "TENNIS",
+  50: "STRENGTH_TRAINING",
+  52: "WALKING",
+  57: "YOGA",
+  63: "HIGH_INTENSITY_INTERVAL_TRAINING",
+};
+
+const energy = (kcal: number) => ({ inKilocalories: kcal, inCalories: kcal * 1000, inJoules: kcal * 4184, inKilojoules: kcal * 4.184 });
+const length = (m: number) => ({ inMeters: m, inKilometers: m / 1000, inMiles: m / 1609.344, inInches: m / 0.0254, inFeet: m / 0.3048 });
+const mass = (kg: number) => ({
+  inKilograms: kg,
+  inGrams: kg * 1000,
+  inMilligrams: kg * 1e6,
+  inMicrograms: kg * 1e9,
+  inOunces: kg * 35.27396195,
+  inPounds: kg * 2.20462262,
+});
+
+const instant = (s: AppleSample) => ({ metadata: metadataFor(s), time: iso(s.startDate) });
+const interval = (s: AppleSample) => ({ metadata: metadataFor(s), startTime: iso(s.startDate), endTime: iso(s.endDate) });
+
+/** Samples of `type`'s Apple identifiers (in APPLE_TYPES' units) as Health Connect records of that type. */
+export function convertFor<T extends ReadType>(type: T, samples: AppleSample[] | AppleWorkout[]): RecordResult<T>[] {
+  const qs = (samples as AppleSample[]).filter((s) => s.quantity !== undefined && Number.isFinite(s.quantity));
+  const q = (s: AppleSample) => s.quantity as number;
+  const out = (xs: unknown[]) => xs as RecordResult<T>[];
+  switch (type as ReadType) {
+    case "SleepSession":
+      return out(toSleepSessions(samples));
+    case "HeartRate":
+      return out(toHeartRate(samples));
+    case "RestingHeartRate":
+      return out(qs.map((s) => ({ ...instant(s), beatsPerMinute: q(s) })));
+    case "HeartRateVariabilityRmssd":
+      return out(qs.map((s) => ({ ...instant(s), heartRateVariabilityMillis: q(s) })));
+    case "RespiratoryRate":
+      return out(qs.map((s) => ({ ...instant(s), rate: q(s) })));
+    case "OxygenSaturation":
+      return out(qs.map((s) => ({ ...instant(s), percentage: q(s) * 100 })));
+    case "BodyFat":
+      return out(qs.map((s) => ({ ...instant(s), percentage: q(s) * 100 })));
+    case "Vo2Max":
+      return out(qs.map((s) => ({ ...instant(s), vo2MillilitersPerMinuteKilogram: q(s), measurementMethod: Vo2MaxMeasurementMethod.OTHER })));
+    case "Weight":
+      return out(qs.map((s) => ({ ...instant(s), weight: mass(q(s)) })));
+    case "Steps":
+      return out(qs.map((s) => ({ ...interval(s), count: q(s) })));
+    case "Distance":
+      return out(qs.map((s) => ({ ...interval(s), distance: length(q(s)) })));
+    case "ActiveCaloriesBurned":
+    case "TotalCaloriesBurned":
+      return out(qs.map((s) => ({ ...interval(s), energy: energy(q(s)) })));
+    case "ExerciseSession":
+      return out(
+        (samples as AppleWorkout[]).map((w) => {
+          // No title: the screens name an untitled workout from its type, in the person's language.
+          return { ...interval(w), exerciseType: ExerciseType[APPLE_ACTIVITY[w.activityType] ?? "OTHER_WORKOUT"] };
+        }),
+      );
+    default:
+      return [];
+  }
 }

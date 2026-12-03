@@ -1,9 +1,9 @@
 // Apple Health → Health Connect record shapes: plain sample objects, no native module.
 import { describe, expect, it } from "vitest";
 
-import { mapSleep, SleepStageType } from "@/health/import";
-import { toHeartRate, toSleepSessions } from "./convert";
-import { APPLE_SLEEP, type AppleSample } from "./types";
+import { ExerciseType, mapSleep, mapSteps, SleepStageType } from "@/health/import";
+import { APPLE_TYPES, convertFor, toHeartRate, toSleepSessions } from "./convert";
+import { APPLE_SLEEP, type AppleSample, type AppleWorkout } from "./types";
 
 const TZ = "Asia/Qatar"; // UTC+03:00, no daylight saving
 const at = (day: string, time: string) => new Date(`${day}T${time}+03:00`);
@@ -82,5 +82,62 @@ describe("toHeartRate", () => {
     expect(records[1].samples).toEqual([{ time: at("2026-12-01", "10:01:00").toISOString(), beatsPerMinute: 62 }]);
     expect(records[1].startTime).toBe(at("2026-12-01", "10:01:00").toISOString());
     expect(records[1].metadata?.dataOrigin).toBe("com.huami.watch");
+  });
+});
+
+describe("convertFor", () => {
+  const one = (q: number) => [sample(ZEPP, at("2026-12-01", "03:00:00"), at("2026-12-01", "03:00:00"), { quantity: q })];
+
+  it("turns an oxygen saturation fraction into percent", () => {
+    expect(convertFor("OxygenSaturation", one(0.97))[0].percentage).toBeCloseTo(97);
+  });
+
+  it("turns a body fat fraction into percent", () => {
+    expect(convertFor("BodyFat", one(0.18))[0].percentage).toBeCloseTo(18);
+  });
+
+  it("reads HRV from SDNN in milliseconds", () => {
+    expect(APPLE_TYPES.HeartRateVariabilityRmssd?.ids).toEqual(["HKQuantityTypeIdentifierHeartRateVariabilitySDNN"]);
+    expect(convertFor("HeartRateVariabilityRmssd", one(42))[0].heartRateVariabilityMillis).toBe(42);
+  });
+
+  it("keeps each source's steps so the minute takes the larger, not the sum", () => {
+    const iphone = { bundleIdentifier: "com.apple.health.3F2A", name: "iPhone" };
+    const t0 = at("2026-12-01", "09:00:00");
+    const t1 = at("2026-12-01", "09:01:00");
+    const records = convertFor("Steps", [sample(iphone, t0, t1, { quantity: 80 }), sample(ZEPP, t0, t1, { quantity: 95 })]);
+    expect(new Set(records.map((r) => r.metadata?.dataOrigin)).size).toBe(2);
+    const minutes = mapSteps(records);
+    expect(minutes).toHaveLength(1);
+    expect(minutes[0].v).toBe(95);
+  });
+
+  it("carries energy in kilocalories and distance in metres", () => {
+    const kcal = convertFor("ActiveCaloriesBurned", one(120))[0].energy;
+    expect(kcal.inKilocalories).toBe(120);
+    expect(kcal.inCalories).toBe(120_000);
+    const m = convertFor("Distance", one(1500))[0].distance;
+    expect(m.inMeters).toBe(1500);
+    expect(m.inKilometers).toBeCloseTo(1.5);
+  });
+
+  it("carries weight in kilograms and keeps the scalar vitals as they are", () => {
+    expect(convertFor("Weight", one(72.5))[0].weight.inKilograms).toBe(72.5);
+    expect(convertFor("RestingHeartRate", one(54))[0].beatsPerMinute).toBe(54);
+    expect(convertFor("RespiratoryRate", one(14.5))[0].rate).toBe(14.5);
+    expect(convertFor("Vo2Max", one(44))[0].vo2MillilitersPerMinuteKilogram).toBe(44);
+  });
+
+  it("maps workout activity types", () => {
+    const w = (activityType: number): AppleWorkout => ({ ...sample(ZEPP, at("2026-12-01", "07:00:00"), at("2026-12-01", "07:40:00")), activityType });
+    const [run, other] = convertFor("ExerciseSession", [w(37), w(9999)]);
+    expect(run.exerciseType).toBe(ExerciseType.RUNNING);
+    expect(other.exerciseType).toBe(ExerciseType.OTHER_WORKOUT);
+    expect(run.title).toBeUndefined();
+  });
+
+  it("returns nothing for a type with no Apple mapping", () => {
+    expect(APPLE_TYPES.Hydration).toBeUndefined();
+    expect(convertFor("Hydration", one(1))).toEqual([]);
   });
 });
