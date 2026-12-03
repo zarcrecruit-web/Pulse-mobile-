@@ -37,6 +37,7 @@ import { CardButtonLink } from "@/screens/home/parts"
 import { GoalsCard } from "@/screens/goals/Goals"
 import { chartHref } from "@/screens/chart/href"
 import { WeeklyPlanCard } from "@/screens/goals/WeeklyPlan"
+import { platformFeatures } from "@/lib/platformFeatures";
 
 /** Weekly Trends in the reference app's order (strain-25..38). */
 const WEEKLY: readonly TrendViewKey[] = ["strain", "zones13", "zones45", "steps", "calories", "strength"]
@@ -111,7 +112,7 @@ export function StrainScreen() {
             <EmptyState body={tr("screen.noActivities")} />
           )}
           {/* Strain Coach on the band's live heart rate (/workout-live), today only, as halo's activities card. */}
-          {vm.isToday && <CardButtonLink href="/workout-live" icon={Activity} label={tr("screen.liveWorkout")} className="mt-3" />}
+          {vm.isToday && platformFeatures.workoutRecording && <CardButtonLink href="/workout-live" icon={Activity} label={tr("screen.liveWorkout")} className="mt-3" />}
         </SectionShell>,
       ]}
       footer={<WeeklyTrends cards={weekly} d={d} today={today} />}

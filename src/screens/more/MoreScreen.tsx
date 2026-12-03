@@ -13,13 +13,14 @@ import { PageShell } from "@/ui/shells/PageShell";
 import { useScreen } from "../useScreen";
 import { About } from "./About";
 import { SCORE_DOCS } from "./howItWorksContent";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 /** Each part of Settings is a row here, as the reference app's "Account & settings". Notifications sit under App. */
 const settingsRows = (): LinkListRow[] => [
   { icon: UserRound, label: i18n.t("more:row.profile"), href: "/settings?s=profile" },
   { icon: Plug, label: i18n.t("more:row.dataSource"), href: "/settings?s=source" },
   { icon: Palette, label: i18n.t("more:row.app"), href: "/settings?s=app" },
-  { icon: Bluetooth, label: i18n.t("more:row.liveHeartRate"), href: "/settings?s=live" },
+  ...(platformFeatures.liveHeartRate ? [{ icon: Bluetooth, label: i18n.t("more:row.liveHeartRate"), href: "/settings?s=live" }] : []),
   { icon: BotMessageSquare, label: i18n.t("more:row.coach"), href: "/coach/settings" },
   { icon: Target, label: i18n.t("more:row.goals"), href: "/settings?s=goals" },
 ];
@@ -28,7 +29,7 @@ const settingsRows = (): LinkListRow[] => [
 const liveLinks = (): LinkListRow[] => [
   { icon: Wind, label: i18n.t("more:row.breathe"), description: i18n.t("more:row.breatheHint"), href: "/breathe" },
   { icon: Activity, label: i18n.t("more:row.liveWorkout"), description: i18n.t("more:row.liveWorkoutHint"), href: "/workout-live" },
-];
+].filter((r) => platformFeatures.workoutRecording || r.href !== "/workout-live");
 
 /** The More tab's key; Home prefetches it with getMore. */
 export const MORE_KEY = ["more"] as const;

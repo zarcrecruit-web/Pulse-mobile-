@@ -14,6 +14,7 @@ import { ring } from "../shadow";
 import { useTheme } from "../theme";
 import { useShellSync, type ShellSync } from "./ShellStatus";
 import { Press } from "../Press";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 /** The web's syncView (TopBar.tsx): the dot's colour and the spoken label for a sync state. */
 function syncView(s: ShellSync, now: number): { dot: string; label: string } {
@@ -51,7 +52,8 @@ export function SyncStatus({ hideText = false }: { hideText?: boolean }) {
   const s = useShellSync();
   const now = useMinute();
   const { c } = useTheme();
-  const battery = shownBattery(useAirBattery(), now);
+  const air = useAirBattery();
+  const battery = platformFeatures.fitbitAir ? shownBattery(air, now) : null;
   if (!s) return null;
   const v = syncView(s, now);
   const short = battery ? FORMATS.pct(battery.percent) : s.sync.lastSuccessAt ? agoShort(s.sync.lastSuccessAt, now) : "";

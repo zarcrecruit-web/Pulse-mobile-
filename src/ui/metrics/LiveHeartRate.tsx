@@ -15,6 +15,7 @@ import { Icon } from "../Icon";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
 import { Sparkline } from "./Sparkline";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 const clampBpm = (bpm: number) => Math.min(220, Math.max(30, bpm || 60));
 
@@ -94,6 +95,7 @@ export function LiveTrace({ history, height = 88 }: { history: { t: number; bpm:
 export function GoLiveButton({ status, onPress, disabled, className }: { status: LiveStatus; onPress: () => void; disabled?: boolean; className?: string }) {
   const { c } = useTheme();
   const { t } = useTranslation("ui");
+  if (!platformFeatures.liveHeartRate) return null;
   const busy = status === "connecting" || status === "scanning" || status === "lost";
   const label = status === "connecting" ? t("live.connecting") : status === "scanning" ? t("live.searching") : status === "lost" ? t("live.reconnecting") : t("live.goLive");
   return (

@@ -12,6 +12,7 @@ import { ActivityCard, type ActivityKind } from "@/ui/metrics/ActivityCard";
 import { activityName } from "../workout/activityKit";
 import { strainSetupOf } from "../workout/LiveActivityScreen";
 import { CardButtonLink } from "./parts";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 const KIND: Record<WorkoutType, ActivityKind> = { walk: "walk", run: "run", cycle: "ride", strength: "strength", hiit: "workout", other: "workout" };
 
@@ -19,6 +20,7 @@ const KIND: Record<WorkoutType, ActivityKind> = { walk: "walk", run: "run", cycl
 export function StartActivityButton() {
   const { t } = useTranslation("workouts");
   const state = useSyncExternalStore(workoutRecorder.subscribe, workoutRecorder.getSnapshot, workoutRecorder.getSnapshot);
+  if (!platformFeatures.workoutRecording) return null;
   return <CardButtonLink href={state.active ? "/workout/live" : "/workout/start"} icon={Timer} label={t(state.active ? "home.resume" : "home.start")} className="min-w-0 flex-1 px-3" compact />;
 }
 

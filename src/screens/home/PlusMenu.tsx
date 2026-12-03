@@ -17,6 +17,7 @@ import { useState } from "react";
 import { ADD_ACTIVITY_INFO } from "../_lib/info";
 import { Press } from "@/ui/Press";
 import { push } from "@/ui/navigate";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 /** The ~34 pt white key with a soft top light; the hit area grows to 44 px without moving it. */
 export function PlusKey({ label }: { label: string }) {
@@ -48,10 +49,12 @@ export function PlusPage({ label }: { label: string }) {
     <TaskPage title={label}>
       <View accessibilityRole="menu">
         {/* Start activity first, as WHOOP's menu: replaces the menu with the start screen. */}
-        <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace("/workout-live" as Href)} className={item}>
-          <Icon icon={Timer} size={20} tone="foreground-secondary" strokeWidth={1.75} />
-          <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("workouts:home.start")}</Text>
-        </Press>
+        {platformFeatures.workoutRecording && (
+          <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace("/workout-live" as Href)} className={item}>
+            <Icon icon={Timer} size={20} tone="foreground-secondary" strokeWidth={1.75} />
+            <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("workouts:home.start")}</Text>
+          </Press>
+        )}
         <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => setInfo(true)} className={item}>
           <Icon icon={Plus} size={20} tone="foreground-secondary" strokeWidth={1.75} />
           <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("activities.add")}</Text>

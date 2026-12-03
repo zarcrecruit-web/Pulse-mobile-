@@ -23,6 +23,7 @@ import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { WidgetSettings } from "./WidgetSettings";
 import { ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SelectRow, SmallButton, SwitchRow, type SelectOption } from "./controls";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 // The labels resolve when a row draws (never at import), so a language switch reaches them.
 const themes = (): SelectOption<Theme>[] => [
@@ -172,8 +173,8 @@ export function AppSettings() {
       <SectionShell variant="card" title={t("app.display")}>
         <DisplayRows initialTheme={theme} />
       </SectionShell>
-      <WidgetSettings />
-      <Updates />
+      {platformFeatures.widgets && <WidgetSettings />}
+      {platformFeatures.appUpdates && <Updates />}
       <Privacy />
       <LinkList title={t("app.group")} rows={[{ icon: Bell, label: t("app.notificationsLink"), href: "/settings?s=notifications" }]} />
     </>

@@ -25,6 +25,7 @@ import { HeartbeatMark } from "./HeartbeatMark";
 import { ProfileForm, SaveButton } from "./ProfileForm";
 import { cn } from "@/ui/cn";
 import { BAR_CORNERS } from "@/ui/radius";
+import { platformFeatures } from "@/lib/platformFeatures";
 
 type Step = "welcome" | "profile" | "connect";
 
@@ -92,7 +93,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
             )}
             <ConnectButton onPress={onConnect} />
             <TextButton label={t("welcome.exploreSample")} onPress={explore} />
-            <TextButton label={i18n.t("workouts:recorder.start")} onPress={() => push("/workout-live")} />
+            {platformFeatures.workoutRecording && <TextButton label={i18n.t("workouts:recorder.start")} onPress={() => push("/workout-live")} />}
             <View className="mt-2 flex-row items-center justify-center gap-1.5">
               <Icon icon={Lock} size={13} tone="muted-foreground" strokeWidth={2} />
               <Text className="text-[13px] leading-[18px] text-muted-foreground">{t("welcome.private")}</Text>
