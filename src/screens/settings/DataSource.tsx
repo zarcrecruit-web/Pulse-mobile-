@@ -9,6 +9,7 @@ import { AppState, Pressable, Share, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { Check, ChevronDown, Minus, RefreshCw, TriangleAlert } from "lucide-react-native";
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
+import { appleHrvReport } from "@/health/apple/runHrvCheck";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
 import { ago } from "@/lib/format";
@@ -216,8 +217,10 @@ export function DataSource({ now }: { now: number }) {
   const dataCheck = async () => {
     setChecking(true);
     try {
-      const { text } = await runDataCheck(appStore(), { timeZone: appState().profile?.timeZone ?? "UTC" });
-      await Share.share({ message: text, title: t("source.checkShareTitle") });
+      const timeZone = appState().profile?.timeZone ?? "UTC";
+      const { text } = await runDataCheck(appStore(), { timeZone });
+      const hrv = await appleHrvReport(timeZone);
+      await Share.share({ message: hrv ? `${hrv}\n\n${text}` : text, title: t("source.checkShareTitle") });
     } catch {
       toast.error(t("source.checkFailed"));
     }

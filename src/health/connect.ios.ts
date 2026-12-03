@@ -2,19 +2,14 @@
 // fails tsc when they drift) but reads Apple Health, converting HealthKit samples into Health Connect's record shapes
 // (src/health/apple/convert.ts) so the import, pipeline and engine run unchanged. It writes nothing back.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  isHealthDataAvailableAsync,
-  queryCategorySamples,
-  queryQuantitySamples,
-  queryWorkoutSamples,
-  requestAuthorization,
-} from "@kingstinct/react-native-healthkit";
+import { isHealthDataAvailableAsync, requestAuthorization } from "@kingstinct/react-native-healthkit";
 import { Linking } from "react-native";
 import type { getChanges as hcGetChanges, RecordResult } from "react-native-health-connect";
 
 import { APPLE_TYPES, convertFor } from "./apple/convert";
 import { APPLE_HRV_FOR_SCORING } from "./apple/hrvPolicy";
-import type { AppleSample, AppleWorkout } from "./apple/types";
+import { query } from "./apple/query";
+import type { AppleSample } from "./apple/types";
 import { READ_TYPES, type Availability, type PermissionState, type Range, type ReadOptions, type ReadType } from "./connectShared";
 
 export { READ_TYPES, skippedTypes, skippedWarning } from "./connectShared";
@@ -91,30 +86,6 @@ export async function saveExercise(_w: { clientRecordId: string; start: number; 
 }
 
 export async function deleteExercise(_id: string): Promise<void> {}
-
-type Raw = { uuid: string; startDate: Date; endDate: Date; quantity?: number; value?: number; sourceRevision?: { source?: { bundleIdentifier?: string; name?: string } } };
-
-const toSample = (r: Raw): AppleSample => ({
-  uuid: r.uuid,
-  startDate: new Date(r.startDate),
-  endDate: new Date(r.endDate),
-  source: { bundleIdentifier: r.sourceRevision?.source?.bundleIdentifier ?? "unknown", name: r.sourceRevision?.source?.name ?? "" },
-  quantity: r.quantity,
-  value: r.value,
-});
-
-/** One identifier's samples in the range; a refused or failed query is read as none. */
-async function query(kind: "quantity" | "category" | "workout", id: string, unit: string | undefined, range: Range, limit: number): Promise<AppleSample[]> {
-  const filter = { date: { startDate: range.start, endDate: range.end } };
-  try {
-    if (kind === "quantity") return ((await queryQuantitySamples(id as never, { filter, limit, ascending: true, unit } as never)) as unknown as Raw[]).map(toSample);
-    if (kind === "category") return ((await queryCategorySamples(id as never, { filter, limit, ascending: true } as never)) as unknown as Raw[]).map(toSample);
-    const workouts = (await queryWorkoutSamples({ filter, limit, ascending: true } as never)) as unknown as (Raw & { workoutActivityType: number })[];
-    return workouts.map((w): AppleWorkout => ({ ...toSample(w), activityType: Number(w.workoutActivityType) }));
-  } catch {
-    return [];
-  }
-}
 
 async function samplesOf(type: ReadType, range: Range, limit: number): Promise<AppleSample[]> {
   const read = APPLE_TYPES[type];

@@ -1,0 +1,31 @@
+// HealthKit queries as Apple samples (src/health/apple/types.ts), for connect.ios.ts and the iOS HRV check. Imports the
+// native library, so only iOS code reaches it.
+import { queryCategorySamples, queryQuantitySamples, queryWorkoutSamples } from "@kingstinct/react-native-healthkit";
+
+import type { Range } from "../connectShared";
+import type { AppleSample, AppleWorkout } from "./types";
+
+type Raw = { uuid: string; startDate: Date; endDate: Date; quantity?: number; value?: number; sourceRevision?: { source?: { bundleIdentifier?: string; name?: string } } };
+
+const toSample = (r: Raw): AppleSample => ({
+  uuid: r.uuid,
+  startDate: new Date(r.startDate),
+  endDate: new Date(r.endDate),
+  source: { bundleIdentifier: r.sourceRevision?.source?.bundleIdentifier ?? "unknown", name: r.sourceRevision?.source?.name ?? "" },
+  quantity: r.quantity,
+  value: r.value,
+});
+
+/** One identifier's samples in the range; a refused or failed query is read as none. */
+export async function query(kind: "quantity" | "category" | "workout", id: string, unit: string | undefined, range: Range, limit: number): Promise<AppleSample[]> {
+  const filter = { date: { startDate: range.start, endDate: range.end } };
+  try {
+    if (kind === "quantity") return ((await queryQuantitySamples(id as never, { filter, limit, ascending: true, unit } as never)) as unknown as Raw[]).map(toSample);
+    if (kind === "category") return ((await queryCategorySamples(id as never, { filter, limit, ascending: true } as never)) as unknown as Raw[]).map(toSample);
+    const workouts = (await queryWorkoutSamples({ filter, limit, ascending: true } as never)) as unknown as (Raw & { workoutActivityType: number })[];
+    return workouts.map((w): AppleWorkout => ({ ...toSample(w), activityType: Number(w.workoutActivityType) }));
+  } catch {
+    return [];
+  }
+}
+
