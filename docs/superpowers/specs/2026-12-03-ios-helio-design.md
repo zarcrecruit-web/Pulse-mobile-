@@ -200,6 +200,17 @@ through i18n keys.
 - Guards needed for each config plugin and local module on iOS.
 - Data-check screen layout (it may reuse the existing data check in `src/health/dataCheck.ts`).
 
+## Owner's setup (decided 2026-12-03)
+
+- **iPhone only, no computer.** No development client loop. The plan uses EAS `preview` (internal distribution)
+  builds plus **EAS Update** (`expo-updates`, an iOS channel) so JS-only changes reach the installed app without a new
+  cloud build; native or config changes still need a rebuild. Every EAS / Apple step that needs the owner's sign-in
+  (Apple 2FA, `eas init`, `eas device:create` opened on the iPhone, `eas credentials`) is an owner checkpoint in the
+  plan, run by the builder from a cloud session with the owner's Expo token where possible.
+- **Apple Developer Program: not yet enrolled.** Without it nothing can be installed on the iPhone (EAS cannot sign
+  device builds with a free Apple ID, and free sideloading needs a Mac). Code, tests and bundle checks proceed in the
+  meantime; the first install waits for enrollment.
+
 ## Open for the owner
 
 - Bundle identifier and the Expo account / Apple Developer account to use.
