@@ -3,9 +3,9 @@
 // heart rate and steps are read one local day at a time and written as they come, so a 180-day first sync
 // never holds more than a day of samples.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getChanges, type RecordResult } from "react-native-health-connect";
+import type { RecordResult } from "react-native-health-connect";
 import { readAhead } from "@/lib/ahead";
-import { READ_TYPES, ensureInitialized, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
+import { READ_TYPES, ensureInitialized, getChanges, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
 import { deriveDayExtras, restingHrOn, type Interval } from "@/health/derive";
 import {
   createBloodPressureDiagnostics,
