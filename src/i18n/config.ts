@@ -4,6 +4,7 @@
 import "intl-pluralrules";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { platformCopy } from "./platformCopy";
 import { resources } from "./resources";
 
 export const NAMESPACES = ["common", "reasons", "metrics", "home", "sleep", "recovery", "strain", "health", "journal", "trends", "nutrition", "goals", "reports", "coach", "settings", "onboarding", "more", "howItWorks", "notifications", "errors", "ui", "coachTools", "widgets", "workouts"] as const;
@@ -66,7 +67,7 @@ export function initI18n(language: LanguageCode = "en"): void {
     .use(initReactI18next)
     .init({
     postProcess: ["pseudo"],
-    resources,
+    resources: platformCopy(resources),
     lng: language,
     fallbackLng: "en",
     ns: [...NAMESPACES],
