@@ -9,6 +9,7 @@ const fake = vi.hoisted(() => ({
   storage: new Map<string, string>(),
   appState: [] as ((next: string) => void)[],
   taskRun: null as (() => void) | null,
+  clearGymKey: vi.fn(async () => {}),
   runSync: vi.fn(async (store: import("@/data/store").Store) => {
     await store.setSyncState({ lastSyncTs: Math.floor(Date.now() / 1000), lastError: null });
     return { ran: true, warnings: [] as string[] };
@@ -38,6 +39,8 @@ vi.mock("@/data/db", () => ({ openStore: async () => fake.store }));
 vi.mock("@/health/connect", () => ({ availability: async () => "available", permissionState: async () => ({ granted: ["Steps"], background: true }), askPermissions: async () => ({ granted: [] }) }));
 vi.mock("@/health/sync", () => ({ forgetChanges: async () => {} }));
 vi.mock("@/i18n/language", () => ({ readChoice: async () => "en", saveChoice: async () => {}, resolveChoice: () => "en", localeFor: () => "en-US" }));
+vi.mock("@/live/workoutRecorder", () => ({ workoutRecorder: { settle: async () => {}, clearView: () => {} } }));
+vi.mock("@/gym/key", () => ({ clearGymKey: fake.clearGymKey }));
 vi.mock("@/lib/telemetry", () => ({ report: vi.fn(), resetTelemetryId: vi.fn() }));
 vi.mock("@/actions/photo", () => ({ deletePhoto: () => {}, deleteAllPhotos: () => {} }));
 vi.mock("@/data/seed", () => ({ seedDemo: vi.fn() }));
@@ -45,7 +48,7 @@ vi.mock("@/data/seedFood", () => ({ seedDemoFood: vi.fn() }));
 vi.mock("./display", () => ({ applyDisplay: () => {} }));
 vi.mock("./update", () => ({ checkForUpdate: async () => {} }));
 
-const { appState, boot, dataVersion, isSyncing } = await import("./app");
+const { appState, boot, dataVersion, isSyncing, reset } = await import("./app");
 
 const PROFILE: Profile = { birthDate: "1990-01-01", sex: "male", maxHr: null, heightCm: 180, timeZone: "UTC" } as Profile;
 const T0 = Date.UTC(2026, 10, 28, 8);
@@ -80,5 +83,16 @@ describe("staying current without a pull", () => {
     fake.taskRun?.();
     await vi.waitFor(() => expect(appState().sync.lastSyncTs).toBe(ts));
     expect(dataVersion()).toBeGreaterThan(before);
+  });
+
+  it("reset wipes Gym Coach: rows, key, last sync and last error", async () => {
+    await fake.store.replaceGymDays("2026-11-01", "2026-11-01", [{ day: "2026-11-01", plan: "training", makeUpOf: null, fetchedTs: 1 }], []);
+    fake.storage.set("pulse.gym.lastSync", "1000");
+    fake.storage.set("pulse.gym.lastError", "offline");
+    await reset();
+    expect(await fake.store.gymDays("0000-01-01", "9999-12-31")).toEqual([]);
+    expect(fake.clearGymKey).toHaveBeenCalled();
+    expect(fake.storage.has("pulse.gym.lastSync")).toBe(false);
+    expect(fake.storage.has("pulse.gym.lastError")).toBe(false);
   });
 });

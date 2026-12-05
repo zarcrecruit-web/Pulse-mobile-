@@ -46,7 +46,7 @@ export interface Store {
   /**
    * Replaces the Gym Coach days and sets in [from, to] (inclusive) with `days` and `sets`, in one transaction: a day
    * missing from `days` loses its row and its sets; days outside the range stay. Gym rows belong to Gym Coach, not to
-   * an importer, so clearImported and clearAll leave them; removing the key calls this with the whole range and nothing.
+   * an importer, so clearImported leaves them; clearAll (Delete Everything) clears them.
    */
   replaceGymDays(from: string, to: string, days: GymDay[], sets: GymSet[]): Promise<void>;
   /** Gym Coach days in [from, to], ascending. */

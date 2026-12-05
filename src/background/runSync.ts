@@ -14,6 +14,7 @@ import { timed } from "@/lib/perf";
 import { errorKind, log, report, reportError, traced } from "@/lib/telemetry";
 import { skippedTypes } from "@/health/connect";
 import { runDataGapChecks } from "@/health/dataGaps";
+import { syncGym } from "@/gym/syncGym";
 import { localDay } from "@/lib/time";
 import { setForeground } from "@/lib/yield";
 import { runPipeline } from "@/pipeline";
@@ -134,6 +135,15 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
         const flags = Object.keys(r.counts).filter((k) => ["full", "reimport", "backfillFrom", "deleted", "unchanged"].includes(k) || k.startsWith("why:"));
         await appendLog({ at: t0, result: "ok", ms: Date.now() - t0, note: `app sync: ${flags.length ? flags.join(", ") : "recent days"}` });
       }
+    }
+    // Gym Coach days, after the health read and before scoring. A failure is a warning code (gym:<code>), never a failed
+    // run; scoreOnly skips it like the Health Connect read, since nothing outside the app changed.
+    if (!opts.scoreOnly) {
+      const g = await syncGym(store, { now: new Date(), timeZone: opts.timeZone }).catch((e: unknown) => {
+        void reportError("gym.sync.failed", e, { owner: opts.owner });
+        return null;
+      });
+      if (g?.warning) warnings.push(g.warning);
     }
     await timed(`pipeline (${opts.owner})`, () => runPipeline(store, profile, { today: localDay(Date.now() / 1000, opts.timeZone), onProgress: opts.onProgress })).catch((e: unknown) => {
       void reportError("pipeline.failed", e, { owner: opts.owner });

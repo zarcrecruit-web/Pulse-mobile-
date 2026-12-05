@@ -419,6 +419,8 @@ export class MemoryStore implements Store {
     this.steps.clear();
     this.hrv.clear();
     this.dirty.clear();
+    this.gym.clear();
+    this.gymSetRows.clear();
   }
 }
 

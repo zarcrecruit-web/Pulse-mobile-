@@ -38,12 +38,19 @@ describe("gym days and sets", () => {
     expect(await store.gymSets("0000-01-01", "9999-12-31")).toEqual([]);
   });
 
-  it("clearImported and clearAll leave gym rows alone", async () => {
+  it("clearImported leaves gym rows alone", async () => {
     const store = openMemoryStore();
     await store.replaceGymDays("2026-12-01", "2026-12-01", [day("2026-12-01")], [set("2026-12-01", 0)]);
     await store.clearImported({ from: "2026-01-01", to: "2026-12-31" }, 0, 2_000_000_000);
-    await store.clearAll();
     expect(await store.gymDays("2026-12-01", "2026-12-01")).toHaveLength(1);
     expect(await store.gymSets("2026-12-01", "2026-12-01")).toHaveLength(1);
+  });
+
+  it("clearAll leaves no gym rows", async () => {
+    const store = openMemoryStore();
+    await store.replaceGymDays("2026-12-01", "2026-12-01", [day("2026-12-01")], [set("2026-12-01", 0)]);
+    await store.clearAll();
+    expect(await store.gymDays("0000-01-01", "9999-12-31")).toEqual([]);
+    expect(await store.gymSets("0000-01-01", "9999-12-31")).toEqual([]);
   });
 });

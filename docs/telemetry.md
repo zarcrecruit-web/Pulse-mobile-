@@ -35,7 +35,7 @@ flowchart LR
   (`src/lib/perf.ts` `timed()`), each with `owner` (app or task) and `source`.
 - **Logs**, only from `log()` in `src/lib/telemetry.ts`: `sync.start`, `sync.read` (how many types were read and how
   many records in all), `sync.done` or `sync.skipped` (duration, warning count, whether anything changed) and
-  `sync.error` (a coarse error kind). Console output never becomes a log.
+  `sync.error` (a coarse error kind) and `gym.sync.ok` (how many Gym Coach days were imported). Console output never becomes a log.
 
 A native crash (Kotlin or Java) is sent by the Android SDK, which does not run the JS `beforeSend`: its exception
 message and the native device context go as captured. Pulse's native code logs no health values in exception messages,
@@ -74,6 +74,7 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | Code | Tags | When |
 |---|---|---|
 | `sync.failed` | `owner`, `kind` | A Health Connect sync threw |
+| `gym.sync.failed` | `reason` | The Gym Coach import failed: `reason` is `unauthorized`, `rate_limited`, `offline`, `bad_payload`, `http_<n>` or `unknown` (the key and the response are never sent). The sync run goes on without it |
 | `sync.type_skipped` | `type` | A record type could not be read this sync |
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
 | `pipeline.failed` | `owner`, `kind` | Scoring threw after a sync |

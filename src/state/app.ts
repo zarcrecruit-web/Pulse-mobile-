@@ -24,6 +24,7 @@ import { localeFor, readChoice, resolveChoice, saveChoice } from "@/i18n/languag
 import { setLocale } from "@/lib/locale";
 import { seedDemoFood } from "@/data/seedFood";
 import { forgetChanges } from "@/health/sync";
+import { clearGymKey } from "@/gym/key";
 import { localDay } from "@/lib/time";
 import { report, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
@@ -416,7 +417,9 @@ export async function reset(): Promise<void> {
   if (store) await store.clearAll();
   await clearWidgets();
   deleteAllPhotos();
-  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY]).catch(() => {});
+  // Gym Coach: the key (the rows went with clearAll) and when the last import ran or failed.
+  await clearGymKey();
+  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY, "pulse.gym.lastSync", "pulse.gym.lastError"]).catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
   patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });

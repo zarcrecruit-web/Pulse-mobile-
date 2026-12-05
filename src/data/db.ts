@@ -108,7 +108,7 @@ const MIGRATIONS = [
   "drop view if exists blood_pressure",
   // The person's own heart-rate zones, JSON [z1..z5] lower bounds in bpm (Settings › Profile).
   "alter table profile add column hr_zones text",
-  // Training days imported from Gym Coach. Not in TABLES or clearImported: they are not an importer's rows.
+  // Training days imported from Gym Coach. In TABLES (clearAll wipes them) but not in clearImported: they are not an importer's rows.
   "create table if not exists gym_days (day text primary key, plan text, make_up_of text, fetched_ts integer not null)",
   "create table if not exists gym_sets (day text not null, ord integer not null, exercise_key text not null, exercise_name text not null, primary_muscles text not null, secondary_muscles text not null, kg real not null, reps real not null, primary key (day, ord))",
 ];
@@ -922,7 +922,7 @@ type SampleTable = "hr_days" | "steps_days" | "hrv_days";
 const TABLES = [
   "profile", "sync_state", "daily_metrics", "sleep_sessions", "sleep_segments", "exercises", "hr_days", "steps_days", "hrv_days", "daily_values",
   "journal_entries", "intraday_dirty", "daily_scores", "intraday_series", "reports", "activity_cost", "pipeline_checkpoint",
-  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "coach_memories",
+  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "coach_memories", "gym_days", "gym_sets",
 ];
 
 /** Opens (and migrates) the database. WAL with synchronous=normal: durable across crashes, no fsync per autocommit write. */
