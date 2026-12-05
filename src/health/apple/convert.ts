@@ -3,7 +3,7 @@
 import type { RecordResult } from "react-native-health-connect";
 
 import type { ReadType } from "@/health/connect";
-import { ExerciseType, SleepStageType, Vo2MaxMeasurementMethod, type ExerciseTypeName } from "@/health/import";
+import { ExerciseType, MenstruationFlow, OvulationTestResult, SleepStageType, Vo2MaxMeasurementMethod, type ExerciseTypeName } from "@/health/import";
 import { APPLE_SLEEP, type AppleSample, type AppleWorkout } from "./types";
 
 const iso = (d: Date) => d.toISOString();
@@ -96,7 +96,20 @@ export function toHeartRate(samples: AppleSample[]): RecordResult<"HeartRate">[]
 
 // ───────────────────────────── quantities and workouts ─────────────────────────────
 
-type AppleRead = { kind: "quantity" | "category" | "workout"; ids: string[]; unit?: string };
+type AppleRead = { kind: "quantity" | "category" | "workout"; ids: string[]; unit?: string; /** Per-identifier units where one read spans several (Nutrition), over `unit`. */ units?: Record<string, string> };
+
+/** The unit to ask HealthKit for when reading `id` as part of `read`. */
+export const unitFor = (read: AppleRead, id: string): string | undefined => read.units?.[id] ?? read.unit;
+
+const ID = {
+  energy: "HKQuantityTypeIdentifierDietaryEnergyConsumed",
+  protein: "HKQuantityTypeIdentifierDietaryProtein",
+  carbs: "HKQuantityTypeIdentifierDietaryCarbohydrates",
+  fat: "HKQuantityTypeIdentifierDietaryFatTotal",
+  systolic: "HKQuantityTypeIdentifierBloodPressureSystolic",
+  diastolic: "HKQuantityTypeIdentifierBloodPressureDiastolic",
+  flow: "HKCategoryTypeIdentifierMenstrualFlow",
+} as const;
 
 /** HealthKit identifiers read for each Pulse ReadType, with the unit asked for; types absent here are not read on iOS. */
 export const APPLE_TYPES: Partial<Record<ReadType, AppleRead>> = {
@@ -115,6 +128,22 @@ export const APPLE_TYPES: Partial<Record<ReadType, AppleRead>> = {
   Weight: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyMass"], unit: "kg" },
   BodyFat: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyFatPercentage"], unit: "%" },
   ExerciseSession: { kind: "workout", ids: ["HKWorkoutTypeIdentifier"] },
+  Hydration: { kind: "quantity", ids: ["HKQuantityTypeIdentifierDietaryWater"], unit: "mL" },
+  Nutrition: {
+    kind: "quantity",
+    ids: [ID.energy, ID.protein, ID.carbs, ID.fat],
+    unit: "g",
+    units: { [ID.energy]: "kcal" },
+  },
+  BloodPressure: { kind: "quantity", ids: [ID.systolic, ID.diastolic], unit: "mmHg" },
+  // The library's own spelling of the unit (types/Units.ts): mmol/L at glucose's molar mass.
+  BloodGlucose: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBloodGlucose"], unit: "mmol<180.15588000005408>/l" },
+  BodyTemperature: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyTemperature"], unit: "degC" },
+  FloorsClimbed: { kind: "quantity", ids: ["HKQuantityTypeIdentifierFlightsClimbed"], unit: "count" },
+  MenstruationFlow: { kind: "category", ids: [ID.flow] },
+  MenstruationPeriod: { kind: "category", ids: [ID.flow] },
+  IntermenstrualBleeding: { kind: "category", ids: ["HKCategoryTypeIdentifierIntermenstrualBleeding"] },
+  OvulationTest: { kind: "category", ids: ["HKCategoryTypeIdentifierOvulationTestResult"] },
 };
 
 /** HKWorkoutActivityType raw value → Pulse exercise; anything else is OTHER_WORKOUT. */
@@ -146,9 +175,84 @@ const mass = (kg: number) => ({
 const instant = (s: AppleSample) => ({ metadata: metadataFor(s), time: iso(s.startDate) });
 const interval = (s: AppleSample) => ({ metadata: metadataFor(s), startTime: iso(s.startDate), endTime: iso(s.endDate) });
 
+const volume = (ml: number) => ({ inLiters: ml / 1000, inMilliliters: ml, inFluidOuncesUs: ml / 29.5735295625 });
+const GLUCOSE_MG_DL_PER_MMOL = 18.0156; // glucose is 180.156 g/mol: mg/dL = mmol/L x 18.0156
+
+/** Samples with the same start time and source, in first-seen order. */
+function groupBySlot(samples: AppleSample[]): AppleSample[][] {
+  const groups = new Map<string, AppleSample[]>();
+  for (const s of samples) {
+    const k = `${s.startDate.getTime()}|${s.source.bundleIdentifier}`;
+    groups.set(k, [...(groups.get(k) ?? []), s]);
+  }
+  return [...groups.values()];
+}
+
+/** Nutrition: the energy, protein, carbohydrate and fat samples of one time and source make one record. */
+function toNutrition(qs: AppleSample[]): unknown[] {
+  return groupBySlot(qs).map((g) => {
+    const of = (id: string) => g.find((s) => s.typeId === id)?.quantity;
+    const [energyKcal, protein, carbs, fat] = [of(ID.energy), of(ID.protein), of(ID.carbs), of(ID.fat)];
+    const end = Math.max(...g.map((s) => s.endDate.getTime()));
+    return {
+      metadata: { ...metadataFor(g[0]), lastModifiedTime: new Date(end).toISOString() },
+      startTime: iso(g[0].startDate),
+      endTime: new Date(end).toISOString(),
+      ...(energyKcal !== undefined && { energy: energy(energyKcal) }),
+      ...(protein !== undefined && { protein: mass(protein / 1000) }),
+      ...(carbs !== undefined && { totalCarbohydrate: mass(carbs / 1000) }),
+      ...(fat !== undefined && { totalFat: mass(fat / 1000) }),
+    };
+  });
+}
+
+/** Blood pressure: a systolic and a diastolic sample of one start time and source; an unpaired one is dropped. */
+function toBloodPressure(qs: AppleSample[]): unknown[] {
+  return groupBySlot(qs).flatMap((g) => {
+    const sys = g.find((s) => s.typeId === ID.systolic);
+    const dia = g.find((s) => s.typeId === ID.diastolic);
+    if (!sys || !dia) return [];
+    return [{ ...instant(sys), systolic: { inMillimetersOfMercury: sys.quantity }, diastolic: { inMillimetersOfMercury: dia.quantity } }];
+  });
+}
+
+// HKCategoryValueMenstrualFlow: 1 unspecified, 2 light, 3 medium, 4 heavy, 5 none.
+const FLOW_FOR: Record<number, number> = { 1: MenstruationFlow.UNKNOWN, 2: MenstruationFlow.LIGHT, 3: MenstruationFlow.MEDIUM, 4: MenstruationFlow.HEAVY };
+// HKCategoryValueOvulationTestResult: 1 negative, 2 LH surge, 3 indeterminate, 4 estrogen surge.
+const OVULATION_FOR: Record<number, number> = { 1: OvulationTestResult.NEGATIVE, 2: OvulationTestResult.POSITIVE, 3: OvulationTestResult.INCONCLUSIVE, 4: OvulationTestResult.HIGH };
+
+/** Flow days (value 5, none, dropped) that follow within one missing day of each other are one period, local midnight to local midnight. */
+function toMenstruationPeriods(cs: AppleSample[]): unknown[] {
+  const dayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()); // device time zone, as the person's days
+  const days = new Map<number, AppleSample>();
+  for (const s of [...cs].sort((a, b) => a.startDate.getTime() - b.startDate.getTime())) {
+    if (FLOW_FOR[s.value as number] === undefined) continue;
+    const day = dayOf(s.startDate);
+    if (!days.has(day.getTime())) days.set(day.getTime(), s);
+  }
+  const index = (ms: number) => Date.UTC(new Date(ms).getFullYear(), new Date(ms).getMonth(), new Date(ms).getDate()) / 86400000; // civil day number, DST-proof
+  const sorted = [...days.keys()].sort((a, b) => a - b);
+  const runs: number[][] = [];
+  for (const ms of sorted) {
+    const run = runs[runs.length - 1];
+    if (run && index(ms) - index(run[run.length - 1]) <= 2) run.push(ms);
+    else runs.push([ms]);
+  }
+  return runs.map((run) => {
+    const first = days.get(run[0]) as AppleSample;
+    const last = new Date(run[run.length - 1]);
+    return {
+      metadata: { id: `period-${first.uuid}`, dataOrigin: first.source.bundleIdentifier, lastModifiedTime: iso(first.endDate) },
+      startTime: new Date(run[0]).toISOString(),
+      endTime: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).toISOString(),
+    };
+  });
+}
+
 /** Samples of `type`'s Apple identifiers (in APPLE_TYPES' units) as Health Connect records of that type. */
 export function convertFor<T extends ReadType>(type: T, samples: AppleSample[] | AppleWorkout[]): RecordResult<T>[] {
   const qs = (samples as AppleSample[]).filter((s) => s.quantity !== undefined && Number.isFinite(s.quantity));
+  const cs = (samples as AppleSample[]).filter((s) => s.value !== undefined);
   const q = (s: AppleSample) => s.quantity as number;
   const out = (xs: unknown[]) => xs as RecordResult<T>[];
   switch (type as ReadType) {
@@ -177,6 +281,26 @@ export function convertFor<T extends ReadType>(type: T, samples: AppleSample[] |
     case "ActiveCaloriesBurned":
     case "TotalCaloriesBurned":
       return out(qs.map((s) => ({ ...interval(s), energy: energy(q(s)) })));
+    case "Hydration":
+      return out(qs.map((s) => ({ ...interval(s), volume: volume(q(s)) })));
+    case "Nutrition":
+      return out(toNutrition(qs));
+    case "BloodPressure":
+      return out(toBloodPressure(qs));
+    case "BloodGlucose":
+      return out(qs.map((s) => ({ ...instant(s), level: { inMillimolesPerLiter: q(s), inMilligramsPerDeciliter: q(s) * GLUCOSE_MG_DL_PER_MMOL } })));
+    case "BodyTemperature":
+      return out(qs.map((s) => ({ ...instant(s), temperature: { inCelsius: q(s), inFahrenheit: q(s) * 1.8 + 32, inKelvin: q(s) + 273.15 } })));
+    case "FloorsClimbed":
+      return out(qs.map((s) => ({ ...interval(s), floors: q(s) })));
+    case "MenstruationFlow":
+      return out(cs.filter((s) => FLOW_FOR[s.value as number] !== undefined).map((s) => ({ ...instant(s), flow: FLOW_FOR[s.value as number] })));
+    case "MenstruationPeriod":
+      return out(toMenstruationPeriods(cs));
+    case "IntermenstrualBleeding":
+      return out(cs.map((s) => instant(s)));
+    case "OvulationTest":
+      return out(cs.filter((s) => OVULATION_FOR[s.value as number] !== undefined).map((s) => ({ ...instant(s), result: OVULATION_FOR[s.value as number] })));
     case "ExerciseSession":
       return out(
         (samples as AppleWorkout[]).map((w) => {

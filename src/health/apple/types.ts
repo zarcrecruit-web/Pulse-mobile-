@@ -5,7 +5,7 @@
 export type AppleSource = { bundleIdentifier: string; name: string };
 
 /** A quantity sample (`quantity`, in the unit Pulse asked for) or a category sample (`value`). */
-export type AppleSample = { uuid: string; startDate: Date; endDate: Date; source: AppleSource; quantity?: number; value?: number };
+export type AppleSample = { uuid: string; /** The HealthKit identifier the sample was read under (a read can span several). */ typeId: string; startDate: Date; endDate: Date; source: AppleSource; quantity?: number; value?: number };
 
 /** An HKWorkout: `activityType` is HKWorkoutActivityType's raw value. */
 export type AppleWorkout = AppleSample & { activityType: number };

@@ -65,12 +65,37 @@ describe("readAll", () => {
   });
 
   it("reads nothing for a type Pulse does not read on iOS", async () => {
-    expect(await readAll("Hydration", day)).toEqual([]);
+    expect(await readAll("ElevationGained", day)).toEqual([]);
     expect(quantity).not.toHaveBeenCalled();
   });
 });
 
 describe("permissions", () => {
+  it("reads each Nutrition identifier in its own unit, and a refused new query as empty", async () => {
+    await readAll("Nutrition", day);
+    const units = Object.fromEntries(quantity.mock.calls.map(([id, o]) => [id, (o as unknown as { unit: string }).unit]));
+    expect(units).toEqual({
+      HKQuantityTypeIdentifierDietaryEnergyConsumed: "kcal",
+      HKQuantityTypeIdentifierDietaryProtein: "g",
+      HKQuantityTypeIdentifierDietaryCarbohydrates: "g",
+      HKQuantityTypeIdentifierDietaryFatTotal: "g",
+    });
+    quantity.mockRejectedValue(new Error("Authorization not determined"));
+    category.mockRejectedValue(new Error("Authorization not determined"));
+    expect(await readAll("Hydration", day)).toEqual([]);
+    expect(await readAll("MenstruationFlow", day)).toEqual([]);
+    vi.mocked(isProtectedDataAvailableAsync).mockResolvedValue(false);
+    await expect(readAll("BloodGlucose", day)).rejects.toThrow();
+  });
+
+  it("converts water and flow end to end", async () => {
+    const t = new Date("2026-12-01T08:00:00+03:00");
+    quantity.mockResolvedValue([{ uuid: "w1", startDate: t, endDate: t, quantity: 300, sourceRevision: zepp }] as never);
+    expect((await readAll("Hydration", day))[0].volume.inMilliliters).toBe(300);
+    category.mockResolvedValue([{ uuid: "f1", startDate: t, endDate: t, value: 3, sourceRevision: zepp }] as never);
+    expect((await readAll("MenstruationFlow", day))[0].flow).toBe(2);
+  });
+
   it("are the mapped types missing before Pulse asks", async () => {
     expect((await permissionState()).missing).toEqual(READ_TYPES.filter((t) => APPLE_TYPES[t]));
   });
@@ -82,6 +107,8 @@ describe("permissions", () => {
     const state = await permissionState();
     const mapped = READ_TYPES.filter((t) => APPLE_TYPES[t]);
     expect(state.granted).toEqual(mapped);
+    expect(state.granted).toEqual(expect.arrayContaining(["Hydration", "BloodPressure", "MenstruationFlow"]));
+    expect(state.granted).not.toContain("SkinTemperature");
     // Types Apple Health has no mapping for are neither granted nor missing: no sheet could grant them.
     expect(state.missing).toEqual([]);
     expect(state.granted.length + state.missing.length).toBeLessThan(READ_TYPES.length);

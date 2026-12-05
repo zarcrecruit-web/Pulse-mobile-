@@ -10,7 +10,7 @@ const at = (day: string, time: string) => new Date(`${day}T${time}+03:00`);
 const ZEPP = { bundleIdentifier: "com.huami.watch", name: "Zepp" };
 const IPHONE = { bundleIdentifier: "com.apple.health.3F2A", name: "iPhone" };
 let n = 0;
-const s = (source: AppleSample["source"], start: Date, end: Date, extra: Partial<AppleSample>): AppleSample => ({ uuid: `h${++n}`, startDate: start, endDate: end, source, ...extra });
+const s = (source: AppleSample["source"], start: Date, end: Date, extra: Partial<AppleSample>): AppleSample => ({ uuid: `h${++n}`, typeId: "", startDate: start, endDate: end, source, ...extra });
 const hrv = (day: string, time: string, ms: number, source = ZEPP) => s(source, at(day, time), at(day, time), { quantity: ms });
 
 /** A night 23:00 (Nov 30) → 07:00 (Dec 1). */

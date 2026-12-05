@@ -1,8 +1,8 @@
 // Apple Health → Health Connect record shapes: plain sample objects, no native module.
 import { describe, expect, it } from "vitest";
 
-import { ExerciseType, mapSleep, mapSteps, SleepStageType } from "@/health/import";
-import { APPLE_TYPES, convertFor, toHeartRate, toSleepSessions } from "./convert";
+import { ExerciseType, MenstruationFlow, mapSleep, mapSteps, OvulationTestResult, SleepStageType } from "@/health/import";
+import { APPLE_TYPES, convertFor, toHeartRate, toSleepSessions, unitFor } from "./convert";
 import { APPLE_SLEEP, type AppleSample, type AppleWorkout } from "./types";
 
 const TZ = "Asia/Qatar"; // UTC+03:00, no daylight saving
@@ -13,6 +13,7 @@ const HEALTH = { bundleIdentifier: "com.apple.health", name: "Health" };
 let n = 0;
 const sample = (source: AppleSample["source"], start: Date, end: Date, extra: Partial<AppleSample> = {}): AppleSample => ({
   uuid: `u${++n}`,
+  typeId: "",
   startDate: start,
   endDate: end,
   source,
@@ -137,7 +138,137 @@ describe("convertFor", () => {
   });
 
   it("returns nothing for a type with no Apple mapping", () => {
-    expect(APPLE_TYPES.Hydration).toBeUndefined();
-    expect(convertFor("Hydration", one(1))).toEqual([]);
+    expect(APPLE_TYPES.ElevationGained).toBeUndefined();
+    expect(APPLE_TYPES.SkinTemperature).toBeUndefined();
+    expect(convertFor("ElevationGained", one(1))).toEqual([]);
+  });
+});
+
+describe("more Apple Health types", () => {
+  const noon = (day: string) => at(day, "12:00:00"); // the same civil day in every time zone from UTC-9 to UTC+14
+  const q = (typeId: string, start: Date, quantity: number, source = ZEPP, end = start) => sample(source, start, end, { typeId, quantity });
+  const cat = (typeId: string, start: Date, value: number, source = ZEPP) => sample(source, start, start, { typeId, value });
+  const T = at("2026-12-01", "08:00:00");
+
+  it("reads the identifiers and units the brief names", () => {
+    expect(APPLE_TYPES.Hydration).toEqual({ kind: "quantity", ids: ["HKQuantityTypeIdentifierDietaryWater"], unit: "mL" });
+    expect(APPLE_TYPES.Nutrition?.ids).toEqual([
+      "HKQuantityTypeIdentifierDietaryEnergyConsumed",
+      "HKQuantityTypeIdentifierDietaryProtein",
+      "HKQuantityTypeIdentifierDietaryCarbohydrates",
+      "HKQuantityTypeIdentifierDietaryFatTotal",
+    ]);
+    expect(unitFor(APPLE_TYPES.Nutrition as never, "HKQuantityTypeIdentifierDietaryEnergyConsumed")).toBe("kcal");
+    expect(unitFor(APPLE_TYPES.Nutrition as never, "HKQuantityTypeIdentifierDietaryProtein")).toBe("g");
+    expect(APPLE_TYPES.BloodPressure?.unit).toBe("mmHg");
+    expect(APPLE_TYPES.FloorsClimbed?.ids).toEqual(["HKQuantityTypeIdentifierFlightsClimbed"]);
+    expect(APPLE_TYPES.MenstruationPeriod?.ids).toEqual(["HKCategoryTypeIdentifierMenstrualFlow"]);
+  });
+
+  it("turns water in millilitres into litres", () => {
+    const [r] = convertFor("Hydration", [q("HKQuantityTypeIdentifierDietaryWater", T, 250)]);
+    expect(r.volume.inLiters).toBe(0.25);
+    expect(r.volume.inMilliliters).toBe(250);
+    expect(r.startTime).toBe(T.toISOString());
+  });
+
+  it("reads glucose in mmol/L and carries mg/dL for the importer", () => {
+    const [r] = convertFor("BloodGlucose", [q("HKQuantityTypeIdentifierBloodGlucose", T, 5.5)]);
+    expect(r.level.inMillimolesPerLiter).toBe(5.5);
+    expect(r.level.inMilligramsPerDeciliter).toBeCloseTo(99.1, 1);
+  });
+
+  it("reads body temperature in degrees Celsius and flights as floors", () => {
+    expect(convertFor("BodyTemperature", [q("HKQuantityTypeIdentifierBodyTemperature", T, 36.8)])[0].temperature.inCelsius).toBe(36.8);
+    const [f] = convertFor("FloorsClimbed", [q("HKQuantityTypeIdentifierFlightsClimbed", T, 4, ZEPP, at("2026-12-01", "08:10:00"))]);
+    expect(f.floors).toBe(4);
+    expect(f.endTime).toBe(at("2026-12-01", "08:10:00").toISOString());
+  });
+
+  describe("blood pressure", () => {
+    const SYS = "HKQuantityTypeIdentifierBloodPressureSystolic";
+    const DIA = "HKQuantityTypeIdentifierBloodPressureDiastolic";
+
+    it("pairs systolic and diastolic of one start time and source into one record", () => {
+      const rs = convertFor("BloodPressure", [q(DIA, T, 80), q(SYS, T, 120)]);
+      expect(rs).toHaveLength(1);
+      expect(rs[0].systolic.inMillimetersOfMercury).toBe(120);
+      expect(rs[0].diastolic.inMillimetersOfMercury).toBe(80);
+      expect(rs[0].time).toBe(T.toISOString());
+      expect(rs[0].metadata?.dataOrigin).toBe("com.huami.watch");
+    });
+
+    it("drops a lone systolic, and one whose diastolic came from another source", () => {
+      expect(convertFor("BloodPressure", [q(SYS, T, 120)])).toEqual([]);
+      expect(convertFor("BloodPressure", [q(SYS, T, 120, ZEPP), q(DIA, T, 80, HEALTH)])).toEqual([]);
+    });
+  });
+
+  describe("nutrition", () => {
+    const four = (t: Date, source = ZEPP) => [
+      q("HKQuantityTypeIdentifierDietaryEnergyConsumed", t, 520, source),
+      q("HKQuantityTypeIdentifierDietaryProtein", t, 30, source),
+      q("HKQuantityTypeIdentifierDietaryCarbohydrates", t, 60, source),
+      q("HKQuantityTypeIdentifierDietaryFatTotal", t, 15, source),
+    ];
+
+    it("makes one record of four samples at the same time and source", () => {
+      const rs = convertFor("Nutrition", four(T));
+      expect(rs).toHaveLength(1);
+      expect(rs[0].energy?.inKilocalories).toBe(520);
+      expect(rs[0].protein?.inGrams).toBe(30);
+      expect(rs[0].totalCarbohydrate?.inGrams).toBe(60);
+      expect(rs[0].totalFat?.inGrams).toBe(15);
+      expect(rs[0].startTime).toBe(T.toISOString());
+    });
+
+    it("makes two records for two times, or for two sources", () => {
+      expect(convertFor("Nutrition", [...four(T), ...four(at("2026-12-01", "13:00:00"))])).toHaveLength(2);
+      expect(convertFor("Nutrition", [...four(T), ...four(T, HEALTH)])).toHaveLength(2);
+    });
+
+    it("ends at the latest end of the group and leaves out a nutrient it lacks", () => {
+      const end = at("2026-12-01", "08:05:00");
+      const [r] = convertFor("Nutrition", [q("HKQuantityTypeIdentifierDietaryEnergyConsumed", T, 100), q("HKQuantityTypeIdentifierDietaryProtein", T, 5, ZEPP, end)]);
+      expect(r.endTime).toBe(end.toISOString());
+      expect(r.totalFat).toBeUndefined();
+    });
+  });
+
+  describe("cycle data", () => {
+    const FLOW = "HKCategoryTypeIdentifierMenstrualFlow";
+    const flow = (day: string, value: number) => cat(FLOW, noon(day), value);
+    const midnight = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime(); // the device's own midnight
+
+    it("maps flow values, dropping none", () => {
+      const rs = convertFor("MenstruationFlow", [flow("2026-12-01", 2), flow("2026-12-02", 3), flow("2026-12-03", 4), flow("2026-12-04", 1), flow("2026-12-05", 5)]);
+      expect(rs.map((r) => r.flow)).toEqual([MenstruationFlow.LIGHT, MenstruationFlow.MEDIUM, MenstruationFlow.HEAVY, MenstruationFlow.UNKNOWN]);
+      expect(rs[0].time).toBe(noon("2026-12-01").toISOString());
+    });
+
+    it("joins flow on Dec 1, 2 and 4 into one period from Dec 1 to the end of Dec 4", () => {
+      const rs = convertFor("MenstruationPeriod", [flow("2026-12-01", 2), flow("2026-12-02", 3), flow("2026-12-04", 2)]);
+      expect(rs).toHaveLength(1);
+      expect(Date.parse((rs[0] as unknown as { startTime: string }).startTime)).toBe(midnight(2026, 12, 1));
+      expect(Date.parse((rs[0] as unknown as { endTime: string }).endTime)).toBe(midnight(2026, 12, 5));
+    });
+
+    it("splits flow on Dec 1 and Dec 5 into two periods, and ignores a none day", () => {
+      expect(convertFor("MenstruationPeriod", [flow("2026-12-01", 2), flow("2026-12-05", 2)])).toHaveLength(2);
+      expect(convertFor("MenstruationPeriod", [flow("2026-12-01", 2), flow("2026-12-02", 5), flow("2026-12-03", 5), flow("2026-12-04", 5), flow("2026-12-05", 2)])).toHaveLength(2);
+      expect(convertFor("MenstruationPeriod", [flow("2026-12-01", 5)])).toEqual([]);
+    });
+
+    it("carries intermenstrual bleeding as an instant", () => {
+      const [r] = convertFor("IntermenstrualBleeding", [cat("HKCategoryTypeIdentifierIntermenstrualBleeding", T, 1)]);
+      expect(r.time).toBe(T.toISOString());
+    });
+
+    it("maps ovulation test results", () => {
+      const id = "HKCategoryTypeIdentifierOvulationTestResult";
+      const rs = convertFor("OvulationTest", [cat(id, T, 1), cat(id, T, 2), cat(id, T, 4), cat(id, T, 3)]);
+      const { NEGATIVE, POSITIVE, HIGH, INCONCLUSIVE } = OvulationTestResult;
+      expect(rs.map((r) => r.result)).toEqual([NEGATIVE, POSITIVE, HIGH, INCONCLUSIVE]);
+    });
   });
 });

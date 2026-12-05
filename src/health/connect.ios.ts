@@ -6,7 +6,7 @@ import { isHealthDataAvailableAsync, isProtectedDataAvailableAsync, requestAutho
 import { Linking } from "react-native";
 import type { getChanges as hcGetChanges, RecordResult } from "react-native-health-connect";
 
-import { APPLE_TYPES, convertFor } from "./apple/convert";
+import { APPLE_TYPES, convertFor, unitFor } from "./apple/convert";
 import { APPLE_HRV_FOR_SCORING } from "./apple/hrvPolicy";
 import { query } from "./apple/query";
 import type { AppleSample } from "./apple/types";
@@ -98,7 +98,7 @@ async function samplesOf(type: ReadType, range: Range, limit: number): Promise<A
   const read = APPLE_TYPES[type];
   if (!read) return [];
   if (type === "HeartRateVariabilityRmssd" && !APPLE_HRV_FOR_SCORING) return [];
-  const parts = await Promise.all(read.ids.map((id) => query(read.kind, id, read.unit, range, limit)));
+  const parts = await Promise.all(read.ids.map((id) => query(read.kind, id, unitFor(read, id), range, limit)));
   return parts.flat();
 }
 
