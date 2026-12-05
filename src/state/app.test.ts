@@ -41,6 +41,7 @@ vi.mock("@/health/sync", () => ({ forgetChanges: async () => {} }));
 vi.mock("@/i18n/language", () => ({ readChoice: async () => "en", saveChoice: async () => {}, resolveChoice: () => "en", localeFor: () => "en-US" }));
 vi.mock("@/live/workoutRecorder", () => ({ workoutRecorder: { settle: async () => {}, clearView: () => {} } }));
 vi.mock("@/gym/key", () => ({ clearGymKey: fake.clearGymKey }));
+vi.mock("@/gym/syncGym", () => ({ forgetGymSync: async () => void ["pulse.gym.lastSync", "pulse.gym.lastError"].forEach((k) => fake.storage.delete(k)) }));
 vi.mock("@/lib/telemetry", () => ({ report: vi.fn(), resetTelemetryId: vi.fn() }));
 vi.mock("@/actions/photo", () => ({ deletePhoto: () => {}, deleteAllPhotos: () => {} }));
 vi.mock("@/data/seed", () => ({ seedDemo: vi.fn() }));

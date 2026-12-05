@@ -25,6 +25,7 @@ import { setLocale } from "@/lib/locale";
 import { seedDemoFood } from "@/data/seedFood";
 import { forgetChanges } from "@/health/sync";
 import { clearGymKey } from "@/gym/key";
+import { forgetGymSync } from "@/gym/syncGym";
 import { localDay } from "@/lib/time";
 import { report, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
@@ -339,6 +340,7 @@ export async function exploreSample(): Promise<void> {
     if (profile && source !== "demo") await AsyncStorage.setItem(OWN_PROFILE_KEY, JSON.stringify(profile));
     if (running) await running.catch(() => {});
     await store.clearAll();
+    await forgetGymSync();
     // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
     await AsyncStorage.removeItem(SOURCE_KEY);
     await clearWidgets();
@@ -375,6 +377,7 @@ export async function connectHealth(): Promise<PermissionState | null> {
     const own = await AsyncStorage.getItem(OWN_PROFILE_KEY).catch(() => null);
     if (running) await running.catch(() => {});
     await store.clearAll();
+    await forgetGymSync();
     // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
     await AsyncStorage.removeItem(SOURCE_KEY);
     await clearWidgets();
@@ -419,7 +422,8 @@ export async function reset(): Promise<void> {
   deleteAllPhotos();
   // Gym Coach: the key (the rows went with clearAll) and when the last import ran or failed.
   await clearGymKey();
-  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY, "pulse.gym.lastSync", "pulse.gym.lastError"]).catch(() => {});
+  await forgetGymSync();
+  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY]).catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
   patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });

@@ -45,3 +45,8 @@ export async function gymStatus(): Promise<{ connected: boolean; lastSync: numbe
   const n = Number(sync);
   return { connected: !!key, lastSync: sync && Number.isFinite(n) && n > 0 ? n : null, lastError: error || null };
 }
+
+/** After the store's rows are cleared: the next sync starts from the full window again. The key stays. */
+export async function forgetGymSync(): Promise<void> {
+  await AsyncStorage.multiRemove([LAST_SYNC_KEY, LAST_ERROR_KEY]).catch(() => {});
+}

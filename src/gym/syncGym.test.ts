@@ -6,6 +6,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     getItem: async (k: string) => storage.get(k) ?? null,
     setItem: async (k: string, v: string) => void storage.set(k, v),
     removeItem: async (k: string) => void storage.delete(k),
+    multiRemove: async (ks: string[]) => ks.forEach((k) => storage.delete(k)),
   },
 }));
 vi.mock("./key", () => ({ getGymKey: vi.fn() }));
@@ -18,7 +19,7 @@ import { report } from "@/lib/telemetry";
 import { GymError } from "./error";
 import { fetchGym } from "./fetchGym";
 import { getGymKey } from "./key";
-import { gymStatus, syncGym } from "./syncGym";
+import { forgetGymSync, gymStatus, syncGym } from "./syncGym";
 
 const TZ = "Asia/Qatar";
 const NOW = new Date("2026-12-05T10:00:00Z");
@@ -76,5 +77,17 @@ describe("syncGym", () => {
     fetchMock.mockResolvedValueOnce(payload());
     await syncGym(store, { now: NOW, timeZone: TZ });
     expect(storage.has("pulse.gym.lastError")).toBe(false);
+  });
+});
+
+describe("forgetGymSync", () => {
+  it("drops lastSync and lastError, keeps the key and the next run asks the full window", async () => {
+    storage.set("pulse.gym.lastSync", "1000");
+    storage.set("pulse.gym.lastError", "offline");
+    await forgetGymSync();
+    expect(storage.size).toBe(0);
+    fetchMock.mockResolvedValue(payload());
+    await syncGym(openMemoryStore(), { now: NOW, timeZone: TZ });
+    expect(fetchMock).toHaveBeenLastCalledWith("k", "2025-11-01", "2026-12-05");
   });
 });
