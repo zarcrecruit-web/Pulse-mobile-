@@ -8,6 +8,7 @@ import { MUSCLES, type Muscle } from "@/core/strength/muscles";
 import { exerciseHistory, weeklySets, weeklyVolume, WEEKLY_SETS_RANGE, type ExerciseDay } from "@/core/strength/progress";
 import { GROUPS, readiness, type Group, type Readiness } from "@/core/strength/readiness";
 import type { Exercise, GymSet } from "@/data/types";
+import { makeUpDate } from "@/gym/payload";
 import { i18n } from "@/i18n/config";
 import { addDays, localMidnight } from "@/lib/time";
 import type { Metric } from "@/lib/reasons";
@@ -64,6 +65,7 @@ export type GymDayVM = {
   day: string;
   /** Gym Coach's plan for the day, null when it only has sets. */
   plan: "training" | "rest" | null;
+  /** The missed day this session made up for, as YYYY-MM-DD; null when Gym Coach named no date. */
   makeUpOf: string | null;
   title: string;
   volumeKg: number;
@@ -204,7 +206,9 @@ export async function getGymDay(day: string, ctx: QueryCtx): Promise<GymDayVM | 
   const [all, rows] = await Promise.all([ctx.store.allExercises(), loadDays(ctx, day, day)]);
   const joined = joinedWorkout(day, all.filter((e) => e.day === day));
   const workout = joined ? { id: joined.id, startTs: joined.startTs, endTs: joined.endTs, strain: activityItem(joined, rows.get(day)).strain } : null;
-  return { day, plan: dayRow?.plan ?? null, makeUpOf: dayRow?.makeUpOf ?? null, title: row.title, volumeKg: row.volumeKg, exercises, muscles, workout };
+  // A row stored before the parser kept only the date may still hold Gym Coach's text.
+  const makeUpOf = makeUpDate(dayRow?.makeUpOf);
+  return { day, plan: dayRow?.plan ?? null, makeUpOf, title: row.title, volumeKg: row.volumeKg, exercises, muscles, workout };
 }
 
 export async function getStrengthProgress(ctx: QueryCtx): Promise<StrengthProgressVM> {

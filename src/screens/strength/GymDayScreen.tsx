@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
 import { Dumbbell } from "lucide-react-native";
 import { clock, dayLabel, formatValue } from "@/lib/format";
+import { isIsoDate } from "@/gym/payload";
 import { activityHref } from "@/lib/url";
 import { getGymDay, type GymDayVM, type GymExerciseVM } from "@/queries/strength";
 import { Card } from "@/ui/Card";
@@ -30,6 +31,8 @@ export function GymDayScreen() {
   const { vm, today, timeZone } = data;
   if (!vm) return <DetailShell title={t("day.title")} subtitle={day ? dayLabel(day, today) : undefined} primary={<EmptyState icon={Dumbbell} body={t("day.empty")} />} />;
   const tonnes = (vm.volumeKg / 1000).toFixed(1);
+  // Only a real date reaches the date formatter (it throws on anything else).
+  const makeUp = vm.makeUpOf && isIsoDate(vm.makeUpOf) ? vm.makeUpOf : null;
   return (
     <DetailShell
       title={vm.title}
@@ -41,8 +44,8 @@ export function GymDayScreen() {
             <HeroStat label={t("day.volume")} value={t("day.tonnes", { tonnes })} />
             <HeroStat label={t("day.exercisesStat")} value={String(vm.exercises.length)} />
           </View>
-          {(!!vm.makeUpOf || vm.plan === "rest") && (
-            <Text className="text-[13px] leading-[18px] text-muted-foreground">{vm.makeUpOf ? t("day.makeUp", { day: dayLabel(vm.makeUpOf, today) }) : t("day.planRest")}</Text>
+          {(!!makeUp || vm.plan === "rest") && (
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">{makeUp ? t("day.makeUp", { day: dayLabel(makeUp, today) }) : t("day.planRest")}</Text>
           )}
         </View>
       }

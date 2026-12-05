@@ -117,6 +117,15 @@ describe("with gym days", () => {
     expect(load.muscles.every((m) => m.weekSets === 0 && m.ratio === 0 && m.lastDay === null)).toBe(true);
   });
 
+  it("getGymDay keeps a make-up day's date only, even from a row stored as Gym Coach's text", async () => {
+    const s = new MemoryStore();
+    const row = (makeUpOf: string | null): GymDay => ({ ...gymDay(DAY), makeUpOf });
+    await s.replaceGymDays(addDays(TODAY, -30), TODAY, [row("Friday's workout (missed on 2026-11-27)")], [set(DAY, 0, "bench", 100, 10)]);
+    expect((await getGymDay(DAY, mkCtx(s)))!.makeUpOf).toBe("2026-11-27");
+    await s.replaceGymDays(addDays(TODAY, -30), TODAY, [row("Friday's workout")], [set(DAY, 0, "bench", 100, 10)]);
+    expect((await getGymDay(DAY, mkCtx(s)))!.makeUpOf).toBeNull();
+  });
+
   it("an unmapped exercise adds to the day's volume beside a mapped one", async () => {
     const s = new MemoryStore();
     await s.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(DAY)], [set(DAY, 0, "bench", 100, 10), set(DAY, 1, "mystery", 20, 10, [])]);
