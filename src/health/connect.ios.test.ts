@@ -2,7 +2,7 @@
 // permission state HealthKit lets Pulse know, and the change feed that always re-reads.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isProtectedDataAvailableAsync, queryCategorySamples, queryQuantitySamples, requestAuthorization } from "@kingstinct/react-native-healthkit";
-import { askPermissions, ensureInitialized, getChanges, permissionState, readAll } from "./connect.ios";
+import { ASKED_KEY, askPermissions, ensureInitialized, getChanges, permissionState, readAll, REQUESTED_KEY } from "./connect.ios";
 import { READ_TYPES } from "./connectShared";
 import { APPLE_TYPES } from "./apple/convert";
 
@@ -114,6 +114,32 @@ describe("permissions", () => {
     expect(state.granted.length + state.missing.length).toBeLessThan(READ_TYPES.length);
     expect(state.history).toBe(true);
     expect(state.background).toBe(true);
+  });
+});
+
+describe("permissions for types added later", () => {
+  const NEW = ["Hydration", "Nutrition", "BloodPressure", "BloodGlucose", "BodyTemperature", "FloorsClimbed", "MenstruationFlow"];
+
+  it("an install that asked before the new types existed reports them missing, and nothing after asking", async () => {
+    storage.set(ASKED_KEY, "1"); // an older build: asked, with no list of what
+    const before = await permissionState();
+    const mapped = READ_TYPES.filter((t) => APPLE_TYPES[t]);
+    expect(before.granted).toEqual(expect.arrayContaining(["SleepSession", "HeartRate", "Steps", "TotalCaloriesBurned", "ExerciseSession"]));
+    expect(before.missing).toEqual(expect.arrayContaining(NEW.filter((t) => mapped.includes(t as never))));
+    expect(before.missing.length).toBeGreaterThan(0);
+    expect([...before.granted, ...before.missing].sort()).toEqual([...mapped].sort());
+
+    const after = await askPermissions();
+    expect(after.missing).toEqual([]);
+    expect(after.granted).toEqual(mapped);
+    expect(JSON.parse(storage.get(REQUESTED_KEY)!)).toEqual(expect.arrayContaining(["HKQuantityTypeIdentifierDietaryWater"]));
+  });
+
+  it("a stored list missing one identifier reports that type missing", async () => {
+    const all = READ_TYPES.flatMap((t) => APPLE_TYPES[t]?.ids ?? []);
+    storage.set(ASKED_KEY, "1");
+    storage.set(REQUESTED_KEY, JSON.stringify(all.filter((id) => id !== "HKQuantityTypeIdentifierBasalEnergyBurned")));
+    expect((await permissionState()).missing).toEqual(["TotalCaloriesBurned"]);
   });
 });
 

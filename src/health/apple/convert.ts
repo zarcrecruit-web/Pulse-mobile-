@@ -188,10 +188,16 @@ function groupBySlot(samples: AppleSample[]): AppleSample[][] {
   return [...groups.values()];
 }
 
-/** Nutrition: the energy, protein, carbohydrate and fat samples of one time and source make one record. */
+/**
+ * Nutrition: the energy, protein, carbohydrate and fat samples of one time and source make one record. A food app
+ * often writes several items of a meal at the same time, so the samples of one nutrient in a slot are summed.
+ */
 function toNutrition(qs: AppleSample[]): unknown[] {
   return groupBySlot(qs).map((g) => {
-    const of = (id: string) => g.find((s) => s.typeId === id)?.quantity;
+    const of = (id: string) => {
+      const xs = g.filter((s) => s.typeId === id);
+      return xs.length ? xs.reduce((sum, s) => sum + (s.quantity as number), 0) : undefined;
+    };
     const [energyKcal, protein, carbs, fat] = [of(ID.energy), of(ID.protein), of(ID.carbs), of(ID.fat)];
     const end = Math.max(...g.map((s) => s.endDate.getTime()));
     return {

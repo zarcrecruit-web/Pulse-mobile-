@@ -59,9 +59,10 @@ export { forgetChanges };
  * Fitbit stamps its one HRV value for the night. 10: blood pressure readings are imported. 11: copies of one workout
  * from different apps or devices merge when they overlap at least 70% of the shorter session (lengths within 4x), across
  * equivalent sport codes and every strength code; a workout recorded in Pulse, then the longest copy, is the one kept. 12: Apple Health's water, food, blood pressure,
- * glucose, temperature, floors and cycle data are imported on iOS.
+ * glucose, temperature, floors and cycle data are imported on iOS. 13: on iOS, the food samples of one nutrient at the
+ * same time and source are summed (a meal's items), not the first kept.
  */
-export const IMPORT_VERSION = 12;
+export const IMPORT_VERSION = 13;
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose

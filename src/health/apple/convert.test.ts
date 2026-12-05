@@ -227,6 +227,19 @@ describe("more Apple Health types", () => {
       expect(convertFor("Nutrition", [...four(T), ...four(T, HEALTH)])).toHaveLength(2);
     });
 
+    it("sums the samples of one nutrient at the same time and source (several items of one meal)", () => {
+      const rs = convertFor("Nutrition", [
+        q("HKQuantityTypeIdentifierDietaryProtein", T, 30),
+        q("HKQuantityTypeIdentifierDietaryProtein", T, 12.5),
+        q("HKQuantityTypeIdentifierDietaryEnergyConsumed", T, 400),
+        q("HKQuantityTypeIdentifierDietaryEnergyConsumed", T, 150),
+      ]);
+      expect(rs).toHaveLength(1);
+      expect(rs[0].protein?.inGrams).toBeCloseTo(42.5);
+      expect(rs[0].energy?.inKilocalories).toBe(550);
+      expect(rs[0].totalFat).toBeUndefined();
+    });
+
     it("ends at the latest end of the group and leaves out a nutrient it lacks", () => {
       const end = at("2026-12-01", "08:05:00");
       const [r] = convertFor("Nutrition", [q("HKQuantityTypeIdentifierDietaryEnergyConsumed", T, 100), q("HKQuantityTypeIdentifierDietaryProtein", T, 5, ZEPP, end)]);

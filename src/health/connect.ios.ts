@@ -15,8 +15,21 @@ import { READ_TYPES, type Availability, type PermissionState, type Range, type R
 export { READ_TYPES, skippedTypes, skippedWarning } from "./connectShared";
 export type { Availability, PermissionState, Range, ReadOptions, ReadType } from "./connectShared";
 
-/** "1" once Pulse has shown Apple Health's permission sheet. */
+/** "1" once Pulse has shown Apple Health's permission sheet (written by every build; read only to recognise an older one). */
 export const ASKED_KEY = "pulse.apple.asked";
+/** The HealthKit identifiers Pulse has asked to read, as a JSON list of strings. */
+export const REQUESTED_KEY = "pulse.apple.requested";
+/**
+ * What a build that wrote only ASKED_KEY had asked for (before water, food, blood pressure, glucose, temperature, floors
+ * and cycle data). Such an install counts these as asked and the rest as missing, so it is asked again for the rest.
+ */
+const LEGACY_IDS = [
+  "HKCategoryTypeIdentifierSleepAnalysis", "HKQuantityTypeIdentifierHeartRate", "HKQuantityTypeIdentifierRestingHeartRate",
+  "HKQuantityTypeIdentifierHeartRateVariabilitySDNN", "HKQuantityTypeIdentifierRespiratoryRate", "HKQuantityTypeIdentifierOxygenSaturation",
+  "HKQuantityTypeIdentifierStepCount", "HKQuantityTypeIdentifierDistanceWalkingRunning", "HKQuantityTypeIdentifierActiveEnergyBurned",
+  "HKQuantityTypeIdentifierBasalEnergyBurned", "HKQuantityTypeIdentifierVO2Max", "HKQuantityTypeIdentifierBodyMass",
+  "HKQuantityTypeIdentifierBodyFatPercentage", "HKWorkoutTypeIdentifier",
+];
 
 export async function availability(): Promise<Availability> {
   return (await isHealthDataAvailableAsync().catch(() => false)) ? "available" : "unavailable";
@@ -33,26 +46,41 @@ export async function ensureInitialized(): Promise<boolean> {
 
 const MAPPED = READ_TYPES.filter((t) => APPLE_TYPES[t] !== undefined);
 
+/** The identifiers Pulse has asked for: the stored list, else an older build's set when it had asked, else none. */
+async function requestedIds(): Promise<Set<string>> {
+  const [list, asked] = await Promise.all([AsyncStorage.getItem(REQUESTED_KEY).catch(() => null), AsyncStorage.getItem(ASKED_KEY).catch(() => null)]);
+  try {
+    const ids: unknown = list ? JSON.parse(list) : null;
+    if (Array.isArray(ids)) return new Set(ids.filter((id): id is string => typeof id === "string"));
+  } catch {
+    // A damaged list counts as never asked: asking again is harmless.
+  }
+  return new Set(asked === "1" ? LEGACY_IDS : []);
+}
+
 /**
- * HealthKit never tells an app whether a read was allowed (a refused type just returns nothing), so once Pulse has
- * asked, every type it reads on iOS counts as granted. Types with no Apple mapping are neither granted nor missing: no
- * sheet could grant them, so they must not keep the "more permissions" callout up. History has no 30-day cap and a
- * closed app may read when iOS wakes it.
+ * HealthKit never tells an app whether a read was allowed (a refused type just returns nothing), so a type counts as
+ * granted once Pulse has asked for every identifier it reads, and as missing until then. A type added in a later build
+ * is therefore missing on an install that asked before it existed, and the "more permissions" callout asks again.
+ * Types with no Apple mapping are neither granted nor missing: no sheet could grant them, so they must not keep the
+ * callout up. History has no 30-day cap and a closed app may read when iOS wakes it.
  */
 export async function permissionState(): Promise<PermissionState> {
-  const asked = (await AsyncStorage.getItem(ASKED_KEY).catch(() => null)) === "1";
+  const requested = await requestedIds();
+  const asked = (t: ReadType) => (APPLE_TYPES[t]?.ids ?? []).every((id) => requested.has(id));
   return {
-    granted: asked ? [...MAPPED] : [],
-    missing: asked ? [] : [...MAPPED],
+    granted: MAPPED.filter(asked),
+    missing: MAPPED.filter((t) => !asked(t)),
     history: true,
     background: true,
   };
 }
 
-/** Shows Apple Health's sheet for every type Pulse reads. Returns the state after it. */
+/** Shows Apple Health's sheet for every type Pulse reads (iOS lists only those not yet answered) and records them. */
 export async function askPermissions(): Promise<PermissionState> {
-  const toRead = MAPPED.flatMap((t) => APPLE_TYPES[t]?.ids ?? []);
-  await requestAuthorization({ toRead: [...new Set(toRead)] as never });
+  const toRead = [...new Set(MAPPED.flatMap((t) => APPLE_TYPES[t]?.ids ?? []))];
+  await requestAuthorization({ toRead: toRead as never });
+  await AsyncStorage.setItem(REQUESTED_KEY, JSON.stringify(toRead)).catch(() => {});
   await AsyncStorage.setItem(ASKED_KEY, "1").catch(() => {});
   return permissionState();
 }
