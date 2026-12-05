@@ -1,5 +1,5 @@
 // Settings › App (display: theme, units and clock; notifications). Ported from pulse (app)/settings/SettingsView.tsx (Appearance), SettingsClient
-// `ThemePicker` and AppSettings.tsx. The theme is system, light, dark or pure black, kept on the device (AsyncStorage `pulse.theme`, applied
+// `ThemePicker` and AppSettings.tsx. The theme is system, light, dark or AMOLED black, kept on the device (AsyncStorage `pulse.theme`, applied
 // at launch by src/state/app.ts boot). The notification toggles live in Settings › Notifications & background
 // (NotificationsSection.tsx); this section links there.
 import { useTranslation } from "react-i18next";
@@ -44,8 +44,8 @@ const hours = (): SelectOption<"24" | "12">[] => [
 ];
 
 const bpGuidelines = (): SelectOption<BpGuideline>[] => [
-  { value: "aha", label: i18n.t("settings:app.bpAha"), detail: i18n.t("settings:app.bpAhaDetail") },
-  { value: "esh", label: i18n.t("settings:app.bpEsh"), detail: i18n.t("settings:app.bpEshDetail") },
+  { value: "aha", label: i18n.t("settings:app.bpAha") },
+  { value: "esh", label: i18n.t("settings:app.bpEsh") },
 ];
 
 const languageOptions =(): SelectOption<LanguageChoice>[] => [
@@ -121,7 +121,8 @@ function Updates() {
     <SectionShell variant="card" title={t("app.updates")}>
       <SwitchRow rule={false} label={t("app.checkForUpdates")} hint={t("app.checkForUpdatesHint")} value={enabled} onChange={(on) => void setUpdateCheck(on)} />
       <View className={cn(ROW, ROW_RULE)}>
-        <Text className={ROW_LABEL}>{t("app.version", { version: APP_VERSION })}</Text>
+        {/* The version itself is in More › About; this row is the check. */}
+        <Text className={ROW_LABEL}>{t("app.latestVersion")}</Text>
         {available ? <Text className={ROW_VALUE}>{t("app.isOut", { version: available.version })}</Text> : <SmallButton label={checking ? t("app.checking") : t("app.checkNow")} onPress={() => void checkNow()} />}
       </View>
     </SectionShell>

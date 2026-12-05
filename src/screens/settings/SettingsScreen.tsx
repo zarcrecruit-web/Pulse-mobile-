@@ -11,7 +11,6 @@ import { AppSettings } from "./AppSettings";
 import { cn } from "@/ui/cn";
 import { ROW, ROW_RULE } from "./controls";
 import { DataSource } from "./DataSource";
-import { DeleteEverything } from "./DeleteEverything";
 import { LiveHeartRate } from "./LiveHeartRate";
 import { NotificationsSection } from "./NotificationsSection";
 import { GoalsSettings } from "@/screens/goals/GoalsSettings";
@@ -49,7 +48,7 @@ function SectionSkeleton({ section }: { section: SectionId }) {
           </View>
         </View>
         {buttons}
-        <View className={`${ROW} mt-4 border-t border-border`}>
+        <View className={`${ROW} border-t border-border`}>
           <View className="flex-row"><SkeletonText lh={22} fs={15} className="w-24" /></View>
           <SkeletonText lh={18} fs={13} className="w-24" />
         </View>
@@ -92,7 +91,6 @@ function ProfileSection() {
     <>
       <ProfileCard profile={data.profile} />
       <HeartRateZones />
-      <DeleteEverything />
     </>
   );
 }
@@ -106,7 +104,7 @@ export function SettingsScreen() {
   return (
     <View className="flex-1">
       <DetailShell
-        title={t("title")}
+        title={t(`section.${section}`)}
         loading={false}
         instant
         primary={

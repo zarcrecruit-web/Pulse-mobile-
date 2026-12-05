@@ -19,6 +19,7 @@ import type { TrainingStatus } from "@/core/algorithms/trainingStatus";
 import type { RestingHrSource } from "./restingHr";
 import type { RecoveryBand } from "@/core/scoring/recovery";
 import type { DayAggs } from "@/core/engine/days";
+import type { PulseAgePlanItem } from "@/core/engine/pulseAge";
 import type { LoadStatus } from "@/core/engine/strain";
 
 /**
@@ -84,8 +85,14 @@ import type { LoadStatus } from "@/core/engine/strain";
  * 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor, AHA/ACC classifications).
  * 32: HRV Status shows from 21 nights of HRV, as its copy says: its baseline needs 14 nights before the 7-night week (it
  * needed 21 there, so 28 in all).
+ * 33: Sleep Needed follows WHOOP's published structure (fix 19, issue #71): a sigmoid on the day's absolute strain in
+ * place of the study's 2 %-per-SD z-score, and half the bank in place of a quarter, capped at an hour. Every Sleep Score,
+ * the need and the planner move with it.
+ * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
+ * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
+ * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
  */
-export const SCORING_VERSION = 32;
+export const SCORING_VERSION = 36;
 
 export type PipelineOptions = {
   timeZone: string;
@@ -379,7 +386,7 @@ export type HealthMonitorRow =
  * `paceOfAging` is the weekly value (published on Mondays, with 21 of the last 31 days scored for Recovery; `paceDays`
  * counts those days), `paceDaily` the day's own and `paceAsOf` the Monday it was published.
  */
-export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null }) | { reason: ReasonCode; dataDays: number }) & {
+export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null; plan?: PulseAgePlanItem[] }) | { reason: ReasonCode; dataDays: number }) & {
   fitnessEstimate?: FitnessEstimate | null;
 };
 

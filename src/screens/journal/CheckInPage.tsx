@@ -87,7 +87,7 @@ export function CheckInPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [done, setDone] = useState(false);
-  // The Dismiss journal? dialog: open, and the day to go to once dismissed (null: close the journal).
+  // The Discard check-in? dialog: open, and the day to go to once dismissed (null: close the journal).
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [label, setLabel] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
@@ -256,8 +256,7 @@ export function CheckInPage() {
         footer={
           <>
             {saveError && <FormAlert>{tr("checkIn.saveFailed")}</FormAlert>}
-            {/* Nothing answered, nothing to save: the sheet can open by itself (Log yesterday) right where the Journal tab was
-                tapped, and a second tap must not file an empty check-in. */}
+            {/* Nothing answered, nothing to save: a second tap must not file an empty check-in. */}
             <Button onPress={save} disabled={saving || !loaded || !dirty}>
               {saving ? tr("checkIn.saving") : tr("checkIn.save")}
             </Button>

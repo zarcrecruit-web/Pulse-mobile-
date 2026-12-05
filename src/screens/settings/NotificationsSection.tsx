@@ -147,16 +147,15 @@ function BackgroundCard({ s, timeZone }: { s: Prefs; timeZone: string }) {
       <SwitchRow
         rule={false}
         label={t("bg.title")}
-        hint={hc ? t("bg.syncHint") : t("bg.needsHc")}
+        hint={`${hc ? t("bg.syncHint") : t("bg.needsHc")} ${t("bg.androidDecides")}`}
         value={s.settings.backgroundSync}
         onChange={(v) => void toggle(v)}
         disabled={!hc}
       />
-      <Text className={HINT}>{t("bg.androidDecides")}</Text>
       {!available && <Text className="mt-2 text-[13px] font-medium leading-[18px] text-warning-text">{t("bg.restricted")}</Text>}
       {hc && (
         <>
-          <View className={cn(ROW, ROW_RULE, "mt-2")}>
+          <View className={cn(ROW, ROW_RULE)}>
             <View className="min-w-0 flex-1">
               <Text className={ROW_LABEL}>{t("bg.access")}</Text>
               <Text className={HINT}>{t("bg.accessHint")}</Text>
@@ -179,17 +178,20 @@ function BackgroundCard({ s, timeZone }: { s: Prefs; timeZone: string }) {
           </View>
         </>
       )}
-      <View className={cn(ROW, ROW_RULE)}>
-        <Text className={ROW_LABEL}>{t("bg.schedule")}</Text>
-        <Text className={ROW_VALUE}>{registered === null ? " " : registered ? t("bg.scheduled") : t("bg.notScheduled")}</Text>
-      </View>
-      <View className={ROW_RULE}>
-        <LastRuns log={log} timeZone={timeZone} />
-      </View>
+      {/* Diagnostics: the schedule, the last runs and Run now are for development builds only. */}
       {__DEV__ && (
-        <Button variant="secondary" className="mt-3" onPress={() => void runNow()} disabled={busy}>
-          {t("bg.runNow")}
-        </Button>
+        <>
+          <View className={cn(ROW, ROW_RULE)}>
+            <Text className={ROW_LABEL}>{t("bg.schedule")}</Text>
+            <Text className={ROW_VALUE}>{registered === null ? " " : registered ? t("bg.scheduled") : t("bg.notScheduled")}</Text>
+          </View>
+          <View className={ROW_RULE}>
+            <LastRuns log={log} timeZone={timeZone} />
+          </View>
+          <Button variant="secondary" className="mt-3" onPress={() => void runNow()} disabled={busy}>
+            {t("bg.runNow")}
+          </Button>
+        </>
       )}
     </SectionShell>
   );

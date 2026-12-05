@@ -962,9 +962,11 @@ References: [SDK 57 Accelerometer](https://docs.expo.dev/versions/v57.0.0/sdk/ac
 
 `wall()` (`src/lib/time.ts`) turns an instant into the zone's local day and time for every step minute, interval record and nightly reading a sync maps, and for both ends of every sleep stage in stage 2's sleep consistency. `Intl.DateTimeFormat.formatToParts` is slow under Hermes, so the zone's offset is read from Intl once per UTC hour (its first and last second) and the wall time is worked out with `Date` arithmetic; an hour in which the offset changes is read from Intl instant by instant, and `src/lib/time.test.ts` checks the results against Intl's (in Node; Hermes has not been measured). `addDays` moves a plain `YYYY-MM-DD` day with `Date.UTC` instead of `Date.parse` and `toISOString`; anything else still goes through `Date.parse`, whose rules differ between Hermes and V8. On a local Node benchmark with synthetic Fitbit-like records (heart rate every 5 seconds, Asia/Kolkata), a sync and scoring run seven hours after the last went from about 11,000 `formatToParts` calls to a dozen, and a first 180-day import from about 327,000 to 8,700.
 
-## Pure black with a NativeWind class that sets variables
+## AMOLED black with a NativeWind class that sets variables
 
-NativeWind 4 compiles a plain CSS class that sets custom properties (`.pure-black { --background: 0 0 0; }` in `global.css`) into a rule that hands those values to every view under the one that takes the class, ahead of the `:root` and `.dark:root` values. The pure black theme uses that: the dark scheme stays NativeWind's (`colorScheme.set("dark")`), and the app's root view in `src/ui/providers.tsx` takes `pure-black` while it is on, so every `bg-background` turns black with no second palette. NativeWind keeps a variable in a class only when some class uses it (`--ground-healthspan` is read only from JS, so the class drops it, harmlessly). Skia, the ground and the native chrome read `BLACK` from `src/ui/palette.ts` instead (`useTheme`), and `src/ui/palette.test.ts` keeps the two in step.
+NativeWind 4 compiles a plain CSS class that sets custom properties (`.pure-black { --background: 0 0 0; }` in `global.css`) into a rule that hands those values to every view under the one that takes the class, ahead of the `:root` and `.dark:root` values. The AMOLED black theme uses that: the dark scheme stays NativeWind's (`colorScheme.set("dark")`), and the app's root view in `src/ui/providers.tsx` takes `pure-black` while it is on, so the ground, cards, menus and glass bars turn black with no second palette; cards take their shape from a 1 px `--card-ring` instead of a lighter fill, since a lit pixel is what costs battery on OLED. Skia, the ground and the native chrome read `BLACK` from `src/ui/palette.ts` instead (`useTheme`), and `src/ui/palette.test.ts` keeps the two in step.
+
+The root view must hold a CSS variable from its first render, or adding the class later makes NativeWind swap the view for its variable provider, which remounts the whole app (in development its upgrade warning then throws "Couldn't find a navigation context"). That variable is a `vars({ "--ground-root": 1 })` style, not a class: NativeWind keeps a variable in a class only when some class reads it, so a class holding an unread variable compiles to nothing.
 
 ## Prebuilt native libraries in a local Expo module
 
@@ -984,3 +986,15 @@ because the iOS build writes nothing. Queries take `limit: 0` for "no limit" and
 `endDate`. HealthKit never says whether a read was granted (a denied type just returns no samples), so Pulse treats
 every type as granted once it has asked. The packages were added with `EXPO_OFFLINE=1 npx expo install`, which picks
 versions from `expo/bundledNativeModules.json` when the Expo API is unreachable.
+
+## Search ranking with match-sorter
+
+Global search (`src/lib/search.ts`) ranks destinations with `match-sorter`, a small pure-JS library with its own types
+(it brings `remove-accents` and `@babel/runtime`, nothing native). Its tiers fit a command palette: exact, prefix, word
+prefix, contains, acronym, then letters in order. Its accent table misses ł, ß and Cyrillic ё, so the code folds the
+query and every name itself (NFD, strip combining marks, ł → l, ß → ss) and passes `keepDiacritics: true`. The
+`sorter` option replaces its alphabetical tie-break with catalogue order.
+
+## Coach memory captured after the turn
+
+The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.

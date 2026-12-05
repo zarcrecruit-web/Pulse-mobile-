@@ -4,7 +4,7 @@ const store = new Map<string, string>();
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async (k: string) => store.get(k) ?? null, setItem: async (k: string, v: string) => void store.set(k, v) },
 }));
-vi.mock("react-native", () => ({ Platform: { OS: "android", Version: 35 }, PermissionsAndroid: { check: vi.fn(async () => true), PERMISSIONS: { BLUETOOTH_CONNECT: "c" } } }));
+vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: vi.fn() }, Platform: { OS: "android", Version: 35 }, PermissionsAndroid: { check: vi.fn(async () => true), PERMISSIONS: { BLUETOOTH_CONNECT: "c" } } }));
 vi.mock("@/lib/telemetry", () => ({ report: vi.fn() }));
 const air = { hasAir: vi.fn(() => true), readBattery: vi.fn() };
 vi.mock("../../modules/pulse-air", () => air);
@@ -54,10 +54,46 @@ describe("refreshAirBattery", () => {
     expect(store.has(m.KEY)).toBe(false);
   });
 
+  it("remembers when the band was last seen charging, across later readings", async () => {
+    const m = await fresh();
+    const charged = () => JSON.parse(store.get(m.KEY)!).chargedAt;
+    await m.refreshAirBattery(); // 37%, not charging, nothing before it
+    expect(charged()).toBeNull();
+
+    vi.setSystemTime(Date.now() + HOUR);
+    air.readBattery.mockResolvedValueOnce({ percent: 60, charging: true });
+    await m.refreshAirBattery();
+    const seen = Date.now();
+    expect(charged()).toBe(seen);
+
+    vi.setSystemTime(Date.now() + HOUR);
+    air.readBattery.mockResolvedValueOnce({ percent: 58, charging: false });
+    await m.refreshAirBattery();
+    expect(charged()).toBe(seen);
+  });
+
+  it("counts a rise between readings as a charge, not a 1-2 point wobble", async () => {
+    const { chargeSeen } = await fresh();
+    const prev = { percent: 40, charging: false, at: 0 };
+    expect(chargeSeen(prev, { percent: 42, charging: null, at: 1 })).toBeNull();
+    expect(chargeSeen(prev, { percent: 43, charging: null, at: 1 })).toBe(1);
+    expect(chargeSeen(null, { percent: 90, charging: false, at: 1 })).toBeNull();
+  });
+
   it("shows a reading for 12 hours", async () => {
     const { shownBattery, SHOW_FOR_MS } = await fresh();
     const r = { percent: 50, charging: null, at: 0 };
     expect(shownBattery(r, SHOW_FOR_MS - 1)).toBe(r);
     expect(shownBattery(r, SHOW_FOR_MS)).toBeNull();
+  });
+});
+
+describe("dueForRead", () => {
+  it("paces reads by the caller's interval: hourly by default, minutes while Pulse is open", async () => {
+    const { dueForRead, LIVE_EVERY_MS } = await fresh();
+    const s = { reading: null, triedAt: 0 };
+    expect(dueForRead(s, 6 * 60_000)).toBe(false);
+    expect(dueForRead(s, 6 * 60_000, LIVE_EVERY_MS)).toBe(true);
+    expect(dueForRead(s, HOUR)).toBe(true);
   });
 });
