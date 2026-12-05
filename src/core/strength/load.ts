@@ -6,7 +6,7 @@ import { HALF_LIFE_H, isMuscle, type Muscle } from "./muscles";
 /** Effective sets per muscle for one gym day; `ts` is SESSION_HOUR local, in epoch seconds. */
 export type SessionLoad = { day: string; ts: number; byMuscle: Partial<Record<Muscle, number>> };
 
-const e1rm = (kg: number, reps: number) => (reps <= 1 ? kg : kg * (1 + reps / 30));
+export const e1rm = (kg: number, reps: number) => (reps <= 1 ? kg : kg * (1 + reps / 30));
 
 export function sessionLoads(sets: GymSet[], timeZone: string): SessionLoad[] {
   const days = [...new Set(sets.map((s) => s.day))].sort();
