@@ -23,4 +23,13 @@ describe("resolveLayout", () => {
     expect(l.order.indexOf("journal")).toBe(l.order.indexOf("tonight") + 1);
     expect(l.order).toHaveLength(HOME_MODULES.length);
   });
+
+  it("gives a layout saved before Training the training module right after My Day", () => {
+    const saved = HOME_MODULES.filter((k) => k !== "training");
+    const l = resolveLayout({ order: [...saved].reverse(), hidden: ["energy"] });
+    expect(l.order).toContain("training");
+    expect(l.order.indexOf("training")).toBe(l.order.indexOf("myDay") + 1);
+    expect(l.hidden).toEqual(["energy"]);
+    expect(HOME_MODULES.indexOf("training")).toBe(HOME_MODULES.indexOf("myDay") + 1);
+  });
 });

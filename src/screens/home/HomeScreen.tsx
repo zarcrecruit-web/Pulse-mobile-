@@ -12,8 +12,9 @@ import type { HomeLayout, HomeModule } from "@/lib/homeLayout";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
 import { clock, DAY, formatDay, formatValue, rangeLabel } from "@/lib/format";
-import { activityHref, dayHref, napHref, stepDay } from "@/lib/url";
+import { dayHref, napHref, stepDay } from "@/lib/url";
 import { getHome } from "@/queries/home";
+import { getTrainingCard, type TrainingCardVM } from "@/queries/strength";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
 import type { HomeVM, KeyStat, StressLevel } from "@/queries/types";
 import { Wordmark } from "@/ui/brand";
@@ -24,7 +25,7 @@ import { StressChart } from "@/ui/charts/StressChart";
 import { cn } from "@/ui/cn";
 import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
-import { ActivityCard } from "@/ui/metrics/ActivityCard";
+import { ActivityRow } from "@/screens/strength/GymActivityRow";
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
 import { LABEL } from "@/ui/metrics/primitives";
 import { ReasonPlaceholder } from "@/ui/metrics/ReasonPlaceholder";
@@ -58,6 +59,7 @@ import { CardButtonLink, GradientBanner, IconLink } from "./parts";
 import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
 import { TonightPlan } from "./TonightPlan";
+import { TrainingCard } from "../strength/TrainingCard";
 import { push } from "@/ui/navigate";
 import { Press } from "@/ui/Press";
 
@@ -85,11 +87,12 @@ const go = (href: string) => push(href);
 const SPACED: ReadonlySet<HomeModule> = new Set(["myDay", "dashboard", "weekReview"]);
 
 /** halo's Home with My Dashboard from Pulse's catalogue (src/queries/homeExtras.ts) and the stress tile's line. */
-type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"]; layout: HomeLayout };
+type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"]; layout: HomeLayout; training: TrainingCardVM | null };
 const homeQuery = (d: string) => async (ctx: QueryCtx): Promise<HomePageVM> => {
   const [chosen, layout] = await Promise.all([dashboardChoice(), homeLayout()]);
-  const [vm, dash] = await Promise.all([getHome(d, ctx), getHomeDashboard(d, ctx, chosen)]);
-  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart, layout };
+  // Training is about today (today's Recovery, the muscles' freshness now): read on today only.
+  const [vm, dash, training] = await Promise.all([getHome(d, ctx), getHomeDashboard(d, ctx, chosen), d === ctx.today ? getTrainingCard(ctx) : null]);
+  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart, layout, training };
 };
 const homeKey = (d: string) => ["home", d] as const;
 
@@ -165,6 +168,8 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         </View>
       </SectionShell>
     ),
+    // No gym sets in 56 days (or no Gym Coach): no module.
+    training: vm.isToday && vm.training && <TrainingCard vm={vm.training} />,
     // Tonight's sleep and Energy Bank stay off Home until they have a value: a card that only holds a reason is noise.
     tonight: vm.isToday && vm.tonight.value && (
       <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
@@ -296,7 +301,7 @@ function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; record
           {[
             ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
               it.kind === "activity" ? (
-                <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
+                <ActivityRow key={it.id} item={it} timeZone={timeZone} />
               ) : (
                 <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
               ) })),

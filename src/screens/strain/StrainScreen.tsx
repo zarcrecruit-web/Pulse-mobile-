@@ -7,7 +7,7 @@ import { Activity, Flame } from "lucide-react-native"
 import { cardInfo } from "@/ui/shells/cardInfo"
 import { DAY, formatDay, formatValue } from "@/lib/format"
 import { reasonCopy } from "@/lib/reasons"
-import { activityHref, parseDay, trendHref } from "@/lib/url"
+import { parseDay, trendHref } from "@/lib/url"
 import { type QueryCtx, todayOf } from "@/queries/common"
 import { getStrain } from "@/queries/strain"
 import { getWeeklyTrends, type TrendViewKey } from "@/queries/trendView"
@@ -18,7 +18,8 @@ import { Icon } from "@/ui/Icon"
 import { Text } from "@/ui/Text"
 import { IntradayHrChart, IntradayHrChartSkeleton } from "@/ui/charts/IntradayHrChart"
 import { ZoneBars, ZoneBarsSkeleton } from "@/ui/charts/ZoneBars"
-import { ActivityCard, TimelineSkeleton } from "@/ui/metrics/ActivityCard"
+import { TimelineSkeleton } from "@/ui/metrics/ActivityCard"
+import { ActivityRow } from "@/screens/strength/GymActivityRow"
 import { InsightCard } from "@/ui/metrics/InsightCard"
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow"
 import { ScoreDial } from "@/ui/metrics/ScoreDial"
@@ -107,7 +108,7 @@ export function StrainScreen() {
           {vm.activities.length ? (
             <View className="gap-1.5">
               {vm.activities.map((a) => (
-                <ActivityCard key={a.id} name={a.name} kind={a.activityKind} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} />
+                <ActivityRow key={a.id} item={a} timeZone={timeZone} />
               ))}
             </View>
           ) : (

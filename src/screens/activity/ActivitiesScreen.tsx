@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from "react-native"
 import { Trans, useTranslation } from "react-i18next"
 import { router, useLocalSearchParams } from "expo-router"
 import { dayLabel, formatValue, hmm } from "@/lib/format"
-import { activityHref, dayHref, napHref } from "@/lib/url"
+import { dayHref, napHref } from "@/lib/url"
 import { ACTIVITY_PAGE_DAYS, getActivities } from "@/queries/activities"
 import { SleepCard } from "@/ui/metrics/SleepCard"
 import type { ActivitiesVM } from "@/queries/types"
@@ -11,7 +11,8 @@ import { i18n } from "@/i18n/config"
 import { cn } from "@/ui/cn"
 import { Card } from "@/ui/Card"
 import { Text } from "@/ui/Text"
-import { ActivityCard, type ActivityKind, TimelineSkeleton } from "@/ui/metrics/ActivityCard"
+import { type ActivityKind, TimelineSkeleton } from "@/ui/metrics/ActivityCard"
+import { ActivityRow } from "@/screens/strength/GymActivityRow"
 import { DetailShell } from "@/ui/shells/DetailShell"
 import { EmptyState } from "@/ui/shells/EmptyState"
 import { GROUP_LABEL, MORE_COLUMN } from "@/ui/shells/LinkList"
@@ -157,7 +158,7 @@ function Day({ g, today, timeZone }: { g: Group; today: string; timeZone: string
         <Card className="p-1.5">
           <View className="gap-1.5">
             {[
-              ...g.items.map((a) => ({ start: a.start, row: a.kind === "activity" ? <ActivityCard key={`activity-${a.id}`} name={a.name} kind={a.activityKind} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} /> : <SleepCard key={`${a.kind}-${a.id}`} kind={a.kind} minutes={a.minutes} start={a.start} end={a.end} href={a.kind === "nap" ? napHref(a.id) : dayHref("/sleep", g.day, today)} timeZone={timeZone} /> })),
+              ...g.items.map((a) => ({ start: a.start, row: a.kind === "activity" ? <ActivityRow key={`activity-${a.id}`} item={a} timeZone={timeZone} /> : <SleepCard key={`${a.kind}-${a.id}`} kind={a.kind} minutes={a.minutes} start={a.start} end={a.end} href={a.kind === "nap" ? napHref(a.id) : dayHref("/sleep", g.day, today)} timeZone={timeZone} /> })),
               ...g.detected.map((d) => ({ start: d.start, row: <DetectedRow key={`detected-${d.start}`} item={d} timeZone={timeZone} /> })),
             ]
               .sort((a, b) => b.start - a.start)

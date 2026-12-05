@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { BatteryCharging, BookOpen, CalendarRange, ChartLine, HeartPulse, LayoutList, Lightbulb, Moon, Plus, ShieldCheck, Sun, TriangleAlert, type LucideIcon } from "lucide-react-native";
+import { BatteryCharging, BookOpen, CalendarRange, ChartLine, Dumbbell, HeartPulse, LayoutList, Lightbulb, Moon, Plus, ShieldCheck, Sun, TriangleAlert, type LucideIcon } from "lucide-react-native";
 import { homeLayout, saveHomeLayout } from "@/actions/homeLayout";
 import { HOME_MODULES, TODAY_ONLY, type HomeModule } from "@/lib/homeLayout";
 import { i18n } from "@/i18n/config";
@@ -27,6 +27,7 @@ const ICON: Record<HomeModule, LucideIcon> = {
   monitor: ShieldCheck,
   insights: Lightbulb,
   myDay: Sun,
+  training: Dumbbell,
   tonight: Moon,
   journal: BookOpen,
   energy: BatteryCharging,
@@ -43,6 +44,7 @@ function moduleLabel(m: HomeModule): string {
     case "monitor": return `${i18n.t("home:monitor.title")} · ${i18n.t("home:stress.title")}`;
     case "insights": return i18n.t("home:insights.label");
     case "myDay": return i18n.t("home:section.myDay");
+    case "training": return i18n.t("strength:card.title");
     case "tonight": return i18n.t("home:section.tonight");
     case "journal": return i18n.t("home:section.myJournal");
     case "energy": return i18n.t("home:section.energyBank");

@@ -32,6 +32,7 @@ import { useTheme } from "@/ui/theme";
 import { DURATION } from "@/ui/motion";
 import { Press } from "@/ui/Press";
 import { syncErrorText } from "./syncError";
+import { GymCoachSource } from "./GymCoachSource";
 import { BODY, ConfirmDialog, HINT, ProgressBar, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton } from "./controls";
 
 /** Health Connect's record types as Settings lists them: the key of each label in `settings:recordType`. The words resolve at use. */
@@ -233,6 +234,7 @@ export function DataSource({ now }: { now: number }) {
   };
 
   return (
+    <>
     <SectionShell variant="card" title={t("sectionTitle.dataSource")}>
       <View className="min-h-11 flex-row items-center gap-3">
         <View accessibilityElementsHidden className="size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fill-faint">
@@ -327,6 +329,9 @@ export function DataSource({ now }: { now: number }) {
         }}
       />
     </SectionShell>
+    {/* The one network source beside Health Connect: the owner's Gym Coach. */}
+    <GymCoachSource now={now} />
+    </>
   );
 }
 

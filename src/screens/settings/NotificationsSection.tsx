@@ -28,6 +28,7 @@ import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { HINT, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, SwitchRow } from "./controls";
+import { warningText } from "@/screens/strength/links";
 
 /** Settings and the notification permission, loaded once and re-read when the app returns from system settings. */
 function useNotificationSettings() {
@@ -59,6 +60,9 @@ type Prefs = ReturnType<typeof useNotificationSettings>;
 
 const RESULT_TONE: Record<RunLogEntry["result"], string> = { ok: "text-optimal-text", skipped: "text-muted-foreground", failed: "text-recovery-red-text" };
 
+/** A run's note: the sync's warnings joined by "; ", Gym Coach's `gym:<code>` ones as their sentence. */
+const noteText = (note: string) => note.split("; ").map(warningText).join("; ");
+
 function LastRuns({ log, timeZone }: { log: RunLogEntry[]; timeZone: string }) {
   const { t } = useTranslation("settings");
   if (!log.length) return <Text className={cn(HINT, "mt-2")}>{t("bg.none")}</Text>;
@@ -73,7 +77,7 @@ function LastRuns({ log, timeZone }: { log: RunLogEntry[]; timeZone: string }) {
             <Text className={cn(ROW_LABEL, "tabular-nums")}>{t("bg.dayTime", { day: formatDay(localDay(e.at / 1000, timeZone), DAY.monthDay), time: clock(e.at, timeZone) })}</Text>
             <Text className={cn("text-[13px] font-semibold tabular-nums", RESULT_TONE[e.result])}>{t("bg.runLine", { result: t(`bg.result.${e.result}`), seconds: (e.ms / 1000).toFixed(1) })}</Text>
           </View>
-          {!!e.note && <Text className={HINT}>{e.note}</Text>}
+          {!!e.note && <Text className={HINT}>{noteText(e.note)}</Text>}
         </View>
       ))}
     </View>

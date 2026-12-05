@@ -149,6 +149,10 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="sleep" />
           <Stack.Screen name="sleep/nap/[id]" />
           <Stack.Screen name="strain" />
+          <Stack.Screen name="strength/index" />
+          <Stack.Screen name="strength/day/[day]" />
+          <Stack.Screen name="strength/progress" />
+          <Stack.Screen name="strength/exercise/[key]" />
           <Stack.Screen name="trend/[key]" />
           <Stack.Screen name="trends" />
           <Stack.Screen name="workout/start" options={{ animation: "slide_from_bottom" }} />
