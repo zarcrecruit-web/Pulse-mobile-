@@ -33,6 +33,20 @@ describe("weeklyVolume", () => {
   });
 });
 
+describe("weekly totals stop at today", () => {
+  it("weeklyVolume skips sets after today", () => {
+    const v = weeklyVolume([set("2026-03-10", 10, 10), set("2026-03-12", 10, 10)], 1, "2026-03-11");
+    expect(v).toEqual([{ weekStart: "2026-03-09", volume: 100 }]);
+  });
+  it("weeklySets skips sessions after today", () => {
+    const s: SessionLoad[] = [
+      { day: "2026-03-10", ts: 1, byMuscle: { chest: 2 } },
+      { day: "2026-03-12", ts: 2, byMuscle: { chest: 5 } },
+    ];
+    expect(weeklySets(s, 1, "2026-03-11", "Asia/Qatar")).toEqual([{ weekStart: "2026-03-09", byMuscle: { chest: 2 } }]);
+  });
+});
+
 describe("weeklySets", () => {
   it("sums session byMuscle per week", () => {
     const s: SessionLoad[] = [

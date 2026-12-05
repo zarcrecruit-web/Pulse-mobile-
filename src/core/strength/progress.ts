@@ -51,6 +51,7 @@ export function weeklyVolume(sets: GymSet[], weeks: number, today: string): { we
   const out = weekStarts(weeks, today).map((weekStart) => ({ weekStart, volume: 0 }));
   const idx = new Map(out.map((w, i) => [w.weekStart, i]));
   for (const s of sets) {
+    if (s.day > today) continue;
     const i = idx.get(weekStartOf(s.day));
     if (i !== undefined) out[i].volume += s.kg * s.reps;
   }
@@ -66,6 +67,7 @@ export function weeklySets(
   const out = weekStarts(weeks, today).map((weekStart) => ({ weekStart, byMuscle: {} as Partial<Record<Muscle, number>> }));
   const idx = new Map(out.map((w, i) => [w.weekStart, i]));
   for (const s of sessions) {
+    if (s.day > today) continue;
     const i = idx.get(weekStartOf(s.day));
     if (i === undefined) continue;
     for (const [m, v] of Object.entries(s.byMuscle) as [Muscle, number][]) out[i].byMuscle[m] = (out[i].byMuscle[m] ?? 0) + v;
