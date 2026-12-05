@@ -84,6 +84,8 @@ export type TimelineItem =
       distanceKm: number | null;
       /** Seconds per km, runs and walks with a distance only. */
       paceS: number | null;
+      /** The day's Gym Coach session, on its Helio strength workout, or alone (start === end) when there is none. */
+      gym?: { day: string; title: string; exercises: number; volumeKg: number };
     };
 
 export type SleepPlanVM = {

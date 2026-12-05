@@ -1,0 +1,12 @@
+{
+  "dayTitle_one": "{{group}} · {{count}} exercise · {{tonnes}} t",
+  "dayTitle_other": "{{group}} · {{count}} exercises · {{tonnes}} t",
+  "dayTitleNoGroup_one": "{{count}} exercise · {{tonnes}} t",
+  "dayTitleNoGroup_other": "{{count}} exercises · {{tonnes}} t",
+  "group": {
+    "push": "Push",
+    "pull": "Pull",
+    "legs": "Legs",
+    "core": "Core"
+  }
+}

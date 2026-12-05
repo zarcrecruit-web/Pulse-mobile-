@@ -137,8 +137,9 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
       }
     }
     // Gym Coach days, after the health read and before scoring. A failure is a warning code (gym:<code>), never a failed
-    // run; scoreOnly skips it like the Health Connect read, since nothing outside the app changed.
-    if (!opts.scoreOnly) {
+    // run; scoreOnly skips it like the Health Connect read, since nothing outside the app changed. Demo mode shows no gym
+    // data, so the demo store never receives real gym days.
+    if (!opts.scoreOnly && source !== "demo") {
       const g = await syncGym(store, { now: new Date(), timeZone: opts.timeZone }).catch((e: unknown) => {
         void reportError("gym.sync.failed", e, { owner: opts.owner });
         return null;

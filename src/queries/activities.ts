@@ -2,6 +2,7 @@
 import { addDays } from "@/lib/time";
 import { detectedItem, getActivityCost } from "./activityCost";
 import { timelineOf, loadDays, type QueryCtx, todayOf, dayStrainOf } from "./common";
+import { gymRowsFor, mergeGym } from "./strength";
 import type { ActivitiesVM } from "./types";
 
 /** Days per page of `/activities`; "Show older" adds another page. */
@@ -10,17 +11,18 @@ export const ACTIVITY_PAGE_DAYS = 30;
 export async function getActivities(days = ACTIVITY_PAGE_DAYS, ctx: QueryCtx): Promise<ActivitiesVM> {
   const today = todayOf(ctx);
   const from = addDays(today, -(days - 1));
-  const [rows, all, sessions, cost] = await Promise.all([loadDays(ctx, from, today), ctx.store.allExercises(), ctx.store.allSessions(), getActivityCost(ctx)]);
+  const [rows, all, sessions, cost, gym] = await Promise.all([loadDays(ctx, from, today), ctx.store.allExercises(), ctx.store.allSessions(), getActivityCost(ctx), gymRowsFor(ctx, from, today)]);
   const exs = all.filter((e) => e.day >= from && e.day <= today).sort((a, b) => a.startTs - b.startTs || a.id.localeCompare(b.id));
   const byDay = new Map<string, typeof exs>([[today, []]]);
   for (const e of exs) byDay.set(e.day, [...(byDay.get(e.day) ?? []), e]);
+  for (const day of gym.keys()) if (!byDay.has(day)) byDay.set(day, []);
   for (const [day, row] of rows) if ((row.detected.length || row.sleep?.main || row.sleep?.naps.length) && !byDay.has(day)) byDay.set(day, []);
 
   const groups = [...byDay.keys()]
     .sort((a, b) => b.localeCompare(a))
     .map((day) => {
       const row = rows.get(day);
-      const items = timelineOf(row, day, byDay.get(day)!);
+      const items = mergeGym(timelineOf(row, day, byDay.get(day)!), day, byDay.get(day)!, gym.get(day), ctx.timeZone);
       const minutes = items.reduce((m, a) => m + (a.end - a.start) / 60_000, 0);
       return {
         day,

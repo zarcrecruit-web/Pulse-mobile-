@@ -1,0 +1,147 @@
+// Strength view models on MemoryStore over the demo seed (which has no gym rows) plus gym days written here.
+import { beforeAll, describe, expect, it } from "vitest";
+import { MemoryStore } from "@/data/memory";
+import { seedDemo } from "@/data/seed";
+import type { Exercise, GymDay, GymSet, Profile } from "@/data/types";
+import { addDays } from "@/lib/time";
+import { runPipeline } from "@/pipeline";
+import { getActivities } from "./activities";
+import type { QueryCtx } from "./ctx";
+import { getExerciseProgress, getGymDay, getMuscleLoad, getStrengthProgress, getTrainingCard, joinedWorkout } from "./strength";
+
+const TZ = "Asia/Kolkata";
+const TODAY = "2026-10-02";
+const NOW = Date.parse("2026-10-02T14:00:00+05:30") / 1000;
+const PROFILE: Profile = { birthDate: "1990-01-01", sex: "male", maxHr: 183, heightCm: 178, timeZone: TZ };
+const DAY = addDays(TODAY, -1);
+
+const ex = (id: string, type: string, min: number, day = DAY): Exercise => ({ id, day, startTs: 1000, endTs: 1000 + min * 60, type, name: null, calories: null, distanceM: null });
+const set = (day: string, ord: number, key: string, kg: number, reps: number, primary: string[] = ["chest"], secondary: string[] = []): GymSet =>
+  ({ day, ord, exerciseKey: key, exerciseName: key.toUpperCase(), primary, secondary, kg, reps });
+const gymDay = (day: string): GymDay => ({ day, plan: "training", makeUpOf: null, fetchedTs: NOW });
+
+let store: MemoryStore;
+let ctx: QueryCtx;
+const mkCtx = (s: MemoryStore): QueryCtx => ({ store: s, profile: PROFILE, timeZone: TZ, today: TODAY, now: NOW, sync: { lastSyncTs: NOW, firstDay: addDays(TODAY, -179), lastError: null } });
+
+beforeAll(async () => {
+  store = new MemoryStore();
+  await seedDemo(store, { today: TODAY, timeZone: TZ, now: NOW });
+  await runPipeline(store, PROFILE, { today: TODAY });
+  ctx = mkCtx(store);
+}, 120_000);
+
+const withGym = async (): Promise<QueryCtx> => {
+  const s = new MemoryStore();
+  await seedDemo(s, { today: TODAY, timeZone: TZ, now: NOW });
+  await runPipeline(s, PROFILE, { today: TODAY });
+  const old = addDays(TODAY, -8);
+  // DAY: 8 exercises, 5.7 t, all chest/triceps (push). Older day: bench at a lower e1RM.
+  const sets = [
+    set(old, 0, "bench", 80, 8),
+    ...Array.from({ length: 8 }, (_, i) => set(DAY, i, `ex${i}`, i === 0 ? 100 : 50, 10, i === 0 ? ["chest"] : ["triceps"])),
+    set(DAY, 8, "ex0", 100, 12),
+  ];
+  await s.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(old), gymDay(DAY)], sets);
+  return mkCtx(s);
+};
+
+describe("joinedWorkout", () => {
+  it("picks the longest strength row of the day", () => {
+    expect(joinedWorkout(DAY, [ex("a", "STRENGTH_TRAINING", 40), ex("b", "STRENGTH_TRAINING", 65), ex("c", "RUNNING", 90)])?.id).toBe("b");
+  });
+  it("is null with only a run, or only another day", () => {
+    expect(joinedWorkout(DAY, [ex("c", "RUNNING", 90)])).toBeNull();
+    expect(joinedWorkout(DAY, [ex("a", "STRENGTH_TRAINING", 40, "2026-01-01")])).toBeNull();
+  });
+});
+
+describe("no gym data (demo)", () => {
+  it("answers null or empty", async () => {
+    expect(await getTrainingCard(ctx)).toBeNull();
+    expect(await getGymDay(DAY, ctx)).toBeNull();
+    expect((await getMuscleLoad(ctx)).hasData).toBe(false);
+    expect((await getStrengthProgress(ctx)).hasData).toBe(false);
+    expect(await getExerciseProgress("bench", ctx)).toBeNull();
+    expect((await getActivities(30, ctx)).groups.flatMap((g) => g.items).some((i) => i.kind === "activity" && i.gym)).toBe(false);
+  });
+});
+
+describe("with gym days", () => {
+  it("getGymDay: exercises, top set, e1RM, new best, no workout", async () => {
+    const c = await withGym();
+    expect(await getGymDay(addDays(TODAY, -3), c)).toBeNull();
+    const vm = (await getGymDay(DAY, c))!;
+    expect(vm.exercises).toHaveLength(8);
+    expect(vm.exercises[0]).toMatchObject({ key: "ex0", topSet: [100, 12], newBest: false, volumeKg: 2200 });
+    expect(vm.exercises[0].e1rm).toBeCloseTo(140, 5);
+    expect(vm.title).toBe("Push · 8 exercises · 5.7 t");
+    expect(vm.plan).toBe("training");
+  });
+
+  it("getGymDay joins the day's strength workout with its strain", async () => {
+    const c = await withGym();
+    await c.store.upsertExercises([ex("w1", "STRENGTH_TRAINING", 65, DAY)]);
+    const vm = (await getGymDay(DAY, c))!;
+    expect(vm.workout).toMatchObject({ id: "w1" });
+    expect(vm.workout!.strain.value !== null || vm.workout!.strain.reason !== null).toBe(true);
+  });
+
+  it("getTrainingCard: verdict from today's Recovery, null reason when unscored", async () => {
+    const c = await withGym();
+    const card = (await getTrainingCard(c))!;
+    expect(card.last.day).toBe(DAY);
+    expect(card.last.exercises).toBe(8);
+    if (card.recovery.value === null) expect(card.readiness).toMatchObject({ verdict: null, reason: "no_recovery" });
+    else expect(card.readiness.verdict).not.toBeNull();
+  });
+
+  it("getTrainingCard is null when the last gym day is older than 56 days", async () => {
+    const s = new MemoryStore();
+    await s.replaceGymDays("2026-01-01", TODAY, [gymDay("2026-07-01")], [set("2026-07-01", 0, "bench", 80, 8)]);
+    expect(await getTrainingCard(mkCtx(s))).toBeNull();
+  });
+
+  it("getMuscleLoad: per-muscle level, ratio, lastDay and this week's sets; four weekly rows", async () => {
+    const m = await getMuscleLoad(await withGym());
+    expect(m.hasData).toBe(true);
+    expect(m.weeks).toHaveLength(4);
+    expect(m.range).toEqual([10, 20]);
+    const chest = m.muscles.find((x) => x.muscle === "chest")!;
+    expect(chest.lastDay).toBe(DAY);
+    expect(chest.ratio).toBeGreaterThan(0);
+    expect(m.muscles.find((x) => x.muscle === "quadriceps")!.lastDay).toBeNull();
+  });
+
+  it("getStrengthProgress: 12 weekly volumes, exercises by last trained", async () => {
+    const p = await getStrengthProgress(await withGym());
+    expect(p.weeks).toHaveLength(12);
+    expect(p.exercises[0].lastDay).toBe(DAY);
+    expect(p.exercises[p.exercises.length - 1].key).toBe("bench");
+  });
+
+  it("getExerciseProgress: history oldest first; unknown key null", async () => {
+    const c = await withGym();
+    const e = (await getExerciseProgress("bench", c))!;
+    expect(e.history).toHaveLength(1);
+    expect(e.bestE1rm).toBeCloseTo(80 * (1 + 8 / 30), 5);
+    expect(await getExerciseProgress("nope", c)).toBeNull();
+  });
+
+  it("activities: a gym day without a workout adds a timeless row", async () => {
+    const c = await withGym();
+    const items = (await getActivities(30, c)).groups.find((g) => g.day === DAY)!.items;
+    const row = items.find((i) => i.kind === "activity" && i.gym)!;
+    expect(row.kind === "activity" && row.gym).toMatchObject({ day: DAY, exercises: 8, title: "Push · 8 exercises · 5.7 t" });
+    expect(row.start).toBe(row.end);
+  });
+
+  it("activities: a gym day with a workout is one row carrying gym", async () => {
+    const c = await withGym();
+    await c.store.upsertExercises([ex("w1", "STRENGTH_TRAINING", 600, DAY)]);
+    const items = (await getActivities(30, c)).groups.find((g) => g.day === DAY)!.items.filter((i) => i.kind === "activity" && i.gym);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: "w1", gym: { day: DAY } });
+    expect(items[0].end).toBeGreaterThan(items[0].start);
+  });
+});

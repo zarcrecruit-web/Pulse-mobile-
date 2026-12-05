@@ -26,14 +26,18 @@ vi.mock("@/gym/syncGym", () => ({ syncGym: vi.fn() }));
 
 import { openMemoryStore } from "@/data/memory";
 import type { Profile } from "@/data/types";
+import { syncHealthConnect } from "@/health/sync";
 import { syncGym } from "@/gym/syncGym";
 import { runPipeline } from "@/pipeline";
 import { runSync } from "./runSync";
 
-const run = () => runSync(openMemoryStore(), {} as Profile, "demo", { timeZone: "UTC", owner: "app" });
+const run = (source: "demo" | "health_connect" = "health_connect") => runSync(openMemoryStore(), {} as Profile, source, { timeZone: "UTC", owner: "app" });
 
 describe("runSync gym step", () => {
-  beforeEach(() => void vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(syncHealthConnect).mockResolvedValue({ counts: {}, warnings: [] } as never);
+  });
   it("still scores and returns the warning when the import fails", async () => {
     vi.mocked(syncGym).mockResolvedValue({ ran: false, days: 0, warning: "gym:unauthorized" });
     const r = await run();
@@ -46,6 +50,13 @@ describe("runSync gym step", () => {
     vi.mocked(syncGym).mockRejectedValue(new Error("boom"));
     const r = await run();
     expect(r.ran).toBe(true);
+    expect(runPipeline).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips the import in demo mode, which shows no gym data", async () => {
+    const r = await run("demo");
+    expect(r.ran).toBe(true);
+    expect(syncGym).not.toHaveBeenCalled();
     expect(runPipeline).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,4 @@
+import type strength from "./locales/en/strength.json";
 import workouts from "./locales/en/workouts.json";
 // Types the keys from the English files: a misspelt or missing key fails `pnpm typecheck`.
 import type common from "./locales/en/common.json";
@@ -29,7 +30,7 @@ import type search from "./locales/en/search.json";
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: "common";
-    resources: { common: typeof common, reasons: typeof reasons, metrics: typeof metrics, home: typeof home, sleep: typeof sleep, recovery: typeof recovery, strain: typeof strain, health: typeof health, journal: typeof journal, trends: typeof trends, nutrition: typeof nutrition, goals: typeof goals, reports: typeof reports, coach: typeof coach, settings: typeof settings, onboarding: typeof onboarding, more: typeof more, howItWorks: typeof howItWorks, notifications: typeof notifications, errors: typeof errors, ui: typeof ui; coachTools: typeof coachTools; widgets: typeof widgets; workouts: typeof workouts; search: typeof search };
+    resources: { common: typeof common, reasons: typeof reasons, metrics: typeof metrics, home: typeof home, sleep: typeof sleep, recovery: typeof recovery, strain: typeof strain, health: typeof health, journal: typeof journal, trends: typeof trends, nutrition: typeof nutrition, goals: typeof goals, reports: typeof reports, coach: typeof coach, settings: typeof settings, onboarding: typeof onboarding, more: typeof more, howItWorks: typeof howItWorks, notifications: typeof notifications, errors: typeof errors, ui: typeof ui; coachTools: typeof coachTools; widgets: typeof widgets; workouts: typeof workouts; search: typeof search; strength: typeof strength };
     returnNull: false;
   }
 }

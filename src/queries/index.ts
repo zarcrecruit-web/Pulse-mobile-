@@ -28,6 +28,7 @@
  * TrendsVM lives in trends.ts and MetricDetailVM in metric.ts, as on the web.
  */
 export type { QueryCtx } from "./ctx";
+export * from "./strength";
 export * from "./types";
 export {
   type DayRow,
