@@ -23,7 +23,7 @@ flowchart LR
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/<your-github-name>/pulse-mobile.git
+git clone https://github.com/zarcrecruit-web/Pulse-mobile-.git pulse-mobile
 ```
 
 ```bash
