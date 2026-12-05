@@ -1,0 +1,48 @@
+// Gym Coach's pulse.php answer (version 1) as Pulse's own rows. Pure: the day's sets are numbered across the whole day
+// in order, a muscle outside Gym Coach's 15 is dropped, and a set with a negative or non-number weight or reps is dropped.
+import type { GymDay, GymSet } from "@/data/types";
+import { GymError } from "./error";
+
+export type GymPayload = { from: string; to: string; days: { day: GymDay; sets: GymSet[] }[] };
+
+const MUSCLES = new Set([
+  "chest", "deltoids", "biceps", "triceps", "forearm", "abs", "obliques", "quadriceps", "adductors",
+  "hamstring", "gluteal", "calves", "trapezius", "upper-back", "lower-back",
+]);
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+const muscles = (v: unknown): string[] => (Array.isArray(v) ? v.filter((m): m is string => typeof m === "string" && MUSCLES.has(m)) : []);
+/** A finite number of at least zero (a bodyweight set is 0 kg). */
+const amount = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+/** Throws GymError("bad_payload") when the answer is not version 1 or its days are not a list. */
+export function parseGymPayload(json: unknown, fetchedTs: number): GymPayload {
+  if (!isRecord(json) || json.ok !== true || json.v !== 1 || !Array.isArray(json.days)) throw new GymError("bad_payload");
+  const from = str(json.from);
+  const to = str(json.to);
+  if (from === null || to === null) throw new GymError("bad_payload");
+
+  const days: GymPayload["days"] = [];
+  for (const d of json.days) {
+    if (!isRecord(d)) continue;
+    const date = str(d.date);
+    if (date === null) continue;
+    const plan = d.plan === "training" || d.plan === "rest" ? d.plan : null;
+    const sets: GymSet[] = [];
+    for (const ex of Array.isArray(d.exercises) ? d.exercises : []) {
+      if (!isRecord(ex)) continue;
+      const exerciseKey = str(ex.key);
+      if (exerciseKey === null) continue;
+      const exerciseName = str(ex.name) ?? exerciseKey;
+      const primary = muscles(ex.primary);
+      const secondary = muscles(ex.secondary);
+      for (const s of Array.isArray(ex.sets) ? ex.sets : []) {
+        if (!Array.isArray(s) || !amount(s[0]) || !amount(s[1])) continue;
+        sets.push({ day: date, ord: sets.length, exerciseKey, exerciseName, primary, secondary, kg: s[0], reps: s[1] });
+      }
+    }
+    days.push({ day: { day: date, plan, makeUpOf: str(d.make_up_of), fetchedTs }, sets });
+  }
+  return { from, to, days };
+}

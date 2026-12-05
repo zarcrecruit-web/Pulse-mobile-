@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { GymError } from "./error";
+import { parseGymPayload } from "./payload";
+
+const MUSCLES = ["chest", "deltoids", "biceps", "triceps", "forearm", "abs", "obliques", "quadriceps", "adductors", "hamstring", "gluteal", "calves", "trapezius", "upper-back", "lower-back"];
+const spec = () => ({
+  ok: true, v: 1, from: "2026-11-01", to: "2026-12-05", tz: "Asia/Qatar", muscles: MUSCLES,
+  days: [{ date: "2026-11-29", plan: "training", make_up_of: "Saturday",
+    exercises: [{ key: "chestpress", name: "Machine chest press", primary: ["chest"], secondary: ["deltoids", "triceps"], sets: [[35, 12], [42, 12], [49, 12]] }] }],
+  updated: "2026-12-05T10:12:00Z",
+});
+const withSets = (sets: unknown[], extra: object = {}) => {
+  const j = spec();
+  Object.assign(j.days[0]!.exercises[0]!, { sets, ...extra });
+  return j;
+};
+
+describe("parseGymPayload", () => {
+  it("maps the spec example", () => {
+    const p = parseGymPayload(spec(), 1000);
+    expect(p.from).toBe("2026-11-01");
+    expect(p.to).toBe("2026-12-05");
+    expect(p.days).toHaveLength(1);
+    expect(p.days[0]!.day).toEqual({ day: "2026-11-29", plan: "training", makeUpOf: "Saturday", fetchedTs: 1000 });
+    const sets = p.days[0]!.sets;
+    expect(sets.map((s) => s.ord)).toEqual([0, 1, 2]);
+    expect(sets[1]).toEqual({ day: "2026-11-29", ord: 1, exerciseKey: "chestpress", exerciseName: "Machine chest press", primary: ["chest"], secondary: ["deltoids", "triceps"], kg: 42, reps: 12 });
+  });
+
+  it("numbers sets across the whole day and keeps float weights and a null plan", () => {
+    const j = spec();
+    j.days[0]!.plan = null as never;
+    (j.days[0]!.make_up_of as unknown) = null;
+    j.days[0]!.exercises.push({ key: "curl", name: "Curl", primary: ["biceps"], secondary: [], sets: [[8.8, 12], [8.8, 10]] });
+    const p = parseGymPayload(j, 1);
+    expect(p.days[0]!.day.plan).toBeNull();
+    expect(p.days[0]!.day.makeUpOf).toBeNull();
+    expect(p.days[0]!.sets.map((s) => s.ord)).toEqual([0, 1, 2, 3, 4]);
+    expect(p.days[0]!.sets[3]!.kg).toBe(8.8);
+  });
+
+  it("keeps a bodyweight set at 0 kg", () => {
+    expect(parseGymPayload(withSets([[0, 30]]), 1).days[0]!.sets[0]).toMatchObject({ kg: 0, reps: 30 });
+  });
+
+  it("rejects another version", () => {
+    expect(() => parseGymPayload({ ...spec(), v: 2 }, 1)).toThrow(GymError);
+    try {
+      parseGymPayload({ ...spec(), v: 2 }, 1);
+    } catch (e) {
+      expect((e as GymError).code).toBe("bad_payload");
+    }
+    expect(() => parseGymPayload(null, 1)).toThrow(GymError);
+    expect(() => parseGymPayload({ ...spec(), days: "x" }, 1)).toThrow(GymError);
+  });
+
+  it("drops a muscle outside the 15", () => {
+    const p = parseGymPayload(withSets([[35, 12]], { primary: ["chest", "wings"], secondary: ["pecs"] }), 1);
+    expect(p.days[0]!.sets[0]!.primary).toEqual(["chest"]);
+    expect(p.days[0]!.sets[0]!.secondary).toEqual([]);
+  });
+
+  it("drops a set with negative or non-number kg or reps", () => {
+    const p = parseGymPayload(withSets([[-1, 12], [35, -2], ["35", 12], [35, "12"], [35], [35, 12]]), 1);
+    expect(p.days[0]!.sets).toHaveLength(1);
+    expect(p.days[0]!.sets[0]!.ord).toBe(0);
+  });
+});
