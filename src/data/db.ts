@@ -6,7 +6,7 @@ import { SqliteWorkoutStore } from "./workoutDb";
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { isDeadConnection } from "./deadConnection";
 import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
-import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, GymDay, GymSet, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 import { slice } from "@/lib/yield";
@@ -108,6 +108,9 @@ const MIGRATIONS = [
   "drop view if exists blood_pressure",
   // The person's own heart-rate zones, JSON [z1..z5] lower bounds in bpm (Settings › Profile).
   "alter table profile add column hr_zones text",
+  // Training days imported from Gym Coach. Not in TABLES or clearImported: they are not an importer's rows.
+  "create table if not exists gym_days (day text primary key, plan text, make_up_of text, fetched_ts integer not null)",
+  "create table if not exists gym_sets (day text not null, ord integer not null, exercise_key text not null, exercise_name text not null, primary_muscles text not null, secondary_muscles text not null, kg real not null, reps real not null, primary key (day, ord))",
 ];
 
 const DAY = 86_400;
@@ -453,6 +456,35 @@ class SqliteStore implements Store {
       if (keys.length) await db.runAsync(`delete from daily_values where day >= ? and day <= ? and key in (${keys.map(() => "?").join(",")})`, [range.from, range.to, ...keys]);
       await this.many(db, "insert or replace into daily_values (day, key, value) values (?, ?, ?)", rows.map((v) => [v.day, v.key, v.value]));
     });
+  }
+  async replaceGymDays(from: string, to: string, days: GymDay[], sets: GymSet[]) {
+    await this.tx(async (db) => {
+      await db.runAsync("delete from gym_sets where day >= ? and day <= ?", [from, to]);
+      await db.runAsync("delete from gym_days where day >= ? and day <= ?", [from, to]);
+      await this.many(db, "insert or replace into gym_days (day, plan, make_up_of, fetched_ts) values (?, ?, ?, ?)", days.map((d) => [d.day, d.plan, d.makeUpOf, d.fetchedTs]));
+      await this.many(
+        db,
+        "insert or replace into gym_sets (day, ord, exercise_key, exercise_name, primary_muscles, secondary_muscles, kg, reps) values (?, ?, ?, ?, ?, ?, ?, ?)",
+        sets.map((s) => [s.day, s.ord, s.exerciseKey, s.exerciseName, s.primary.join(","), s.secondary.join(","), s.kg, s.reps]),
+      );
+    });
+  }
+  async gymDays(from: string, to: string) {
+    const rows = await this.db.getAllAsync<{ day: string; plan: GymDay["plan"]; make_up_of: string | null; fetched_ts: number }>(
+      "select day, plan, make_up_of, fetched_ts from gym_days where day >= ? and day <= ? order by day",
+      [from, to],
+    );
+    return rows.map((r) => ({ day: r.day, plan: r.plan, makeUpOf: r.make_up_of, fetchedTs: r.fetched_ts }));
+  }
+  async gymSets(from: string, to: string) {
+    const rows = await this.db.getAllAsync<{
+      day: string; ord: number; exercise_key: string; exercise_name: string; primary_muscles: string; secondary_muscles: string; kg: number; reps: number;
+    }>("select * from gym_sets where day >= ? and day <= ? order by day, ord", [from, to]);
+    const list = (s: string) => (s ? s.split(",") : []);
+    return rows.map((r): GymSet => ({
+      day: r.day, ord: r.ord, exerciseKey: r.exercise_key, exerciseName: r.exercise_name,
+      primary: list(r.primary_muscles), secondary: list(r.secondary_muscles), kg: r.kg, reps: r.reps,
+    }));
   }
   async setJournal(entry: JournalEntry) {
     await this.tx((db) => db.runAsync("insert or replace into journal_entries (day, tag, value) values (?, ?, ?)", [entry.day, entry.tag, entry.value]));

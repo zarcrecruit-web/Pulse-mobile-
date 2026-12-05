@@ -1,7 +1,7 @@
 import type { WorkoutStore } from "./workouts";
 // The storage contract every layer talks to: the importer writes rows, the pipeline reads rows and writes scores,
 // the screen queries read both. One implementation on expo-sqlite (db.ts); tests may use an in-memory one.
-import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureReading, DailyValue, Exercise, GymDay, GymSet, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { Stage1Activity, Stage1Day, Stage2Row } from "@/pipeline/types";
 import type { Report } from "@/core/algorithms/reports";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
@@ -43,6 +43,16 @@ export interface Store {
    * (a food entry deleted in Health Connect must not leave the day's calories behind). Other keys are untouched.
    */
   replaceDailyValues(range: DayRange, keys: readonly string[], rows: DailyValue[]): Promise<void>;
+  /**
+   * Replaces the Gym Coach days and sets in [from, to] (inclusive) with `days` and `sets`, in one transaction: a day
+   * missing from `days` loses its row and its sets; days outside the range stay. Gym rows belong to Gym Coach, not to
+   * an importer, so clearImported and clearAll leave them; removing the key calls this with the whole range and nothing.
+   */
+  replaceGymDays(from: string, to: string, days: GymDay[], sets: GymSet[]): Promise<void>;
+  /** Gym Coach days in [from, to], ascending. */
+  gymDays(from: string, to: string): Promise<GymDay[]>;
+  /** Gym Coach sets of the days in [from, to], by day then ord. */
+  gymSets(from: string, to: string): Promise<GymSet[]>;
   setJournal(entry: JournalEntry): Promise<void>;
   deleteJournal(day: string, tag: string): Promise<void>;
   /**

@@ -167,3 +167,9 @@ export type SyncState = {
   firstDay: string | null;
   lastError: string | null;
 };
+
+/** One logged set of a training day imported from Gym Coach. `ord` is its order within the day; muscles are lowercase names. */
+export type GymSet = { day: string; ord: number; exerciseKey: string; exerciseName: string; primary: string[]; secondary: string[]; kg: number; reps: number };
+
+/** A day Gym Coach has a plan or sets for. `fetchedTs` is when Pulse fetched it, in unix seconds. */
+export type GymDay = { day: string; plan: "training" | "rest" | null; makeUpOf: string | null; fetchedTs: number };

@@ -3,7 +3,7 @@ import { MemoryWorkoutStore } from "./workouts";
 // restart. Rows are copied on the way in and out (JSON round-trip), so callers never share objects with the
 // store, as they would not with SQLite.
 import type { CoachMemoryRow, DayRange, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
-import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureReading, DailyValue, Exercise, GymDay, GymSet, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 
@@ -97,6 +97,8 @@ export class MemoryStore implements Store {
   private sessions = new Map<string, Session>();
   private segments = new Map<string, Segment[]>();
   private exercises = new Map<string, Exercise>();
+  private gym = new Map<string, GymDay>();
+  private gymSetRows = new Map<string, GymSet>();
   private hr = new Samples();
   private steps = new Samples();
   private hrv = new Samples();
@@ -159,6 +161,19 @@ export class MemoryStore implements Store {
   async replaceDailyValues(range: DayRange, keys: readonly string[], rows: DailyValue[]) {
     for (const [k, v] of this.values) if (inRange(v.day, range) && keys.includes(v.key)) this.values.delete(k);
     await this.upsertDailyValues(rows);
+  }
+  async replaceGymDays(from: string, to: string, days: GymDay[], sets: GymSet[]) {
+    const range = { from, to };
+    for (const [k, d] of this.gym) if (inRange(d.day, range)) this.gym.delete(k);
+    for (const [k, s] of this.gymSetRows) if (inRange(s.day, range)) this.gymSetRows.delete(k);
+    for (const d of days) this.gym.set(d.day, copy(d));
+    for (const s of sets) this.gymSetRows.set(key2(s.day, String(s.ord)), copy(s));
+  }
+  async gymDays(from: string, to: string) {
+    return copy([...this.gym.values()].filter((d) => inRange(d.day, { from, to })).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)));
+  }
+  async gymSets(from: string, to: string) {
+    return copy([...this.gymSetRows.values()].filter((s) => inRange(s.day, { from, to })).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.ord - b.ord)));
   }
   async setJournal(entry: JournalEntry) {
     this.journal.set(key2(entry.day, entry.tag), copy(entry));
