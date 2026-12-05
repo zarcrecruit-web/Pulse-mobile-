@@ -10,6 +10,7 @@ const MUSCLES = new Set([
   "hamstring", "gluteal", "calves", "trapezius", "upper-back", "lower-back",
 ]);
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const muscles = (v: unknown): string[] => (Array.isArray(v) ? v.filter((m): m is string => typeof m === "string" && MUSCLES.has(m)) : []);
@@ -24,12 +25,15 @@ export function parseGymPayload(json: unknown, fetchedTs: number): GymPayload {
   if (from === null || to === null) throw new GymError("bad_payload");
 
   const days: GymPayload["days"] = [];
+  const byDate = new Map<string, GymPayload["days"][number]>();
   for (const d of json.days) {
     if (!isRecord(d)) continue;
     const date = str(d.date);
-    if (date === null) continue;
+    if (date === null || !DATE.test(date)) continue;
     const plan = d.plan === "training" || d.plan === "rest" ? d.plan : null;
-    const sets: GymSet[] = [];
+    const prior = byDate.get(date);
+    const sets: GymSet[] = prior ? prior.sets : [];
+    const before = sets.length;
     for (const ex of Array.isArray(d.exercises) ? d.exercises : []) {
       if (!isRecord(ex)) continue;
       const exerciseKey = str(ex.key);
@@ -42,7 +46,15 @@ export function parseGymPayload(json: unknown, fetchedTs: number): GymPayload {
         sets.push({ day: date, ord: sets.length, exerciseKey, exerciseName, primary, secondary, kg: s[0], reps: s[1] });
       }
     }
-    days.push({ day: { day: date, plan, makeUpOf: str(d.make_up_of), fetchedTs }, sets });
+    if (sets.length === before) continue; // a day appears only with at least one set
+    if (prior) {
+      prior.day.plan ??= plan;
+      prior.day.makeUpOf ??= str(d.make_up_of);
+    } else {
+      const day: GymPayload["days"][number] = { day: { day: date, plan, makeUpOf: str(d.make_up_of), fetchedTs }, sets };
+      byDate.set(date, day);
+      days.push(day);
+    }
   }
   return { from, to, days };
 }

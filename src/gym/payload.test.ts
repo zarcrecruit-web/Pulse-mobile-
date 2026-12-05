@@ -65,4 +65,28 @@ describe("parseGymPayload", () => {
     expect(p.days[0]!.sets).toHaveLength(1);
     expect(p.days[0]!.sets[0]!.ord).toBe(0);
   });
+
+  it("drops a day with no valid sets, no exercises or a bad date", () => {
+    expect(parseGymPayload(withSets([[-1, 12], ["x", 1]]), 1).days).toEqual([]);
+    expect(parseGymPayload(withSets([]), 1).days).toEqual([]);
+    const j = spec();
+    j.days[0]!.exercises = [];
+    expect(parseGymPayload(j, 1).days).toEqual([]);
+    delete (j.days[0] as { exercises?: unknown }).exercises;
+    expect(parseGymPayload(j, 1).days).toEqual([]);
+    for (const date of ["bad", "", "2026-1-5"]) {
+      const k = spec();
+      k.days[0]!.date = date;
+      expect(parseGymPayload(k, 1).days).toEqual([]);
+    }
+  });
+
+  it("merges a repeated date into one day with ords continuing", () => {
+    const j = spec();
+    j.days.push({ ...structuredClone(j.days[0]!), plan: "rest" });
+    const p = parseGymPayload(j, 1);
+    expect(p.days).toHaveLength(1);
+    expect(p.days[0]!.day.plan).toBe("training");
+    expect(p.days[0]!.sets.map((s) => s.ord)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
 });
