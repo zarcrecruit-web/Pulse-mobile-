@@ -1,4 +1,5 @@
-// Settings › Data source › Gym Coach: the owner's key (pasted, kept in secure storage, never shown, logged or reported),
+// Settings › Data source › Gym Coach: the owner's key (pasted, kept in secure storage, never shown, logged or reported,
+// and never offered to iOS Password AutoFill, which could save it to the synced iCloud Keychain),
 // Test (one request for today), the import's state (last good sync, the last failure as a sentence) and Remove (the key,
 // the gym rows Pulse read and the sync marks). The import itself runs with every sync (src/gym/syncGym.ts).
 import { useCallback, useEffect, useState } from "react";
@@ -9,7 +10,7 @@ import { fetchGym, GymError } from "@/gym/fetchGym";
 import { forgetGymSync, gymStatus } from "@/gym/syncGym";
 import { ago } from "@/lib/format";
 import { todayIn } from "@/lib/url";
-import { appState, appStore, dataChanged, refresh, useApp, useDataVersion } from "@/state/app";
+import { appState, appStore, dataChanged, refresh, useApp, useDataVersion, whenIdle } from "@/state/app";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
 import { CAPTION } from "@/ui/metrics/primitives";
@@ -68,12 +69,16 @@ export function GymCoachSource({ now }: { now: number }) {
     setBusy(null);
   };
 
+  // A sync in flight would write its days back after they were cleared, so Remove waits for it. The rows go first and the
+  // key last: if a step fails the key is still saved, so Remove stays on screen to try again. syncGym re-reads the key
+  // before it writes, so a sync that starts meanwhile and outlives the key writes nothing.
   const remove = async () => {
     setBusy("remove");
     try {
-      await clearGymKey();
+      await whenIdle();
       await appStore().replaceGymDays(ALL[0], ALL[1], [], []);
       await forgetGymSync();
+      await clearGymKey();
       toast.success(t("source.removed"));
     } catch {
       toast.error(t("error.unknown"));
@@ -105,7 +110,7 @@ export function GymCoachSource({ now }: { now: number }) {
             autoCapitalize="none"
             autoComplete="off"
             importantForAutofill="no"
-            textContentType="password"
+            textContentType="none"
             accessibilityLabel={t("source.keyLabel")}
             onSubmitEditing={() => void save()}
           />
@@ -116,7 +121,7 @@ export function GymCoachSource({ now }: { now: number }) {
         {(connected || !!draft.trim()) && (
           <View className="flex-row justify-end gap-2">
             <SmallButton label={busy === "test" ? t("source.testing") : t("source.test")} onPress={() => busy === null && void test()} />
-            {connected && <SmallButton label={t("source.remove")} onPress={() => busy === null && setConfirm(true)} />}
+            {connected && <SmallButton label={t("source.remove")} className={cn(syncing && "opacity-50")} onPress={() => busy === null && !syncing && setConfirm(true)} />}
           </View>
         )}
       </View>

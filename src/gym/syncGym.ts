@@ -26,6 +26,8 @@ export async function syncGym(store: Store, opts: { now: Date; timeZone: string 
   const from = Number.isFinite(last) && last > 0 ? addDays(localDay(last, opts.timeZone), -OVERLAP_DAYS) : addDays(to, -FIRST_DAYS);
   try {
     const payload = await fetchGym(key, from, to);
+    // Remove may have run while the request was out: with the key gone, write nothing (no days, no sync mark).
+    if (!(await getGymKey())) return { ran: false, days: 0 };
     await store.replaceGymDays(from, to, payload.days.map((d) => d.day), payload.days.flatMap((d) => d.sets));
     await AsyncStorage.setItem(LAST_SYNC_KEY, String(nowS));
     await AsyncStorage.removeItem(LAST_ERROR_KEY).catch(() => {});

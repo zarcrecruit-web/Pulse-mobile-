@@ -41,6 +41,19 @@ describe("syncGym", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("writes nothing when the key is removed while the request is out", async () => {
+    const store = openMemoryStore();
+    fetchMock.mockImplementationOnce(async () => {
+      vi.mocked(getGymKey).mockResolvedValue(null); // Remove ran during the fetch
+      return payload("2026-12-04") as never;
+    });
+    expect(await syncGym(store, { now: NOW, timeZone: TZ })).toEqual({ ran: false, days: 0 });
+    expect(await store.gymDays("2025-01-01", "2026-12-31")).toEqual([]);
+    expect(await store.gymSets("2025-01-01", "2026-12-31")).toEqual([]);
+    expect(storage.has("pulse.gym.lastSync")).toBe(false);
+    expect(storage.has("pulse.gym.lastError")).toBe(false);
+  });
+
   it("asks 399 days back the first time, then 14 days before the last sync's local day", async () => {
     const store = openMemoryStore();
     fetchMock.mockResolvedValue(payload("2026-12-04"));

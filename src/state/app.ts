@@ -153,6 +153,10 @@ let running: Promise<void> | null = null;
 /** Whether the run under way skips the import (a rescore after a finished workout). */
 let runningScoreOnly = false;
 export const isSyncing = () => running !== null;
+/** Resolves once no run is under way (a failed run counts as finished). */
+export const whenIdle = async (): Promise<void> => {
+  while (running) await running.catch(() => {});
+};
 
 /**
  * Import (Health Connect) and score; `scoreOnly` skips the import. Serialised: a second call joins the first, except a
