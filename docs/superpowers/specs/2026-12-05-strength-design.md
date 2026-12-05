@@ -222,6 +222,21 @@ is a change against a baseline, Apple's sleeping wrist temperature is an absolut
 - A gym-only activity row has no time.
 - The `strength` i18n namespace is English only for now.
 - The glucose unit string is the library's own, `mmol<180.15588000005408>/l`, not the one first written; it is not yet
-  checked on a device. `IMPORT_VERSION` is 12, so Apple Health re-imports once.
+  checked on a device. `IMPORT_VERSION` is 13 (12 for the new types, 13 for summed nutrition), so Apple Health re-imports
+  once.
 - Suggestion ties go in the order push, pull, legs, core, and no suggestion is made when the verdict is rest or none.
 - Weekly totals ignore days after today.
+- Gym Coach sends `make_up_of` as prose ("Friday's workout (missed on 2026-11-27)"), not a weekday. Pulse keeps it only as
+  the ISO date found in it (`makeUpDate` in `src/gym/payload.ts`), else null; the gym day page formats that date through
+  `strength:day.makeUp` and never passes anything else to a date formatter. Rows stored earlier are read the same way.
+- Remove waits for a sync in flight (`whenIdle` in `src/state/app.ts`) and is disabled while one runs. It deletes the gym
+  rows first, then the sync marks, and the key last, so a failed step leaves the key and Remove reachable. `syncGym`
+  re-reads the key after the fetch and writes nothing if it is gone.
+- The key field is `textContentType="none"`, so iOS Password AutoFill never offers to save it to iCloud Keychain.
+- iOS records which HealthKit identifiers it asked for (`pulse.apple.requested`). A type whose identifiers were never
+  asked for is `missing`, so an install that asked before the new types existed is asked again through the existing
+  permissions callout. An older install with only `pulse.apple.asked` counts the pre-strength set as asked.
+- Apple Health nutrition samples of one nutrient at the same time and source are summed (a meal's items), not the first
+  kept; `IMPORT_VERSION` 13.
+- Sets with fewer than one rep are dropped by the parser (a failed attempt or a malformed `[0, 0]` is not training).
+- Gym days are merged only into the Activities page in Phase 1. Home's My Day and Strain's activity list show them later.

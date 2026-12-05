@@ -127,8 +127,8 @@ flowchart LR
 ```
 
 1. **Deploy the `pulse-link` branch of Gym Coach.** Gym Coach deploys by pushing `main` to its `live` branch. The owner
-   does that, after `bash tests/run.sh` is green. Until it is deployed, Gym Coach has no Pulse link and Test says it
-   can't read the answer.
+   does that, after `bash tests/run.sh` is green. Until it is deployed, Gym Coach has no Pulse link: the request gets a
+   404 and Test shows "Gym Coach had a problem. Pulse tries again at the next sync." (`http_404`, see the table below).
 2. **Make a key.** In Gym Coach open Settings › Pulse app and make a key. It is shown once: copy it. Making a new key
    stops the old one at once.
 3. **Paste it in Pulse.** Open More › Data source. The Gym Coach card is under the main data source card.
@@ -138,7 +138,8 @@ flowchart LR
 The key is kept in the phone's secure storage (this phone only, when unlocked). It is never shown again, logged or put in
 a URL.
 
-**What the errors mean** (the card shows the last one under the sync time; Test shows it as a message):
+**What the errors mean** (the card shows the last one as a red caption below its body text, hidden while a sync runs;
+Test shows it as a message):
 
 | Message | Meaning and what to do |
 |---|---|
@@ -157,12 +158,14 @@ forgets the sync point, so the next real sync reads 400 days again.
 
 ### Check on the phone after this update
 
-- **Apple Health re-imports once.** The update raises `IMPORT_VERSION` to 12 (new types: water, food, blood pressure,
-  glucose, temperature, floors climbed, cycle). The first sync after installing reads the whole history again, so it takes
+- **Apple Health re-imports once.** The update raises `IMPORT_VERSION` to 13 (new types: water, food, blood pressure,
+  glucose, temperature, floors climbed, cycle; a meal's food samples summed). The first sync after installing reads the whole history again, so it takes
   longer than usual. Nothing is lost.
 - **Confirm blood glucose readings appear** (if you have any in Apple Health). The unit string
   (`mmol<180.15588000005408>/l`) comes from the HealthKit library's source and has not been tried on a device. If
   glucose is missing, the query failed and returned nothing: tell the maintainer.
+- **Apple Health asks again.** An install that granted Health access before this update is asked once more, for the
+  new types only: Settings › Data source shows the permissions callout. Allow them, or the new types stay empty.
 - Also look at: the body map's size and dark mode, a gym-only day showing "Gym" with no time, and Save / Test / Remove.
 
 ## When something goes wrong
