@@ -92,8 +92,38 @@ describe("with gym days", () => {
     const card = (await getTrainingCard(c))!;
     expect(card.last.day).toBe(DAY);
     expect(card.last.exercises).toBe(8);
-    if (card.recovery.value === null) expect(card.readiness).toMatchObject({ verdict: null, reason: "no_recovery" });
-    else expect(card.readiness.verdict).not.toBeNull();
+    if (card.recovery.value !== null) expect(card.readiness.verdict).not.toBeNull();
+  });
+
+  it("getTrainingCard without a scored Recovery gives verdict null and reason no_recovery", async () => {
+    const s = new MemoryStore(); // no seed: no Recovery row for today
+    await s.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(DAY)], [set(DAY, 0, "bench", 80, 8)]);
+    const card = (await getTrainingCard(mkCtx(s)))!;
+    expect(card.recovery.value).toBeNull();
+    expect(card.readiness).toMatchObject({ verdict: null, reason: "no_recovery" });
+  });
+
+  it("unmapped muscles: sets and volume still show, no muscle load, no-group title", async () => {
+    const s = new MemoryStore();
+    const sets = [set(DAY, 0, "mystery", 20, 10, []), set(DAY, 1, "odd", 30, 10, ["not-a-muscle"])];
+    await s.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(DAY)], sets);
+    const c = mkCtx(s);
+    const vm = (await getGymDay(DAY, c))!;
+    expect(vm.exercises.map((e) => e.key)).toEqual(["mystery", "odd"]);
+    expect(vm.volumeKg).toBe(500);
+    expect(vm.muscles).toEqual([]);
+    expect(vm.title).toBe("2 exercises · 0.5 t");
+    const load = await getMuscleLoad(c);
+    expect(load.muscles.every((m) => m.weekSets === 0 && m.ratio === 0 && m.lastDay === null)).toBe(true);
+  });
+
+  it("an unmapped exercise adds to the day's volume beside a mapped one", async () => {
+    const s = new MemoryStore();
+    await s.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(DAY)], [set(DAY, 0, "bench", 100, 10), set(DAY, 1, "mystery", 20, 10, [])]);
+    const vm = (await getGymDay(DAY, mkCtx(s)))!;
+    expect(vm.volumeKg).toBe(1200);
+    expect(vm.title).toBe("Push · 2 exercises · 1.2 t");
+    expect(vm.muscles).toEqual([{ muscle: "chest", sets: 1 }]);
   });
 
   it("getTrainingCard is null when the last gym day is older than 56 days", async () => {
@@ -143,5 +173,17 @@ describe("with gym days", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ id: "w1", gym: { day: DAY } });
     expect(items[0].end).toBeGreaterThan(items[0].start);
+  });
+
+  it("activities: two strength workouts on a gym day: the longest carries gym, the other stays a plain row", async () => {
+    const c = await withGym();
+    await c.store.upsertExercises([ex("short", "STRENGTH_TRAINING", 400, DAY), ex("long", "STRENGTH_TRAINING", 650, DAY)]);
+    const items = (await getActivities(30, c)).groups.find((g) => g.day === DAY)!.items;
+    const withGymRows = items.filter((i) => i.kind === "activity" && i.gym);
+    expect(withGymRows).toHaveLength(1);
+    expect(withGymRows[0].id).toBe("long");
+    expect(items.some((i) => i.id.startsWith("gym:"))).toBe(false);
+    const short = items.find((i) => i.id === "short")!;
+    expect(short.kind === "activity" && short.gym).toBeUndefined();
   });
 });
