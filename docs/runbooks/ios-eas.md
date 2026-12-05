@@ -113,6 +113,58 @@ Install it from the link. Later JavaScript fixes reach it without a new build:
 npx eas-cli@latest update --channel preview --message "what changed"
 ```
 
+## 9. Connect Gym Coach (strength)
+
+Pulse reads your gym days (every set, which muscles each exercise works) from your own Gym Coach at gym.zarc.qa. It is
+Pulse's only network source: read-only, over HTTPS, and it sends nothing but the key and a date range.
+
+```mermaid
+flowchart LR
+  Owner[Gym Coach owner] -->|deploys pulse-link| GC[(gym.zarc.qa)]
+  Owner -->|Settings > Pulse app: make key| Key[key]
+  Key -->|paste, Test, sync| Pulse
+  Pulse -->|Bearer key, date range| GC
+```
+
+1. **Deploy the `pulse-link` branch of Gym Coach.** Gym Coach deploys by pushing `main` to its `live` branch. The owner
+   does that, after `bash tests/run.sh` is green. Until it is deployed, Gym Coach has no Pulse link and Test says it
+   can't read the answer.
+2. **Make a key.** In Gym Coach open Settings › Pulse app and make a key. It is shown once: copy it. Making a new key
+   stops the old one at once.
+3. **Paste it in Pulse.** Open More › Data source. The Gym Coach card is under the main data source card.
+   Paste the key, tap Save, then Test (one request for today). Pulse then
+   imports with every sync: the first time the last 400 days, later syncs from 14 days before the last good one.
+
+The key is kept in the phone's secure storage (this phone only, when unlocked). It is never shown again, logged or put in
+a URL.
+
+**What the errors mean** (the card shows the last one under the sync time; Test shows it as a message):
+
+| Message | Meaning and what to do |
+|---|---|
+| Gym Coach didn't accept the key. Make a new one in Gym Coach. | `unauthorized`: the key was replaced, turned off or mistyped. Make a new key and paste it. |
+| Gym Coach is busy. Pulse tries again at the next sync. | `rate_limited`: too many requests or wrong keys in an hour. Wait. |
+| Couldn't reach Gym Coach. Check your connection. | `offline`: no connection, or no answer within 15 seconds. |
+| Gym Coach sent something Pulse couldn't read. | `bad_payload`: the answer is not version 1. Check that `pulse-link` is deployed. |
+| Gym Coach had a problem. Pulse tries again at the next sync. | `http_<status>`: the server failed (a 404 means `pulse.php` is not deployed). |
+| Something went wrong reading Gym Coach. | Anything else. |
+
+A failed import never fails the Apple Health sync, and the days already stored stay.
+
+**Remove** (on the card, after a confirm) deletes the key and every gym day Pulse imported, and forgets the sync point.
+Gym Coach keeps its data. Reset in Settings does the same. Sample data never reads Gym Coach, and turning it on or off
+forgets the sync point, so the next real sync reads 400 days again.
+
+### Check on the phone after this update
+
+- **Apple Health re-imports once.** The update raises `IMPORT_VERSION` to 12 (new types: water, food, blood pressure,
+  glucose, temperature, floors climbed, cycle). The first sync after installing reads the whole history again, so it takes
+  longer than usual. Nothing is lost.
+- **Confirm blood glucose readings appear** (if you have any in Apple Health). The unit string
+  (`mmol<180.15588000005408>/l`) comes from the HealthKit library's source and has not been tried on a device. If
+  glucose is missing, the query failed and returned nothing: tell the maintainer.
+- Also look at: the body map's size and dark mode, a gym-only day showing "Gym" with no time, and Save / Test / Remove.
+
 ## When something goes wrong
 
 | What you see | What to do |

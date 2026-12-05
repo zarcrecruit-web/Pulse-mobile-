@@ -114,13 +114,18 @@ flowchart LR
   `gymSets(from, to)`; `gymDays(from, to)`. No `SCORING_VERSION` bump: nothing the pipeline stores changes.
 
 **Import (`src/gym/`, new).**
-- `gymKey.ts`: the key in `expo-secure-store` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`, as the coach key); base URL fixed to
+- `key.ts`: the key in `expo-secure-store` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`, as the coach key); base URL fixed to
   `https://gym.zarc.qa`.
 - `fetchGym.ts`: the request above, 15 s timeout, parses and validates version 1; throws coded errors
-  (`gym.unauthorized`, `gym.http_<status>`, `gym.bad_payload`, `gym.offline`).
+  (`unauthorized`, `rate_limited`, `http_<status>`, `bad_payload`, `offline`). The parser keeps a day only with at
+  least one valid set, merges days that repeat a date, drops a muscle outside the 15 and a set with a negative or
+  non-number weight or reps, and numbers sets across the day.
 - `syncGym.ts`: after the health sync in `runSync`, when a key is set: first run reads 400 days, later runs from 14 days
   before the last Gym Coach sync to today; replaces that range. A failure is a warning (`gym:<code>`), never fails the
-  health sync, and keeps stored days. State in AsyncStorage (`pulse.gym.lastSync`).
+  health sync, and keeps stored days. State in AsyncStorage (`pulse.gym.lastSync`, `pulse.gym.lastError`). The import
+  is skipped when the source is the sample data and on a rescore-only run (no source is read, the rows are stored).
+  Anything that clears the store (sample data on or off, connecting Health) also forgets the sync point
+  (`forgetGymSync`), so the next import re-reads 400 days; Reset also removes the key.
 - Telemetry: `gym.sync.failed {reason}` and `gym.sync.ok {days}` (counts only), added to `docs/telemetry.md`.
 
 **Scoring (`src/core/strength/`, pure).** All my calls (§7), with golden-value tests.
@@ -146,7 +151,8 @@ flowchart LR
 **Joining a Helio workout (`src/queries`).** For a gym day, the imported `Exercise` rows that day whose type matches
 `STRENGTH_TYPES` (`core/engine/strain.ts`); the longest one is "the gym workout". The day's activity row then shows the
 Gym Coach title ("Push · 8 exercises · 5.6 t"), the workout's time, Strain and heart rate, and opens the Gym day page
-with both. No match → the gym day stands alone in the list, without time or Strain.
+with both. No match → the gym day stands alone in the list, labelled "Gym", without time or Strain (its start and end are the
+day's midnight and the row hides them).
 
 **Screens.**
 - **Home**: a new module `training` ("Ready to train") in `HOME_MODULES`, after `myDay`'s Recovery, hidden until a key
@@ -158,7 +164,9 @@ with both. No match → the gym day stands alone in the list, without time or St
   time, Strain and heart-rate chart when there is one.
 - **Progress** `/strength/progress` and `/strength/exercise/[key]`: weekly volume chart; e1RM line per exercise.
 - **Settings › Data source**: "Gym Coach" row: paste key, test, last sync, remove key.
-- Copy through i18n (`strength` namespace).
+- Copy through i18n (`strength` namespace, English only for now: other languages fall back to English).
+- Freshness colours use the existing tokens: optimal (fresh), warning (recovering), recovery-red (loaded).
+- Sample data shows no gym data.
 
 ### 5.3 More Apple Health types (`src/health/apple/convert.ts`)
 
@@ -169,7 +177,7 @@ Add `APPLE_TYPES` entries and conversions into Health Connect's shapes, so `impo
 | Hydration | DietaryWater (mL) | `volume.inLiters` |
 | Nutrition | DietaryEnergyConsumed, DietaryProtein, DietaryCarbohydrates, DietaryFatTotal | grouped per sample time and source into one record |
 | BloodPressure | BloodPressureSystolic + Diastolic (mmHg) | paired by identical start time and source |
-| BloodGlucose | BloodGlucose (mmol/L) | |
+| BloodGlucose | BloodGlucose (mmol/L) | unit string from the library's `Units.ts`; the record also carries mg/dL, which `import.ts` reads |
 | BodyTemperature | BodyTemperature (°C) | |
 | FloorsClimbed | FlightsClimbed (count) | |
 | MenstruationFlow, MenstruationPeriod, IntermenstrualBleeding, OvulationTest | MenstrualFlow, IntermenstrualBleeding, OvulationTestResult (categories) | enum maps; periods from consecutive flow days |
@@ -200,3 +208,20 @@ is a change against a baseline, Apple's sleeping wrist temperature is an absolut
   here; flagged to the owner separately.
 - **Time zone:** Gym Coach dates are Asia/Qatar civil days; Pulse uses the profile time zone. The response carries `tz`;
   Pulse files a gym day under its date as given.
+
+## 9. Changes during the build
+
+- The sample data skips the gym import (`runSync`), and the strength views are empty while the source is the sample.
+- A rescore-only run skips the gym import.
+- Clearing the store (sample data on or off, connecting Health) also forgets the gym sync point (`forgetGymSync`); Reset
+  also removes the key.
+- The key file is `src/gym/key.ts`, not `gymKey.ts`. Error codes have no `gym.` prefix; `rate_limited` was added.
+- The payload parser merges days with the same date, keeps a day only with at least one valid set, and drops invalid
+  sets and unknown muscles.
+- Freshness colours use the existing tokens optimal, warning and recovery-red (no positive or negative tokens exist).
+- A gym-only activity row has no time.
+- The `strength` i18n namespace is English only for now.
+- The glucose unit string is the library's own, `mmol<180.15588000005408>/l`, not the one first written; it is not yet
+  checked on a device. `IMPORT_VERSION` is 12, so Apple Health re-imports once.
+- Suggestion ties go in the order push, pull, legs, core, and no suggestion is made when the verdict is rest or none.
+- Weekly totals ignore days after today.
