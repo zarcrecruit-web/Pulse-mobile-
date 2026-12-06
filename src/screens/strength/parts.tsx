@@ -1,12 +1,10 @@
 // Small pieces the strength pages share: a ruled list row inside a card, the freshness chip, the loading state.
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react-native";
 import { i18n } from "@/i18n/config";
-import type { ChipTone } from "@/lib/bands";
 import { formatValue } from "@/lib/format";
-import { DATA_COLORS } from "@/lib/bands";
+import { DATA_COLORS, type ChipTone } from "@/lib/bands";
 import { Card } from "@/ui/Card";
 import { cn } from "@/ui/cn";
 import { Icon } from "@/ui/Icon";
@@ -14,7 +12,6 @@ import { push } from "@/ui/navigate";
 import { Press } from "@/ui/Press";
 import { useTheme } from "@/ui/theme";
 import { Skeleton } from "@/ui/Skeleton";
-import { StatusChip } from "@/ui/metrics/primitives";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { Text } from "@/ui/Text";
 import type { Level } from "./bodyMap";
@@ -22,16 +19,14 @@ import type { Level } from "./bodyMap";
 export const LEVEL_TONE: Record<Level, ChipTone> = { fresh: "fresh", recovering: "recovering", loaded: "loaded" };
 
 /** Sets as a short number: whole when whole, else one decimal (a helping muscle's set counts as half). */
+/** Kilograms as tonnes, one decimal ("5.6"). */
+export const tonnes = (kg: number) => (kg / 1000).toFixed(1);
+
 export const setsCount = (n: number) => Math.round(n * 10) / 10;
 
 /** "60 kg × 8", or "× 12" for a bodyweight set. */
 export const setText = (kg: number, reps: number) =>
   kg > 0 ? i18n.t("strength:day.set", { kg: formatValue("decimal1", kg).replace(/[.,]0$/, ""), reps }) : i18n.t("strength:day.setBodyweight", { reps });
-
-export function LevelChip({ level }: { level: Level }) {
-  const { t } = useTranslation("strength");
-  return <StatusChip tone={LEVEL_TONE[level]}>{t(`level.${level}`)}</StatusChip>;
-}
 
 /** A card of ruled rows with its title inside (the mockups' "Exercises", "By muscle", "History"). */
 export function ListCard({ title, children }: { title: string; children: ReactNode }) {
@@ -71,9 +66,9 @@ export function StatTile({ value, label }: { value: string; label: string }) {
 
 /**
  * One row of a list card: label (with an optional pill beside it) and caption left, an aside right; a link when `href` is given.
- * `lead` is a mark before the label (a freshness dot). Rows are ruled; `first` leaves the top rule off.
+ * `lead` is a mark before the label (a freshness dot). Every row has its top rule, the first one under the card title, as in the mockups.
  */
-export function ListRow({ label, caption, aside, href, first, lead, badge }: { label: string; caption?: string; aside?: ReactNode; href?: string; first?: boolean; lead?: ReactNode; badge?: ReactNode }) {
+export function ListRow({ label, caption, aside, href, lead, badge }: { label: string; caption?: string; aside?: ReactNode; href?: string; lead?: ReactNode; badge?: ReactNode }) {
   const body = (
     <>
       {lead}
@@ -88,7 +83,7 @@ export function ListRow({ label, caption, aside, href, first, lead, badge }: { l
       {!!href && <Icon icon={ChevronRight} size={18} tone="muted-foreground" strokeWidth={1.75} />}
     </>
   );
-  const cls = cn("min-h-13 flex-row items-center gap-3 py-[11px]", !first && "border-t border-border");
+  const cls = "min-h-13 flex-row items-center gap-3 border-t border-border py-[11px]";
   return href ? (
     <Press activeBg="bg-fill-faint" accessibilityRole="link" onPress={() => push(href)} className={cls}>{body}</Press>
   ) : (

@@ -158,7 +158,7 @@
     "removeConfirm": "Remove"
   },
   "error": {
-    "unauthorized": "This key is no longer valid. Make a new one in Gym Coach.",
+    "unauthorized": "Gym Coach did not accept this key. Make a new one in Gym Coach.",
     "rate_limited": "Gym Coach is busy. Pulse tries again at the next sync.",
     "offline": "Couldn't reach Gym Coach. Check your connection.",
     "bad_payload": "Gym Coach sent something Pulse couldn't read.",

@@ -13,7 +13,7 @@ import { Text } from "@/ui/Text";
 import { ScreenError } from "../recovery/shared";
 import { useScreen } from "../useScreen";
 import { exerciseHref } from "./links";
-import { ListCard, ListRow, RowAside, StrengthSkeleton } from "./parts";
+import { ListCard, ListRow, RowAside, StrengthSkeleton, tonnes } from "./parts";
 
 type Page = { vm: StrengthProgressVM; today: string };
 
@@ -37,20 +37,19 @@ export function StrengthProgressScreen() {
             aside={
               !!thisWeek && (
                 <Text className="text-[13px] font-medium leading-5 text-foreground-secondary">
-                  <Text className="font-numeric text-[22px] font-bold leading-7 text-foreground">{t("progress.tonnes", { tonnes: (thisWeek.volumeKg / 1000).toFixed(1) })}</Text>
+                  <Text className="font-numeric text-[22px] font-bold leading-7 text-foreground">{t("progress.tonnes", { tonnes: tonnes(thisWeek.volumeKg) })}</Text>
                   {" "}
                   {t("progress.thisWeek")}
                 </Text>
               )
             }
           >
-            <ColumnChart summary={t("progress.volumeSummary")} data={columns} format="grouped" unit={t("progress.volumeUnit")} tickEvery={3} />
+            <ColumnChart summary={t("progress.volumeSummary")} data={columns} format="grouped" unit={t("progress.volumeUnit")} tickEvery={3} restStrong />
           </SectionShell>
           <ListCard title={t("progress.exercises")}>
-            {vm.exercises.map((e, i) => (
+            {vm.exercises.map((e) => (
               <ListRow
                 key={e.key}
-               
                 label={e.name}
                 caption={t("progress.caption", { day: dayLabel(e.lastDay, today), count: e.sessions })}
                 aside={<RowAside numeric top={e.bestE1rm !== null ? t("exercise.kg", { kg: formatValue("decimal1", e.bestE1rm) }) : "—"} />}

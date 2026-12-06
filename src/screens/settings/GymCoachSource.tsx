@@ -99,13 +99,14 @@ export function GymCoachSource({ now }: { now: number }) {
           <Text accessibilityRole="header" className="shrink font-numeric text-[17px] font-bold leading-6">{connected ? t("source.connected") : t("source.title")}</Text>
           {connected && (
             <View className="flex-row items-center gap-1.5">
-              <View accessibilityElementsHidden className={cn("size-2 rounded-full", failing ? "bg-recovery-red" : "bg-optimal")} />
-              <Text className={cn("text-[13px] font-semibold leading-[18px]", failing ? "text-recovery-red-text" : "text-optimal-text")}>{failing ? t("source.notWorking") : t("source.working")}</Text>
+              <View accessibilityElementsHidden className={cn("size-2 rounded-full", failing ? "bg-recovery-red" : "bg-accent-orange")} />
+              <Text className={cn("text-[13px] font-semibold leading-[18px]", failing ? "text-recovery-red-text" : "text-accent-orange")}>{failing ? t("source.notWorking") : t("source.working")}</Text>
             </View>
           )}
         </View>
         <Text numberOfLines={1} className="mt-2 text-sm leading-5 tabular-nums text-foreground-secondary">{syncing && connected ? t("source.syncing") : line}</Text>
-        <Text className="mt-1 text-sm leading-5 text-foreground-secondary">{sample ? t("source.demo") : `${t("source.body")} ${t("source.readOnly")}`}</Text>
+        <Text className="mt-1 text-sm leading-5 text-foreground-secondary">{sample ? t("source.demo") : t("source.body")}</Text>
+        {!sample && <Text className="mt-1 text-sm leading-5 text-foreground-secondary">{t("source.readOnly")}</Text>}
         {failing && (
           <Text accessibilityRole="alert" className={cn(CAPTION, "mt-3 text-recovery-red-text")}>
             {t("source.lastError", { error: gymErrorText(status.lastError ?? "unknown") })}
@@ -127,6 +128,7 @@ export function GymCoachSource({ now }: { now: number }) {
           onSubmitEditing={() => void save()}
         />
         {connected && <Text className={HINT}>{t("source.keySaved")}</Text>}
+        <Text className={HINT}>{t("source.keyHint")}</Text>
         <View className="flex-row gap-2.5">
           <Button className="h-12 flex-1" disabled={!draft.trim() || busy !== null} onPress={() => void save()}>
             {t("source.save")}

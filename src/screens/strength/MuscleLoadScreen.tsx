@@ -55,10 +55,9 @@ export function MuscleLoadScreen() {
             <Legend />
           </Card>
           <ListCard title={t("load.byLevel")}>
-            {byLevel.map((m, i) => (
+            {byLevel.map((m) => (
               <ListRow
                 key={m.muscle}
-               
                 lead={<LevelDot level={m.level} />}
                 label={t(`muscle.${m.muscle}`)}
                 caption={m.lastDay ? t("load.lastTrained", { day: dayLabel(m.lastDay, today) }) : t("load.neverTrained")}

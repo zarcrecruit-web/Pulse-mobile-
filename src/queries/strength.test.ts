@@ -76,6 +76,7 @@ describe("with gym days", () => {
     expect(await getGymDay(addDays(TODAY, -3), c)).toBeNull();
     const vm = (await getGymDay(DAY, c))!;
     expect(vm.exercises).toHaveLength(8);
+    expect(vm.sets).toBe(9);
     expect(vm.exercises[0]).toMatchObject({ key: "ex0", topSet: [100, 12], newBest: false, volumeKg: 2200 });
     expect(vm.exercises[0].e1rm).toBeCloseTo(140, 5);
     expect(vm.title).toBe("Push · 8 exercises · 5.7 t");

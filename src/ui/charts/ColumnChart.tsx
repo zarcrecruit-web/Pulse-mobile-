@@ -29,6 +29,8 @@ export type ColumnChartProps = {
   tickEvery?: number;
   /** A dashed target line ("150 min"). */
   reference?: { y: number; label: string };
+  /** The non-highlighted columns in `muted-foreground` at 70 % (3:1 or better on the card in every theme) instead of the dial track. */
+  restStrong?: boolean;
 };
 
 const HEIGHT = 176; // h-44
@@ -39,10 +41,11 @@ const MAX_BAR = 28;
  * Category columns: steps by hour, the weekday pattern, weekly totals against a target (metric detail, spec §11 MD1).
  * Columns with `highlight` take the data colour; when none is highlighted every column does. Tap or drag to read one.
  */
-export function ColumnChart({ summary, data, format, unit, tickEvery = 1, reference }: ColumnChartProps) {
+export function ColumnChart({ summary, data, format, unit, tickEvery = 1, reference, restStrong }: ColumnChartProps) {
   const { css, c } = useTheme();
   const [x, setX] = useState<number | null>(null);
   const ON = css(DATA_COLORS["chart-5"].css);
+  const REST = restStrong ? alpha(c["muted-foreground"], 0.7) : c["dial-track"];
   const any = data.some((d) => d.highlight);
   const unitText = unit ? (unit === "%" ? "%" : ` ${unitLabel(unit)}`) : "";
   const margin = { top: 8, right: labelGutter([reference?.label], 12), bottom: 0, left: 12 };
@@ -68,7 +71,7 @@ export function ColumnChart({ summary, data, format, unit, tickEvery = 1, refere
               {active >= 0 && <RoundedRect x={centers[active] - step / 2} y={y0} width={step} height={y1 - y0} r={0} color={alpha(c.foreground, 0.05)} />}
               {reference && <DashedLine x1={x0} x2={x1} y1={y(reference.y)} y2={y(reference.y)} color={c["chart-cursor"]} />}
               {data.map((d, i) => {
-                const fill = !any || d.highlight ? ON : c["dial-track"];
+                const fill = !any || d.highlight ? ON : REST;
                 const bx = centers[i] - bw / 2;
                 return (
                   <Group key={i}>
@@ -87,7 +90,7 @@ export function ColumnChart({ summary, data, format, unit, tickEvery = 1, refere
             <ScrubTick index={active} />
             {a && (
               <TooltipCard x={centers[active]} marks={a.value !== null && a.value > 0 ? [y(a.value), y1] : []} gap={Math.max(12, bw / 2 + 4)} width={width} height={height} title={a.title ?? a.label}>
-                <TooltipLine color={!any || a.highlight ? ON : c["dial-track"]}>{a.value === null ? i18n.t("reasons:noData.long") : `${formatValue(format, a.value)}${unitText}`}</TooltipLine>
+                <TooltipLine color={!any || a.highlight ? ON : REST}>{a.value === null ? i18n.t("reasons:noData.long") : `${formatValue(format, a.value)}${unitText}`}</TooltipLine>
               </TooltipCard>
             )}
           </>

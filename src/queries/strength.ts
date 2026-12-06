@@ -69,6 +69,8 @@ export type GymDayVM = {
   makeUpOf: string | null;
   title: string;
   volumeKg: number;
+  /** Sets logged that day, all exercises. */
+  sets: number;
   exercises: GymExerciseVM[];
   /** Effective sets per muscle that day, most worked first. */
   muscles: { muscle: Muscle; sets: number }[];
@@ -208,7 +210,7 @@ export async function getGymDay(day: string, ctx: QueryCtx): Promise<GymDayVM | 
   const workout = joined ? { id: joined.id, startTs: joined.startTs, endTs: joined.endTs, strain: activityItem(joined, rows.get(day)).strain } : null;
   // A row stored before the parser kept only the date may still hold Gym Coach's text.
   const makeUpOf = makeUpDate(dayRow?.makeUpOf);
-  return { day, plan: dayRow?.plan ?? null, makeUpOf, title: row.title, volumeKg: row.volumeKg, exercises, muscles, workout };
+  return { day, plan: dayRow?.plan ?? null, makeUpOf, title: row.title, volumeKg: row.volumeKg, sets: today.length, exercises, muscles, workout };
 }
 
 export async function getStrengthProgress(ctx: QueryCtx): Promise<StrengthProgressVM> {

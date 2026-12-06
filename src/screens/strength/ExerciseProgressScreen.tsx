@@ -93,6 +93,7 @@ function SessionLine({ summary, values }: { summary: string; values: (number | n
     <ChartFigure summary={summary} height={LINE_H}>
       {({ width, height }) => {
         const real = values.filter((v): v is number => v !== null);
+        if (!real.length) return null;
         const [lo, hi] = [Math.min(...real), Math.max(...real)];
         const x = linearScale([0, Math.max(1, values.length - 1)], [PAD, width - PAD]);
         const y = linearScale([lo, hi === lo ? lo + 1 : hi], [height - PAD - 10, PAD]);

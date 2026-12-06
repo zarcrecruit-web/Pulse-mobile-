@@ -17,7 +17,7 @@ import { Text } from "@/ui/Text";
 import { ScreenError } from "../recovery/shared";
 import { useScreen } from "../useScreen";
 import { exerciseHref } from "./links";
-import { ListCard, ListRow, RowAside, setsCount, setText, StatTile, StrengthSkeleton } from "./parts";
+import { ListCard, ListRow, RowAside, setsCount, setText, StatTile, StrengthSkeleton, tonnes } from "./parts";
 
 type Page = { vm: GymDayVM | null; today: string; timeZone: string };
 
@@ -29,8 +29,6 @@ export function GymDayScreen() {
   if (!data) return error ? <ScreenError title={t("day.title")} retry={reload} /> : <StrengthSkeleton title={t("day.title")} />;
   const { vm, today, timeZone } = data;
   if (!vm) return <DetailShell title={t("day.title")} subtitle={day ? dayLabel(day, today) : undefined} primary={<EmptyState icon={Dumbbell} body={t("day.empty")} />} />;
-  const tonnes = (vm.volumeKg / 1000).toFixed(1);
-  const sets = vm.exercises.reduce((n, e) => n + e.sets.length, 0);
   // Only a real date reaches the date formatter (it throws on anything else).
   const makeUp = vm.makeUpOf && isIsoDate(vm.makeUpOf) ? vm.makeUpOf : null;
   // Strain is the joined Helio workout's own; without one, or without a value, the tile says why.
@@ -46,8 +44,8 @@ export function GymDayScreen() {
         <View className="gap-3.5">
           <Card className="gap-3 px-[18px] py-4">
             <View className="flex-row gap-[18px]">
-              <StatTile label={t("day.volume")} value={t("day.tonnes", { tonnes })} />
-              <StatTile label={t("day.setsStat")} value={String(sets)} />
+              <StatTile label={t("day.volume")} value={t("day.tonnes", { tonnes: tonnes(vm.volumeKg) })} />
+              <StatTile label={t("day.setsStat")} value={String(vm.sets)} />
             </View>
             <View className="flex-row gap-[18px]">
               <StatTile label={t("day.exercisesStat")} value={String(vm.exercises.length)} />
@@ -72,7 +70,7 @@ export function GymDayScreen() {
           )}
           {vm.muscles.length > 0 && (
             <ListCard title={t("day.muscles")}>
-              {vm.muscles.map((m, i) => (
+              {vm.muscles.map((m) => (
                 <ListRow key={m.muscle} label={t(`muscle.${m.muscle}`)} aside={t("load.sets", { count: setsCount(m.sets) })} />
               ))}
             </ListCard>
