@@ -42,6 +42,8 @@ jobs:
       - name: Pods
         run: pod install
         working-directory: ios
+      # SWIFT_ENABLE_EXPLICIT_MODULES=NO: with explicit modules on (Xcode 26), the Expo pods' Swift could not find the
+      # precompiled ExpoModulesCore ("no such module 'ExpoModulesCore'" in expo-system-ui).
       - name: Archive (unsigned, Release)
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: 'true'
@@ -54,6 +56,7 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Pulse.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
               # The full log is huge; print the compiler errors with some context, then the end of the log.
               grep -n -B2 -A6 -E "error:|fatal error" "$RUNNER_TEMP/xcodebuild.log" | head -n 300
