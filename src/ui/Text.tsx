@@ -4,12 +4,12 @@ import { cssInterop } from "nativewind";
 import { FACES, hasColorClass, readFont, type Face } from "./fontClasses";
 
 // The web app sets type with classes (font-numeric font-bold) and the browser picks the right font file. React Native
-// cannot: a custom font is chosen by its exact family name ("Barlow_700Bold"), and fontWeight is ignored or, on
+// cannot: a custom font is chosen by its exact family name ("Inter_700Bold"), and fontWeight is ignored or, on
 // Android, can even fall back to the system font. So this <Text> reads the font classes off `className`, drops them
 // and sets `fontFamily` itself. Nested <Text> inherits the family and weight of its parent unless it names its own,
 // as CSS does. Everything else in `className` (size, colour, tracking ...) goes to NativeWind untouched.
 
-/** Ascent plus descent, in em, of both families (Barlow 1.0 + 0.2, Figtree 0.95 + 0.25): the font's own line height. */
+/** Ascent plus descent, in em, of both families (Space Grotesk and Inter, about 1.2 each): the font's own line height. */
 const NATURAL = 1.2;
 
 /** Type scales down on phones narrower than the iPhone 17 (402 pt), linearly to 92 % at 360 pt and below; 402 and up are unchanged. */

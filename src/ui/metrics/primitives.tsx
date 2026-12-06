@@ -19,7 +19,7 @@ export const CAPTION = "text-xs leading-4 font-medium text-muted-foreground";
  * The web's CAP_TRIM (`leading-none` and `text-box: trim-both cap alphabetic`): the text's box runs from the capital
  * height to the baseline, so a margin measures from the letters themselves. React Native has no text-box-trim, so this
  * sets a 1 em line and cuts it with negative margins from the fonts' metrics (ascent 1.0 / 0.95 em, descent 0.2 / 0.25
- * em for Barlow / Figtree, capital height 0.7 em for both), with the glyphs placed as CSS places them (<Text> does that
+ * em for Space Grotesk / Inter, capital height 0.7 em for both), with the glyphs placed as CSS places them (<Text> does that
  * on iOS). Add a margin of your own to the returned one.
  */
 export function capTrim(fontSize: number, family: Family = "sans") {
@@ -62,7 +62,7 @@ export function DeltaMark({ dir, tone, color }: { dir: DeltaDir; tone: Tone; col
 }
 
 /** A formatted value with its unit in the unit role ("124 ms", "72%"). Nest it inside a <Text>; it renders as one. */
-/** The advance of a space in Figtree SemiBold at 13 px (0.241 em). */
+/** The advance of a space in Inter SemiBold at 13 px (0.241 em). */
 const SPACE_13 = 0.241 * 13;
 
 /**
@@ -75,7 +75,7 @@ export function ValueUnit({ value, unit, className, unitClassName, fit }: { valu
       {!!unit && value !== "--" && (
         <>
           {/* The web's ml-0.5 before a symbol, ml-1 before a word. A nested text has no margin, so the gap is a space of
-              a known face and size (Figtree SemiBold 13 px: 0.241 em, 3.13 px) with letter spacing making up the rest. */}
+              a known face and size (SemiBold 13 px: 0.241 em, 3.13 px; measured for the old face, to re-measure for Inter) with letter spacing making up the rest. */}
           <Text className="font-sans text-[13px] font-semibold" style={{ letterSpacing: (isSymbolUnit(unit) ? 2 : 4) - SPACE_13 }}>{" "}</Text>
           <Text className={cn("text-[13px] font-semibold leading-4 text-foreground-secondary", unitClassName)}>{unitLabel(unit)}</Text>
         </>

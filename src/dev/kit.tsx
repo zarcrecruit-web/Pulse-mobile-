@@ -115,7 +115,7 @@ export default function Kit() {
         <Entry name="Colour tokens" file="global.css, tailwind.config.js, src/ui/palette.ts" use="Every token of the web&apos;s globals.css, light and dark. Flip the toggle: each swatch follows.">
           <Frame name="swatches"><Swatches /></Frame>
         </Entry>
-        <Entry name="Type" file="app/_layout.tsx, src/ui/Text.tsx" use="Figtree for text, Barlow for numerals (the web's pairing). Numerals use font-numeric and tabular figures.">
+        <Entry name="Type" file="app/_layout.tsx, src/ui/Text.tsx" use="Inter for text, Space Grotesk for numerals. Numerals use font-numeric and tabular figures.">
           <Frame name="the scale">
             <View className="gap-3">
               {TYPE.map(([cls, text]) => (

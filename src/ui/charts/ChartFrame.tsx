@@ -111,7 +111,7 @@ const TEXT_W = 72;
 /**
  * Chart text at a point. `anchor` is the SVG text-anchor (start: the text begins at x; end: it ends at x; middle:
  * centred on x); `y` is the text's vertical centre unless `baseline` says the top. Classes style the label (default: an
- * axis tick, 12 px Barlow medium, muted). `color` is spread in only when given: NativeWind merges the inline style over
+ * axis tick, 12 px Space Grotesk medium, muted). `color` is spread in only when given: NativeWind merges the inline style over
  * the class styles with Object.assign, so `color: undefined` would erase the class colour and leave React Native's black.
  */
 export function ChartLabel({ x, y, children, anchor = "middle", className, w = TEXT_W, color, top, halo, lines = 1 }: { x: number; y: number; children: ReactNode; anchor?: "start" | "middle" | "end"; className?: string; w?: number; color?: string; top?: boolean; lines?: number; /** A card-coloured outline under the text, so a line crossing it never strikes through the digits (the web's LABEL_HALO). */ halo?: string }) {
@@ -134,7 +134,7 @@ const TICK_SIZE = 6;
 export const yTickX = (x0: number, margin = 8) => x0 - TICK_SIZE - margin;
 /**
  * The centre of an X tick's label (a 16 px line): Recharts sets the text's baseline 0.71 em below tick size plus
- * tickMargin; in a 16 px line a 12 px Barlow baseline sits 4.8 px below the centre.
+ * tickMargin; in a 16 px line a 12 px Space Grotesk baseline sits 4.8 px below the centre.
  */
 export const xTickY = (y1: number, margin = 8) => y1 + TICK_SIZE + margin + 0.71 * 12 - 4.8;
 

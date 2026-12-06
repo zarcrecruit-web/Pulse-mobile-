@@ -1,5 +1,5 @@
 // The web sizes skeleton bars in `ch` (the width of a digit); React Native has no such unit, so a digit is taken as 0.52 em of the
-// Barlow numerals and the widths are written in px.
+// Space Grotesk numerals and the widths are written in px.
 // Health hub `/health` (spec §7.6): today's values; each card links to its detail screen. Ported from pulse
 // src/app/(app)/health/page.tsx and loading.tsx (the skeleton shows while the query runs).
 import { View } from "react-native";

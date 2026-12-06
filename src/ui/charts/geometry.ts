@@ -217,7 +217,7 @@ export function ticksIn(lo: number, hi: number, count: number): number[] {
 /** An axis tick as Recharts thins it: its x and the width of its text. */
 export type AxisTick = { x: number; size: number };
 
-// ponytail: an average Figtree advance (0.55 em) stands in for Recharts' DOM measurement of the tick text; it is
+// ponytail: an average Inter advance (0.55 em) stands in for Recharts' DOM measurement of the tick text; it is
 // within 3 % on dates and clock times. Measure real glyph advances if a label set ever thins differently.
 /** A tick's text width as Recharts measures it (the axis's 12 px text). Recharts measures the raw value when the axis
  * has no tickFormatter (TrendChart's ISO dates), the formatted text when it has one. */

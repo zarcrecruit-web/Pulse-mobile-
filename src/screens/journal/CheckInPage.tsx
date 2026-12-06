@@ -278,7 +278,7 @@ export function CheckInPage() {
             <DayStrip indicator="journal" variant="pill" value={day} onSelect={go} days={data.strip.map((s) => ({ date: s.day, done: s.done }))} />
           </View>
         )}
-        {/* The web caps the line at 16ch; React Native has no ch unit, so 285 px is 16 zeros of Figtree at 30 px. */}
+        {/* The web caps the line at 16ch; React Native has no ch unit, so 285 px is 16 zeros of Inter at 30 px. */}
         <Text className="mt-6 text-[30px] font-semibold leading-9 tracking-[-0.01em]" style={{ maxWidth: 285 }}>
           {heading(day, today)}
         </Text>

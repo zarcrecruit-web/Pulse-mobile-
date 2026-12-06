@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FACES, hasColorClass, readFont } from "./fontClasses";
 
@@ -8,7 +10,7 @@ describe("readFont", () => {
     const r = readFont("font-numeric text-xl font-bold leading-6", base);
     expect(r.face).toEqual({ family: "numeric", weight: "bold" });
     expect(r.rest).toBe("text-xl leading-6");
-    expect(FACES[r.face.family][r.face.weight]).toBe("Barlow_700Bold");
+    expect(FACES[r.face.family][r.face.weight]).toBe("SpaceGrotesk_700Bold");
   });
   it("inherits what it does not name", () => {
     expect(readFont("text-[13px] font-semibold", { family: "numeric", weight: "bold" }).face).toEqual({ family: "numeric", weight: "semibold" });
@@ -24,8 +26,23 @@ describe("readFont", () => {
     expect(readFont("text-sm whitespace-nowrap", base)).toMatchObject({ shrink: 0, rest: "text-sm" });
     for (const c of ["shrink-0", "shrink", "flex-1", "min-w-0 flex-1", "flex-none"]) expect(readFont(c, base).shrink).toBeUndefined();
   });
-  it("maps Barlow's regular to its 500 face, as the web loads it", () => {
-    expect(FACES.numeric.regular).toBe("Barlow_500Medium");
+  it("text is Inter, numbers are Space Grotesk", () => {
+    expect(FACES.sans.semibold).toBe("Inter_600SemiBold");
+    expect(FACES.numeric.regular).toBe("SpaceGrotesk_500Medium");
+    expect(FACES.numeric.bold).toBe("SpaceGrotesk_700Bold");
+  });
+  it("tailwind's fontFamily names the same faces as FACES", () => {
+    const src = readFileSync(path.join(__dirname, "../../tailwind.config.js"), "utf8");
+    const block = /fontFamily:\s*\{([^}]*)\}/.exec(src)?.[1] ?? "";
+    const names = Object.fromEntries([...block.matchAll(/"?([\w-]+)"?:\s*\["([^"]+)"\]/g)].map((m) => [m[1], m[2]]));
+    expect(names.sans).toBe(FACES.sans.regular);
+    expect(names["sans-medium"]).toBe(FACES.sans.medium);
+    expect(names["sans-semibold"]).toBe(FACES.sans.semibold);
+    expect(names["sans-bold"]).toBe(FACES.sans.bold);
+    expect(names.numeric).toBe(FACES.numeric.regular);
+    expect(names["numeric-medium"]).toBe(FACES.numeric.medium);
+    expect(names["numeric-semibold"]).toBe(FACES.numeric.semibold);
+    expect(names["numeric-bold"]).toBe(FACES.numeric.bold);
   });
 });
 
