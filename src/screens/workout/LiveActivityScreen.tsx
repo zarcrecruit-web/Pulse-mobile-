@@ -31,6 +31,7 @@ import { activityView, strainWord, zonePosition, type ActivityStrainSetup } from
 import type { RecordedWorkout, WorkoutSample } from "@/live/workout";
 import { MIN_EXERCISE_SEC } from "@/health/exerciseDedup";
 import { activityName, barClock, CAPS, ZoneBar } from "./activityKit";
+import { RestTimer } from "./RestTimer";
 
 /** The bpm on screen counts as current this long after the last beat. */
 const FRESH_MS = 10_000;
@@ -119,6 +120,8 @@ export function LiveActivityScreen() {
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pb-6 pt-5" showsVerticalScrollIndicator={false}>
+        {/* Above both tabs, so switching tabs never resets a running rest. */}
+        <RestTimer />
         {tab === "strain" ? (
           <>
             <View className="items-center pb-2">

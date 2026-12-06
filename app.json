@@ -150,8 +150,16 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Pulse reads your sleep, heart rate, HRV and activity from Apple Health to work out your scores on this iPhone. Nothing leaves the phone.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "Pulse saves the workouts you record in Pulse to Apple Health. It writes nothing else.",
           "background": true
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

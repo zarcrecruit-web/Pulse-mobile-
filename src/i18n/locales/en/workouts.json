@@ -7,6 +7,7 @@
     "scanning": "Looking for sensors…",
     "sensor": "Heart-rate sensor",
     "sharingHint": "In Google Health, open Connections → Fitbit Air → Share heart rate. Connect the sensor here before starting.",
+    "noStrapHint": "Pulse records the time. The heart rate for this workout comes from your band through Apple Health once it syncs.",
     "types": {
       "walk": "Walking",
       "run": "Running",
@@ -114,5 +115,15 @@
     "importing": "Saved to Health Connect. Full details after the next sync.",
     "phoneOnly": "Saved on this phone only.",
     "zoneNoteOwn": "Your own zones, set in Settings › Profile."
+  },
+  "rest": {
+    "title": "Rest timer",
+    "skip": "Skip",
+    "add": "+{{seconds}} s",
+    "addA11y": "Add {{seconds}} seconds",
+    "startA11y": "Start a {{time}} rest",
+    "leftA11y": "{{seconds}} seconds of rest left",
+    "doneTitle": "Rest is over",
+    "doneBody": "Time for your next set."
   }
 }

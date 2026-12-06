@@ -7,7 +7,7 @@ import { deleteExercise, exerciseWriteAllowed, readAll, saveExercise } from "@/h
 import { liveBle } from "@/health/ble";
 import { askNotificationPermission } from "@/background/notify";
 import { errorKind, report, reportError } from "@/lib/telemetry";
-import { workoutNative, workoutNativeAvailable } from "../../modules/pulse-workouts";
+import { workoutNative, workoutNativeAvailable, workoutNeeds } from "../../modules/pulse-workouts";
 import { HC_EXERCISE, parseRecordedWorkout, parseWorkoutSample, type RecordedWorkout, type WorkoutSample, type WorkoutType } from "./workout";
 
 export type WorkoutCalibration = Pick<RecordedWorkout, "restingHr" | "maxHr" | "sex" | "estimatedMaxHr" | "timeZone">;
@@ -153,7 +153,8 @@ class WorkoutRecorder {
     const current = raw ? parseRecordedWorkout(raw) : null;
     const active = current?.status === "completed" ? null : current;
     if (active && this.owner !== active.id) {
-      await liveBle.suspendForWorkout();
+      // Android's service takes the band's link for the workout; iOS's journal records no heart rate and leaves it.
+      if (workoutNeeds.strap) await liveBle.suspendForWorkout();
       this.owner = active.id;
       this.activeSamples = new Map((await store.samples(active.id)).map((p) => [p.seq, p]));
     }
@@ -167,7 +168,7 @@ class WorkoutRecorder {
     const previous = this.state.active;
     if (!active && this.owner) {
       this.owner = null;
-      liveBle.releaseWorkout();
+      if (workoutNeeds.strap) liveBle.releaseWorkout();
       this.selectedId = previous?.id ?? this.selectedId;
     }
     const viewed = active ?? (this.selectedId ? await store.get(this.selectedId) : null);
@@ -198,8 +199,9 @@ class WorkoutRecorder {
     await this.requireNotification();
     const band = liveBle.getSnapshot();
     const device = band.device ?? band.remembered;
-    if (!device) throw new Error("bluetoothPermission");
-    await liveBle.suspendForWorkout();
+    // iOS records time only (its heart rate comes back from Apple Health), so it starts without a strap.
+    if (!device && workoutNeeds.strap) throw new Error("bluetoothPermission");
+    if (workoutNeeds.strap) await liveBle.suspendForWorkout();
     try {
       const labels = {
         ...Object.fromEntries((["title", "recording", "waiting", "paused", "pause", "resume", "finish"] as const).map((key) => [key, i18n.t(`workouts:recorder.${key}`)])),
@@ -207,13 +209,13 @@ class WorkoutRecorder {
         name: i18n.t(`workouts:recorder.types.${type}`),
         zone: i18n.t("workouts:live.zone", { zone: "%d" }),
       };
-      const session = parseRecordedWorkout(await workoutNative.start({ ...calibration, type, deviceId: device.id, deviceName: device.name, algorithmVersion: 1, labels }));
+      const session = parseRecordedWorkout(await workoutNative.start({ ...calibration, type, deviceId: device?.id ?? "none", deviceName: device?.name ?? null, algorithmVersion: 1, labels }));
       this.owner = session.id;
       this.selectedId = null;
       this.activeSamples.clear();
       this.patch({ active: session, viewed: session, samples: [] });
     } catch (error) {
-      if (!(await workoutNative.active().catch(() => null))) liveBle.releaseWorkout();
+      if (workoutNeeds.strap && !(await workoutNative.active().catch(() => null))) liveBle.releaseWorkout();
       throw error;
     }
   });
@@ -252,6 +254,8 @@ class WorkoutRecorder {
     }
   });
   private async requireNotification() {
+    // Android's foreground service must show its notification; iOS has no such service.
+    if (!workoutNeeds.notification) return;
     if (await askNotificationPermission() !== "granted" || !await workoutNative.notificationsEnabled()) {
       throw new Error("notificationPermission");
     }

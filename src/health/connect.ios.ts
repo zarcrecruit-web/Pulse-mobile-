@@ -1,8 +1,19 @@
 // The iOS health module: Metro picks this file over connect.ts on iOS. It has connect.ts's exports (connectContract.ts
 // fails tsc when they drift) but reads Apple Health, converting HealthKit samples into Health Connect's record shapes
-// (src/health/apple/convert.ts) so the import, pipeline and engine run unchanged. It writes nothing back.
+// (src/health/apple/convert.ts) so the import, pipeline and engine run unchanged. It writes one thing back, as Android
+// does: the workout recorded in Pulse (saveExercise), which then returns through the import like any other workout.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { isHealthDataAvailableAsync, isProtectedDataAvailableAsync, requestAuthorization } from "@kingstinct/react-native-healthkit";
+import {
+  authorizationStatusFor,
+  AuthorizationStatus,
+  deleteObjects,
+  isHealthDataAvailableAsync,
+  isProtectedDataAvailableAsync,
+  requestAuthorization,
+  saveWorkoutSample,
+  WorkoutActivityType,
+} from "@kingstinct/react-native-healthkit";
+import { ExerciseType } from "@/health/import";
 import { Linking } from "react-native";
 import type { getChanges as hcGetChanges, RecordResult } from "react-native-health-connect";
 
@@ -111,16 +122,54 @@ export const getChanges = (async (req: { changesToken?: string }) =>
         upsertionChanges: [{ record: { startTime: new Date().toISOString() } }],
       }) as unknown as typeof hcGetChanges;
 
-/** iOS writes nothing back: a workout recorded in Pulse is not offered on iOS (src/lib/platformFeatures.ts). */
-export async function exerciseWriteAllowed(_ask: boolean): Promise<boolean> {
-  return false;
+const WORKOUT = "HKWorkoutTypeIdentifier" as const;
+
+/**
+ * Whether Pulse may save workouts to Apple Health; with `ask`, shows the sheet first (iOS shows it only once, then
+ * the switch lives in the Health app). Unlike reads, HealthKit does say whether writing was allowed.
+ */
+export async function exerciseWriteAllowed(ask: boolean): Promise<boolean> {
+  try {
+    if (ask) await requestAuthorization({ toShare: [WORKOUT] });
+    return authorizationStatusFor(WORKOUT) === AuthorizationStatus.sharingAuthorized;
+  } catch {
+    return false;
+  }
 }
 
-export async function saveExercise(_w: { clientRecordId: string; start: number; end: number; exerciseType: number; title: string }): Promise<string | null> {
-  return null;
+/** HealthKit's activity for a Health Connect exercise type: the round trip through convert.ts's APPLE_ACTIVITY. */
+export function appleActivityFor(exerciseType: number): WorkoutActivityType {
+  switch (exerciseType) {
+    case ExerciseType.WALKING: return WorkoutActivityType.walking;
+    case ExerciseType.RUNNING: return WorkoutActivityType.running;
+    case ExerciseType.BIKING: return WorkoutActivityType.cycling;
+    case ExerciseType.STRENGTH_TRAINING: return WorkoutActivityType.traditionalStrengthTraining;
+    case ExerciseType.HIGH_INTENSITY_INTERVAL_TRAINING: return WorkoutActivityType.highIntensityIntervalTraining;
+    default: return WorkoutActivityType.other;
+  }
 }
 
-export async function deleteExercise(_id: string): Promise<void> {}
+/**
+ * Saves a workout recorded in Pulse to Apple Health and returns its uuid, the id the import gives it (convert.ts
+ * metadataFor), so the recorder can read it back. Null without the write permission. Only the time and the type: the
+ * band's heart rate and energy for that time are already in Apple Health and are read the usual way.
+ */
+export async function saveExercise(w: { clientRecordId: string; start: number; end: number; exerciseType: number; title: string }): Promise<string | null> {
+  if (!(await exerciseWriteAllowed(false))) return null;
+  const workout = await saveWorkoutSample(appleActivityFor(w.exerciseType), [], new Date(w.start), new Date(w.end), undefined, {
+    HKExternalUUID: w.clientRecordId,
+  });
+  return workout.uuid ?? null;
+}
+
+/**
+ * Deletes a workout Pulse saved (one the owner deleted in Pulse). Throws `healthPermission` without the write
+ * permission, so the caller keeps its own copy and Delete can be tried again, as on Android.
+ */
+export async function deleteExercise(id: string): Promise<void> {
+  if (!(await exerciseWriteAllowed(false))) throw new Error("healthPermission");
+  await deleteObjects(WORKOUT, { uuid: id });
+}
 
 async function samplesOf(type: ReadType, range: Range, limit: number): Promise<AppleSample[]> {
   const read = APPLE_TYPES[type];

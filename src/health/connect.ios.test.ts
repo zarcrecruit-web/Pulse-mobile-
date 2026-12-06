@@ -1,10 +1,11 @@
 // The iOS health module over a mocked HealthKit: the HRV gate, a refused query read as empty, the conversion, the
 // permission state HealthKit lets Pulse know, and the change feed that always re-reads.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isProtectedDataAvailableAsync, queryCategorySamples, queryQuantitySamples, requestAuthorization } from "@kingstinct/react-native-healthkit";
-import { ASKED_KEY, askPermissions, ensureInitialized, getChanges, permissionState, readAll, REQUESTED_KEY } from "./connect.ios";
+import { authorizationStatusFor, deleteObjects, isProtectedDataAvailableAsync, queryCategorySamples, queryQuantitySamples, requestAuthorization, saveWorkoutSample } from "@kingstinct/react-native-healthkit";
+import { appleActivityFor, ASKED_KEY, askPermissions, deleteExercise, ensureInitialized, exerciseWriteAllowed, getChanges, permissionState, readAll, REQUESTED_KEY, saveExercise } from "./connect.ios";
 import { READ_TYPES } from "./connectShared";
-import { APPLE_TYPES } from "./apple/convert";
+import { APPLE_ACTIVITY, APPLE_TYPES } from "./apple/convert";
+import { ExerciseType } from "./import";
 
 vi.mock("react-native", () => ({ Platform: { OS: "ios" }, Linking: { openURL: vi.fn() } }));
 const storage = new Map<string, string>();
@@ -18,6 +19,11 @@ vi.mock("@kingstinct/react-native-healthkit", () => ({
   queryQuantitySamples: vi.fn(async () => []),
   queryCategorySamples: vi.fn(async () => []),
   queryWorkoutSamples: vi.fn(async () => []),
+  authorizationStatusFor: vi.fn(() => 2),
+  AuthorizationStatus: { notDetermined: 0, sharingDenied: 1, sharingAuthorized: 2 },
+  saveWorkoutSample: vi.fn(async () => ({ uuid: "hk-1" })),
+  deleteObjects: vi.fn(async () => 1),
+  WorkoutActivityType: { walking: 52, running: 37, cycling: 13, traditionalStrengthTraining: 50, highIntensityIntervalTraining: 63, other: 3000 },
 }));
 
 const quantity = vi.mocked(queryQuantitySamples);
@@ -164,5 +170,48 @@ describe("getChanges", () => {
     const t = Date.parse((res.upsertionChanges[0].record as { startTime: string }).startTime);
     expect(t).toBeGreaterThanOrEqual(before);
     expect((await getChanges({ recordTypes: ["Steps"] })).nextChangesToken).toBe("apple");
+  });
+});
+
+describe("workouts saved to Apple Health", () => {
+  const w = { clientRecordId: "ios-abc", start: Date.parse("2026-12-01T18:00:00Z"), end: Date.parse("2026-12-01T19:00:00Z"), exerciseType: 70, title: "Strength" };
+
+  beforeEach(() => {
+    vi.mocked(authorizationStatusFor).mockReturnValue(2 as never);
+    vi.mocked(saveWorkoutSample).mockClear();
+    vi.mocked(deleteObjects).mockClear();
+    vi.mocked(requestAuthorization).mockClear();
+  });
+
+  it("asks only for writing workouts, and reads the answer HealthKit gives", async () => {
+    expect(await exerciseWriteAllowed(true)).toBe(true);
+    expect(requestAuthorization).toHaveBeenCalledWith({ toShare: ["HKWorkoutTypeIdentifier"] });
+    vi.mocked(authorizationStatusFor).mockReturnValue(1 as never);
+    expect(await exerciseWriteAllowed(false)).toBe(false);
+  });
+
+  it("saves the time and type and returns the uuid the import will give it", async () => {
+    expect(await saveExercise(w)).toBe("hk-1");
+    expect(saveWorkoutSample).toHaveBeenCalledWith(50, [], new Date(w.start), new Date(w.end), undefined, { HKExternalUUID: "ios-abc" });
+  });
+
+  it("saves nothing without the write permission", async () => {
+    vi.mocked(authorizationStatusFor).mockReturnValue(1 as never);
+    expect(await saveExercise(w)).toBeNull();
+    expect(saveWorkoutSample).not.toHaveBeenCalled();
+  });
+
+  it("maps each Pulse workout type to the activity convert.ts reads back", () => {
+    for (const [hc, hk] of [[79, 52], [56, 37], [8, 13], [70, 50], [36, 63], [0, 3000]] as const) {
+      expect(appleActivityFor(hc)).toBe(hk);
+      if (hk !== 3000) expect(ExerciseType[APPLE_ACTIVITY[hk]]).toBe(hc);
+    }
+  });
+
+  it("deletes by uuid, and refuses without the permission so Pulse keeps its copy", async () => {
+    await deleteExercise("hk-1");
+    expect(deleteObjects).toHaveBeenCalledWith("HKWorkoutTypeIdentifier", { uuid: "hk-1" });
+    vi.mocked(authorizationStatusFor).mockReturnValue(1 as never);
+    await expect(deleteExercise("hk-1")).rejects.toThrow("healthPermission");
   });
 });

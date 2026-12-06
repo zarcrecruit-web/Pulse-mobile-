@@ -115,3 +115,27 @@ export async function scheduleBedtime(p: Payload & { at: number }): Promise<bool
 export async function cancelBedtime(): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(BEDTIME_ID).catch(() => {});
 }
+
+/** The rest timer's reminder, for when the rest ends while Pulse is in the background or the phone is locked. */
+export const REST_ID = "pulse.rest";
+
+/** Schedules the rest-done reminder at `at` (ms), replacing any earlier one. Never throws; false when it couldn't. */
+export async function scheduleRestDone(p: { title: string; body: string; at: number }): Promise<boolean> {
+  try {
+    if ((await notificationPermission()) !== "granted") return false;
+    await ensureChannel();
+    await Notifications.cancelScheduledNotificationAsync(REST_ID).catch(() => {});
+    await Notifications.scheduleNotificationAsync({
+      identifier: REST_ID,
+      content: { title: p.title, body: p.body, sound: "default" },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL_ID },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cancelRestDone(): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(REST_ID).catch(() => {});
+}

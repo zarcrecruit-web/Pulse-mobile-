@@ -14,6 +14,8 @@ type Native = {
 };
 const native = requireOptionalNativeModule<Native>("PulseWorkouts");
 export const workoutNativeAvailable = !!native;
+/** What starting a workout needs on this platform: Android's service records the strap and shows a notification. */
+export const workoutNeeds = { strap: true, notification: true };
 function required(): Native {
   if (!native) throw new Error("nativeUnavailable");
   return native;

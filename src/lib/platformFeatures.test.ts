@@ -8,7 +8,11 @@ describe("featuresFor", () => {
     expect(featuresFor("android")).toEqual({ workoutRecording: true, widgets: true, appUpdates: true, liveHeartRate: true, fitbitAir: true });
   });
 
-  it("turns them all off on iOS", () => {
-    expect(Object.values(featuresFor("ios")).every((on) => on === false)).toBe(true);
+  it("turns the Android-only ones off on iOS and keeps the workout recorder", () => {
+    expect(featuresFor("ios")).toEqual({ workoutRecording: true, widgets: false, appUpdates: false, liveHeartRate: false, fitbitAir: false });
+  });
+
+  it("turns everything off elsewhere", () => {
+    expect(Object.values(featuresFor("web")).every((on) => on === false)).toBe(true);
   });
 });

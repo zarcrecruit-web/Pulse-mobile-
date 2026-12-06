@@ -21,7 +21,7 @@ import { loadWorkoutStart, type WorkoutStart } from "@/live/workoutStart";
 import { exerciseWriteAllowed } from "@/health/connect";
 import { haptic } from "@/ui/haptics";
 import { zonePosition } from "@/live/activityView";
-import { workoutNativeAvailable } from "../../../modules/pulse-workouts";
+import { workoutNativeAvailable, workoutNeeds } from "../../../modules/pulse-workouts";
 import { useTheme } from "@/ui/theme";
 import { cn } from "@/ui/cn";
 import { ACTIVITY_GLYPH, activityName, CAPS, usePulse } from "./activityKit";
@@ -76,7 +76,8 @@ export function StartActivityScreen() {
   const Glyph = ACTIVITY_GLYPH[type];
   const target = start?.target ?? null;
 
-  const ready = live && !!start && !state.busy && !starting && workoutNativeAvailable;
+  // iOS records the time and takes the heart rate from Apple Health afterwards, so it needs no live strap.
+  const ready = (live || !workoutNeeds.strap) && !!start && !state.busy && !starting && workoutNativeAvailable;
   return (
     <View className="flex-1 bg-background">
       <Gradient from={c["strain-band-4"]} to={c.background} angle="y" />
@@ -108,7 +109,9 @@ export function StartActivityScreen() {
                 {live && start && <Text className="text-[13px] font-semibold text-on-strain/80">{t("live.zone", { zone: zonePosition(band.bpm!, start.strainSetup.maxHr, start.strainSetup.zones).zone })}</Text>}
               </View>
             </Animated.View>
-            {!live && <Connect band={band} />}
+            {!live && (workoutNeeds.strap
+              ? <Connect band={band} />
+              : <Text className="mt-8 px-8 text-center text-[13px] leading-5 text-muted-foreground">{t("recorder.noStrapHint")}</Text>)}
           </View>
 
           {/* The sheet, on Pulse's card: the Strain Target row, then START ACTIVITY. */}

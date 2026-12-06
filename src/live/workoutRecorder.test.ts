@@ -46,7 +46,7 @@ const fake = vi.hoisted(() => {
 });
 
 vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) } }));
-vi.mock("../../modules/pulse-workouts", () => ({ workoutNative: fake.native, workoutNativeAvailable: true }));
+vi.mock("../../modules/pulse-workouts", () => ({ workoutNative: fake.native, workoutNativeAvailable: true, workoutNeeds: { strap: true, notification: true } }));
 vi.mock("@/health/ble", () => ({ liveBle: fake.ble }));
 vi.mock("@/background/notify", () => ({ askNotificationPermission: vi.fn(async () => "granted") }));
 vi.mock("@/state/app", () => ({ appStore: () => fake.store, refresh: fake.sync, rescore: fake.sync, isSyncing: () => false }));
