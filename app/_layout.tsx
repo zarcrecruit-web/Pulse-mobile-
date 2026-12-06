@@ -32,6 +32,10 @@ import { applyTheme, useTheme } from "@/ui/theme";
 // Error telemetry (docs/telemetry.md) as early as the app's code runs; a no-op without a DSN or with it turned off.
 void initTelemetry();
 
+// Graphite is dark by default: set it before the first frame, so NativeWind does not start on the system scheme. boot()
+// applies the saved choice (system, light, black) as soon as it is read, and that wins.
+applyTheme("dark");
+
 // Screens out of view (under a pushed screen, or an inactive tab) stop rendering until they are shown again.
 enableFreeze(true);
 
