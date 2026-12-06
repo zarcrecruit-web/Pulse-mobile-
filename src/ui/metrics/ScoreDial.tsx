@@ -22,7 +22,8 @@ import { push } from "../navigate";
 import { Press } from "../Press";
 import { BAR_CORNERS } from "@/ui/radius";
 
-export type DialSize = "sm" | "md" | "lg";
+/** `hero`: Home's Recovery card ring (spec §7.29): 112 px, 10 px stroke, round caps, no label under it. */
+export type DialSize = "sm" | "md" | "lg" | "hero";
 export type DialVariant = "recovery" | "strain" | "sleep" | "stat" | "gauge";
 
 export type ScoreDialProps = {
@@ -64,6 +65,7 @@ const SIZE = {
   sm: { d: 56, ring: 5, value: 38, tracking: 0 },
   // Home row: an 88 px ring 8 px thick inside the 92 px box, the reference app's size at 390 (spec §11 F2).
   md: { d: 92, ring: 8, value: 34, tracking: -0.01 },
+  hero: { d: 112, ring: 10, value: 27, tracking: -0.01 },
   // v2 hero ring: a 252 px ring 10 px thick with round caps (Graphite: rings are 8 to 10 px) (spec §11 F11).
   lg: { d: 256, ring: 10, value: 31, tracking: -0.01 },
 } as const;
@@ -263,7 +265,7 @@ export function ScoreDial(props: ScoreDialProps) {
 
   if (compact) return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{ring}</View>;
 
-  const below = !lg && (
+  const below = !lg && size !== "hero" && (
     <View className="items-center gap-1.5">
       <View className="flex-row items-center gap-0.5">
         {/* shrink: a phone's text in a row overflows instead of wrapping. */}

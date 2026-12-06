@@ -190,6 +190,8 @@
     },
     "hrv": "HRV {{value}} ms",
     "rhr": "Resting HR {{value}}",
-    "usual": "(usual {{usual}})"
+    "usual": "(usual {{usual}})",
+    "aria": "Recovery {{value}} percent, {{band}}. {{vitals}}",
+    "ariaReason": "Recovery. {{reason}}"
   }
 }

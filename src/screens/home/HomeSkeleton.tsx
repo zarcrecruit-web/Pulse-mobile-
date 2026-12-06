@@ -9,7 +9,6 @@ import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { EnergyBankChartSkeleton } from "@/ui/charts/EnergyBankChart";
 import { TimelineSkeleton } from "@/ui/metrics/ActivityCard";
 import { KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
-import { ScoreDialSkeleton } from "@/ui/metrics/ScoreDial";
 import { TickScaleSkeleton } from "@/ui/metrics/TickScale";
 import { PageShell } from "@/ui/shells/PageShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
@@ -73,12 +72,10 @@ export function HomeSkeleton({ stats = DASHBOARD_DEFAULT }: { stats?: DashboardK
               <View accessibilityElementsHidden className="items-center">
                 <Wordmark height={17} tone="foreground-secondary" />
               </View>
-              <View className="flex-row items-start justify-around">
-                {(["sleep", "recovery", "strain"] as const).map((v) => (
-                  <View key={v} className="flex-1 items-center">
-                    <ScoreDialSkeleton size="md" variant={v} />
-                  </View>
-                ))}
+              <Skeleton className="h-36 rounded-2xl" />
+              <View className="flex-row gap-3">
+                <Skeleton className="h-[100px] flex-1 rounded-2xl" />
+                <Skeleton className="h-[100px] flex-1 rounded-2xl" />
               </View>
             </View>
           </View>
