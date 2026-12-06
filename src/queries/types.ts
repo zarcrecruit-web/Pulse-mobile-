@@ -135,6 +135,8 @@ export type HomeVM = {
     strain: Metric<number>;
     strainTarget: [number, number] | null;
     soFar: boolean;
+    /** The Recovery hero's line: HRV then resting HR, each with the usual (baseline mean, rounded) or null. */
+    vitals: { key: "hrv" | "rhr"; metric: Metric<number>; usual: number | null }[];
     /** The one reason line under the dials: Recovery's, else Sleep's, else Strain's. */
     reason: { reason: ReasonCode; nightsLeft?: number } | null;
   };

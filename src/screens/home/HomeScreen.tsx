@@ -55,6 +55,8 @@ import { DetectedRow } from "../activity/ActivityCost";
 import { HeartRateTile } from "./HeartRateTile";
 import { HomeInsight } from "./HomeInsight";
 import { HomeSkeleton } from "./HomeSkeleton";
+import { RecoveryHero } from "./RecoveryHero";
+import { ScoreCard } from "./ScoreCard";
 import { CardButtonLink, GradientBanner, IconLink } from "./parts";
 import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
@@ -236,20 +238,11 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
                 )}
               </View>
               <FirstSync />
-              {/* No provisional or other tags under the dials, as WHOOP's Home (owner, 2026-10-13); the dials' own pages show them. */}
-              <View className="flex-row items-start justify-around">
-                <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} href={at("/sleep")} /></View>
-                <View className="flex-1 items-center">
-                  <ScoreDial
-                    variant="recovery"
-                    size="md"
-                    value={dials.recovery.value}
-                    reason={dials.recovery.reason}
-                    nightsLeft={dials.recovery.nightsLeft}
-                    href={at("/recovery")}
-                  />
-                </View>
-                <View className="flex-1 items-center"><ScoreDial variant="strain" size="md" value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} href={at("/strain")} /></View>
+              {/* The Recovery hero, then Strain and Sleep half-width (spec §7.29); no tags under them, the screens show those. */}
+              <RecoveryHero recovery={dials.recovery} nightsLeft={dials.recovery.nightsLeft} vitals={dials.vitals} href={at("/recovery")} />
+              <View className="flex-row gap-3">
+                <ScoreCard variant="strain" metric={dials.strain} href={at("/strain")} />
+                <ScoreCard variant="sleep" metric={dials.sleep} href={at("/sleep")} />
               </View>
               {/* The end of the collapse distance: the dials' bottom (the web's sentinel; -mt-3 cancels this column's gap). */}
               <HeaderSentinel className="-mt-3 h-0" />

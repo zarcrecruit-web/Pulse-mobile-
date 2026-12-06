@@ -187,5 +187,15 @@
   },
   "share": {
     "title": "Показатели дня"
+  },
+  "hero": {
+    "band": {
+      "green": "Good to go",
+      "yellow": "Take it easier",
+      "red": "Rest"
+    },
+    "hrv": "HRV {{value}} ms",
+    "rhr": "Resting HR {{value}}",
+    "usual": "(usual {{usual}})"
   }
 }

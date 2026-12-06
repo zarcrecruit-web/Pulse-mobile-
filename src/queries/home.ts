@@ -18,7 +18,7 @@ import {
   PHONE_DEFAULT,
   PHONE_STATS,
 } from "./_lib";
-import { insightOf as recoveryInsight } from "./recovery";
+import { contributors, insightOf as recoveryInsight } from "./recovery";
 import { insightOf as sleepInsight } from "./sleep";
 import { detectedItem } from "./activityCost";
 import { coach } from "./strain";
@@ -127,6 +127,9 @@ export async function getHome(day: string, ctx: QueryCtx, opts: HomeOptions = {}
       strain,
       strainTarget: target,
       soFar: isToday,
+      vitals: contributors(row, isToday)
+        .filter((c): c is typeof c & { key: "hrv" | "rhr" } => c.key === "hrv" || c.key === "rhr")
+        .map((c) => ({ key: c.key, metric: c.metric, usual: c.baseline ? Math.round(c.baseline.mean) : null })),
       reason: firstReason ? { reason: firstReason.reason!, ...(firstReason.nightsLeft !== undefined && { nightsLeft: firstReason.nightsLeft }) } : null,
     },
     monitorAlert: monitorAlert(row),

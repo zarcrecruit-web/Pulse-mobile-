@@ -209,6 +209,13 @@ describe("gym merge on Home and Strain", () => {
   };
   const activitiesOf = (items: TimelineItem[]) => items.filter((i): i is ActivityItem => i.kind === "activity");
 
+  it("getHome dials.vitals: hrv then rhr, usual from the baseline", async () => {
+    const v = (await getHome(TODAY, ctx)).dials.vitals;
+    expect(v.map((x) => x.key)).toEqual(["hrv", "rhr"]);
+    for (const x of v) expect(x.usual === null || Number.isInteger(x.usual)).toBe(true);
+    expect(v.some((x) => x.metric.value !== null && x.usual !== null)).toBe(true);
+  });
+
   it("getHome: the day's longest strength workout carries gym; no second row", async () => {
     const c = await withGym();
     await c.store.upsertExercises([ex("short", "STRENGTH_TRAINING", 30, DAY), ex("long", "STRENGTH_TRAINING", 50, DAY)]);
