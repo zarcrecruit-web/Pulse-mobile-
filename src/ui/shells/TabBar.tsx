@@ -8,7 +8,6 @@ import { HeartPulse, Menu, NotebookPen, type LucideIcon } from "lucide-react-nat
 import { alpha } from "../color";
 import { Glass } from "../Glass";
 import { haptic } from "../haptics";
-import { Gradient } from "../Gradient";
 import { HomeChart } from "../icons";
 import { LiveWorkoutBar } from "./LiveWorkoutBar";
 import { Icon } from "../Icon";
@@ -35,8 +34,7 @@ export const TABS: { route: string; labelKey: "tabs.home" | "tabs.health" | "tab
 ];
 
 /**
- * The active item's lens: one element that slides between items (150 ms), a soft pool of light that is brightest at the
- * item's lower edge, as sampled under the reference app's active tab.
+ * The active item's lens: one element that slides between items (150 ms), a flat pill tinted with `accent-orange`.
  */
 function Lens({ index, itemWidth }: { index: number; itemWidth: number }) {
   const { c } = useTheme();
@@ -46,13 +44,11 @@ function Lens({ index, itemWidth }: { index: number; itemWidth: number }) {
   }, [index, itemWidth, x]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], opacity: index < 0 ? 0 : 1 }));
   return (
-    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: itemWidth, borderRadius: LENS_RADIUS, overflow: "hidden" }, style]}>
-      <Gradient from={alpha(c.foreground, 0.02)} to={alpha(c.foreground, 0.16)} angle="y" />
-    </Animated.View>
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: itemWidth, borderRadius: LENS_RADIUS, backgroundColor: alpha(c["accent-orange"], 0.16) }, style]} />
   );
 }
 
-/** Phone tab bar: a 62 px glass squircle with five destinations, for expo-router's <Tabs tabBar>. */
+/** Phone tab bar: a 62 px solid squircle with five destinations, for expo-router's <Tabs tabBar>. */
 function Bar({ state, navigation, current: shown }: TabBarProps & { current: number }) {
   const { t } = useTranslation(["ui", "workouts"]);
   const [width, setWidth] = useState(0);
@@ -116,8 +112,8 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
               }}
               className="h-full min-w-0 flex-1 items-center justify-center gap-0.5 rounded-[18px]"
             >
-              <Icon icon={icon} size={26} tone={on ? "foreground" : "muted-foreground"} strokeWidth={1.6} />
-              <Text numberOfLines={1} className={on ? "text-[11px] font-semibold leading-[13px] text-foreground" : "text-[11px] font-semibold leading-[13px] text-muted-foreground"}>{label}</Text>
+              <Icon icon={icon} size={26} tone={on ? "accent-orange" : "muted-foreground"} strokeWidth={1.6} />
+              <Text numberOfLines={1} className={on ? "text-[11px] font-semibold leading-[13px] text-accent-orange" : "text-[11px] font-semibold leading-[13px] text-muted-foreground"}>{label}</Text>
             </Press>
           );
         })}

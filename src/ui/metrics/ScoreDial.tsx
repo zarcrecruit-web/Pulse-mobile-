@@ -62,10 +62,10 @@ export type ScoreDialProps = {
 // React Native has none, so a cqi is `hole / 100` px and every size below is `n * cqi`.
 const SIZE = {
   sm: { d: 56, ring: 5, value: 38, tracking: 0 },
-  // Home row: an 88 px ring 6 px thick inside the 92 px box, the reference app's size at 390 (spec §11 F2).
-  md: { d: 92, ring: 6, value: 34, tracking: -0.01 },
-  // v2 hero ring: a 252 px ring 17 px thick at 390, measured on the reference app's recovery and strain screens (spec §11 F11).
-  lg: { d: 256, ring: 17, value: 31, tracking: -0.01 },
+  // Home row: an 88 px ring 8 px thick inside the 92 px box, the reference app's size at 390 (spec §11 F2).
+  md: { d: 92, ring: 8, value: 34, tracking: -0.01 },
+  // v2 hero ring: a 252 px ring 10 px thick with round caps (Graphite: rings are 8 to 10 px) (spec §11 F11).
+  lg: { d: 256, ring: 10, value: 31, tracking: -0.01 },
 } as const;
 const COMPACT = { d: 64, ring: 5, value: 40, tracking: 0 } as const;
 const INSET = 2;
@@ -125,6 +125,8 @@ export function ScoreDial(props: ScoreDialProps) {
   const lg = !compact && size === "lg";
   const d = s.d;
   const rad = d / 2;
+  // Graphite rings of 88 px and up have round caps; the 56 px and 64 px forms keep their square ends.
+  const cap = s.ring >= 8 ? "round" : "butt";
   const holeInset = INSET + s.ring;
   const cqi = (d - 2 * holeInset) / 100;
   const empty = value === null;
@@ -194,10 +196,10 @@ export function ScoreDial(props: ScoreDialProps) {
           </>
         ) : (
           <>
-            <Path d={arcPath(rad, rad, trackR, ARC_FROM, ARC_FROM + ARC_SWEEP)} stroke={c["dial-track"]} strokeWidth={s.ring - 0.5} fill="none" />
-            {target && <Path d={arcPath(rad, rad, trackR, sweepAt(target[0], 100), sweepAt(target[1], 100))} stroke={c["dial-target"]} strokeWidth={s.ring - 0.5} fill="none" />}
+            <Path d={arcPath(rad, rad, trackR, ARC_FROM, ARC_FROM + ARC_SWEEP)} stroke={c["dial-track"]} strokeWidth={s.ring - 0.5} strokeLinecap={cap} fill="none" />
+            {target && <Path d={arcPath(rad, rad, trackR, sweepAt(target[0], 100), sweepAt(target[1], 100))} stroke={c["dial-target"]} strokeWidth={s.ring - 0.5} strokeLinecap={cap} fill="none" />}
             {/* Fill layer: draws above the target band, so the band is covered once strain passes it. */}
-            {!loading && !empty && value > 0 && <Path d={arcPath(rad, rad, fillR, ARC_FROM, sweepAt(value, r.max))} stroke={css(r.color)} strokeWidth={s.ring} fill="none" />}
+            {!loading && !empty && value > 0 && <Path d={arcPath(rad, rad, fillR, ARC_FROM, sweepAt(value, r.max))} stroke={css(r.color)} strokeWidth={s.ring} strokeLinecap={cap} fill="none" />}
             {/* Strain Target tick: one white tick across the ring, above the fill. */}
             {target &&
               (() => {

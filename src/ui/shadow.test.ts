@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { boxShadow, edge, ring } from "./shadow";
+import { cardShadow } from "./Card";
+import { DARK } from "./palette";
 
 vi.mock("./theme", () => ({ useTheme: () => ({}) }));
+vi.mock("react-native", () => ({ View: "View" }));
+vi.mock("./cn", () => ({ cn: () => "" }));
 
 // The helper writes what it is given, whatever the theme tokens hold (Graphite made the edges and rings flat), so these use literals.
 // The strings each site typed by hand before the shadow tokens: the helper must write exactly these.
@@ -31,5 +35,14 @@ describe("boxShadow writes what the sites wrote by hand", () => {
   it("rings of other widths, outside the edge", () => {
     expect(ring("#fff", { width: 2, inset: false })).toBe("0 0 0 2px #fff");
     expect(ring("#fff", { width: 2 })).toBe("inset 0 0 0 2px #fff");
+  });
+});
+
+describe("the card in Graphite", () => {
+  it("a card's shadow is its hairline only", () => {
+    const s = cardShadow("dark", DARK);
+    expect(s).toMatch(/^inset 0 0 0 1px /);
+    expect(s).not.toContain(",");
+    expect(cardShadow("light", DARK, ring("red"))).toBe(`${ring(DARK["card-ring"])}, inset 0 0 0 1px red`);
   });
 });

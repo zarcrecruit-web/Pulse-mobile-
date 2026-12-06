@@ -1,13 +1,11 @@
 import { i18n } from "@/i18n/config";
 import { View } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
-import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { dayLabel } from "@/lib/format";
 import { parseDay } from "@/lib/url";
 import { Glass } from "../Glass";
 import { haptic } from "../haptics";
 import { Mark } from "../brand";
-import { useTheme } from "../theme";
 import { FAB_SIZE, TAB_ROOTS, useTabBarBottom } from "./layout";
 import { useShellCalendar } from "./ShellStatus";
 import { push } from "../navigate";
@@ -15,27 +13,17 @@ import { Press } from "../Press";
 import { GLASS_RADIUS } from "../radius";
 import { useHasCoachKey } from "@/coach/session";
 
-/** The reference app's ringed monogram, with Pulse's mark in a 30 px circle with the indigo-to-blue rim. */
+/** Pulse's mark in `on-accent`, on the orange action. */
 function Monogram() {
-  const { c } = useTheme();
   return (
     <View accessibilityElementsHidden className="size-[30px] items-center justify-center">
-      <Svg width={30} height={30} style={{ position: "absolute" }}>
-        <Defs>
-          <LinearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c["action-rim-from"]} />
-            <Stop offset="1" stopColor={c["action-rim-to"]} />
-          </LinearGradient>
-        </Defs>
-        <Circle cx={15} cy={15} r={14.25} fill={c["action-face"]} stroke="url(#rim)" strokeWidth={1.5} />
-      </Svg>
-      <Mark size={16} />
+      <Mark size={18} color="mono" tone="on-accent" />
     </View>
   );
 }
 
 /**
- * The round action (spec §4.2.1): indigo-rimmed glass with Pulse's mark. With the Coach set up it opens the Coach, as the
+ * The round action (spec §4.2.1): a solid orange disc with Pulse's mark. With the Coach set up it opens the Coach, as the
  * reference app's button does. Otherwise it is "Check in": it opens the check-in sheet, the route
  * app/checkin.tsx, over the screen you are on, for the day that screen shows: `/checkin?d=` carries the screen's
  * `d` as the web keeps `?d=` beside `?checkin=1`. (The tab bar sits in the tabs layout, so the day is the focused route's:
