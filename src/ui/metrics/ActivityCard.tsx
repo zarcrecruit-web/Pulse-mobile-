@@ -121,8 +121,8 @@ export function ActivityCard({ name, kind, strain, start, end, href, timeZone, d
       barClass="bg-strain"
       chip={
         <>
-          <Icon icon={glyph} size={16} tone="foreground" strokeWidth={1.75} />
-          <Text className={cn("font-numeric text-xl font-bold tabular-nums", noStrain && "text-foreground-secondary")} style={VALUE_TRIM}>{value}</Text>
+          <Icon icon={glyph} size={16} tone="on-strain" strokeWidth={1.75} />
+          <Text className="font-numeric text-xl font-bold tabular-nums text-on-strain" style={VALUE_TRIM}>{value}</Text>
         </>
       }
       name={name}

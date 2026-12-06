@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { clock, formatValue } from "@/lib/format";
 import { activityHref } from "@/lib/url";
 import type { TimelineItem } from "@/queries/types";
-import { cn } from "@/ui/cn";
 import { Icon } from "@/ui/Icon";
 import { ACTIVITY_ICON, ActivityCard, TimelineRow } from "@/ui/metrics/ActivityCard";
 import { capTrim } from "@/ui/metrics/primitives";
@@ -34,8 +33,8 @@ function GymActivityRow({ item, timeZone, fromGym }: { item: ActivityItem & { gy
       barClass="bg-strain"
       chip={
         <>
-          <Icon icon={ACTIVITY_ICON[item.activityKind]} size={16} tone="foreground" strokeWidth={1.75} />
-          <Text className={cn("font-numeric text-xl font-bold tabular-nums", item.strain.value === null && "text-foreground-secondary")} style={VALUE_TRIM}>{value}</Text>
+          <Icon icon={ACTIVITY_ICON[item.activityKind]} size={16} tone="on-strain" strokeWidth={1.75} />
+          <Text className="font-numeric text-xl font-bold tabular-nums text-on-strain" style={VALUE_TRIM}>{value}</Text>
         </>
       }
       name={name}

@@ -57,10 +57,17 @@ describe("Graphite palette", () => {
     ["muted-foreground", "background"], ["accent-orange", "card"], ["on-accent", "accent-orange"], ["primary-foreground", "primary"],
     ["strain-text", "card"], ["recovery-red-text", "card"], ["optimal-text", "card"], ["warning-text", "card"],
     ["fresh", "card"], ["recovering", "card"], ["loaded", "card"],
+    // Timeline chips: activity (bg-strain) and sleep (bg-sleep at 85 %, checked below) carry on-strain text and icons.
+    ["on-strain", "strain"], ["on-strain", "sleep"],
   ] as const;
   for (const [name, p] of [["light", LIGHT], ["dark", DARK], ["black", BLACK]] as const)
     it(`${name}: every text pair meets 4.5:1`, () => {
       for (const [fg, bg] of TEXT_ON) expect(contrast(p[fg], p[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const [name, p] of [["light", LIGHT], ["dark", DARK], ["black", BLACK]] as const)
+    it(`${name}: the sleep chip (85 % over a card) and the selected tab label (accent on a 10 % lens) meet 4.5:1`, () => {
+      expect(contrast(p["on-strain"], mix(p.sleep, p.card, 0.85))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p["accent-orange"], mix(p["accent-orange"], p.card, 0.1))).toBeGreaterThanOrEqual(4.5);
     });
   for (const [name, p] of [["light", LIGHT], ["dark", DARK]] as const)
     it(`${name}: fresh, recovering and loaded differ in lightness`, () => {

@@ -46,7 +46,7 @@ function Lens({ index, itemWidth }: { index: number; itemWidth: number }) {
   }, [index, itemWidth, x]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], opacity: index < 0 ? 0 : 1 }));
   return (
-    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: itemWidth, borderRadius: LENS_RADIUS, backgroundColor: alpha(c["accent-orange"], 0.16) }, style]} />
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: itemWidth, borderRadius: LENS_RADIUS, backgroundColor: alpha(c["accent-orange"], 0.1) }, style]} />
   );
 }
 

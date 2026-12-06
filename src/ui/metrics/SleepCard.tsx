@@ -25,13 +25,13 @@ export function SleepCard({ kind, minutes, start, end, href, timeZone }: SleepCa
   return (
     <TimelineRow
       href={href}
-      // The reference app's light sleep chip; 85 % over the row keeps white text at 3.3 : 1 (large, bold).
+      // Sleep chip: 85 % sleep over the row; on-strain text (dark #121416 / white) is 6.1 : 1 dark, 4.6 : 1 light (palette.test.ts).
       chipClass="bg-sleep/85"
       barClass="bg-foreground/80"
       chip={
         <>
-          <Icon icon={Moon} size={16} tone="foreground" strokeWidth={1.75} />
-          <Text className="font-numeric text-xl font-bold leading-6 tabular-nums">{hmm(minutes)}</Text>
+          <Icon icon={Moon} size={16} tone="on-strain" strokeWidth={1.75} />
+          <Text className="font-numeric text-xl font-bold leading-6 tabular-nums text-on-strain">{hmm(minutes)}</Text>
         </>
       }
       name={name}
