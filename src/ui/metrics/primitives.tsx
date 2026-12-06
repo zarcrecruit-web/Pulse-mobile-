@@ -18,14 +18,14 @@ export const CAPTION = "text-xs leading-4 font-medium text-muted-foreground";
 /**
  * The web's CAP_TRIM (`leading-none` and `text-box: trim-both cap alphabetic`): the text's box runs from the capital
  * height to the baseline, so a margin measures from the letters themselves. React Native has no text-box-trim, so this
- * sets a 1 em line and cuts it with negative margins from the fonts' metrics (ascent 1.0 / 0.95 em, descent 0.2 / 0.25
- * em for Space Grotesk / Inter, capital height 0.7 em for both), with the glyphs placed as CSS places them (<Text> does that
+ * sets a 1 em line and cuts it with negative margins from the fonts' metrics (from the hhea tables: ascent 0.984 / 0.969 em,
+ * descent 0.292 / 0.241 em, capital height 0.700 / 0.728 em for Space Grotesk / Inter), with the glyphs placed as CSS places them (<Text> does that
  * on iOS). Add a margin of your own to the returned one.
  */
 export function capTrim(fontSize: number, family: Family = "sans") {
-  const [ascent, descent] = family === "numeric" ? [1, 0.2] : [0.95, 0.25];
+  const [ascent, descent, cap] = family === "numeric" ? [0.984, 0.292, 0.7] : [0.969, 0.241, 0.728];
   const half = (1 - ascent - descent) / 2; // the half-leading of a 1 em line (negative)
-  return { lineHeight: fontSize, marginTop: -(half + ascent - 0.7) * fontSize, marginBottom: -(half + descent) * fontSize };
+  return { lineHeight: fontSize, marginTop: -(half + ascent - cap) * fontSize, marginBottom: -(half + descent) * fontSize };
 }
 
 export type TagKind = keyof typeof TAG_COPY | "so_far" | "partial_week" | "partial_month" | "estimate" | "beta";
@@ -62,7 +62,7 @@ export function DeltaMark({ dir, tone, color }: { dir: DeltaDir; tone: Tone; col
 }
 
 /** A formatted value with its unit in the unit role ("124 ms", "72%"). Nest it inside a <Text>; it renders as one. */
-/** The advance of a space in Inter SemiBold at 13 px (0.241 em). */
+/** The advance of a space in the unit face at 13 px (0.241 em, measured for the previous face; re-measure for Inter SemiBold). */
 const SPACE_13 = 0.241 * 13;
 
 /**

@@ -1,7 +1,7 @@
 import { createContext, useContext, type ComponentProps } from "react";
 import { Platform, Text as RNText, StyleSheet, useWindowDimensions, type TextStyle } from "react-native";
 import { cssInterop } from "nativewind";
-import { FACES, hasColorClass, readFont, type Face } from "./fontClasses";
+import { FACES, hasColorClass, readFont, type Face, type Family } from "./fontClasses";
 
 // The web app sets type with classes (font-numeric font-bold) and the browser picks the right font file. React Native
 // cannot: a custom font is chosen by its exact family name ("Inter_700Bold"), and fontWeight is ignored or, on
@@ -9,8 +9,8 @@ import { FACES, hasColorClass, readFont, type Face } from "./fontClasses";
 // and sets `fontFamily` itself. Nested <Text> inherits the family and weight of its parent unless it names its own,
 // as CSS does. Everything else in `className` (size, colour, tracking ...) goes to NativeWind untouched.
 
-/** Ascent plus descent, in em, of both families (Space Grotesk and Inter, about 1.2 each): the font's own line height. */
-const NATURAL = 1.2;
+/** Ascent plus descent, in em, from the fonts' hhea tables: the font's own line height. Inter 0.969 + 0.241, Space Grotesk 0.984 + 0.292. */
+const NATURAL: Record<Family, number> = { sans: 1.21, numeric: 1.276 };
 
 /** Type scales down on phones narrower than the iPhone 17 (402 pt), linearly to 92 % at 360 pt and below; 402 and up are unchanged. */
 export function typeScale(width: number) {
@@ -24,7 +24,7 @@ export function typeScale(width: number) {
  * the difference (React Native's RCTApplyBaselineOffset returns early in that case), while CSS and Android split it
  * evenly. `drop` is false for nested text, a span of its parent's layout.
  */
-function ScaledText({ style, drop, ...props }: ComponentProps<typeof RNText> & { drop: boolean }) {
+function ScaledText({ style, drop, family, ...props }: ComponentProps<typeof RNText> & { drop: boolean; family: Family }) {
   const k = typeScale(useWindowDimensions().width);
   const s = StyleSheet.flatten(style) as TextStyle | undefined;
   const scaled: TextStyle | null =
@@ -37,7 +37,7 @@ function ScaledText({ style, drop, ...props }: ComponentProps<typeof RNText> & {
       : null;
   const size = (scaled?.fontSize ?? s?.fontSize) as number | undefined;
   const line = (scaled?.lineHeight ?? s?.lineHeight) as number | undefined;
-  const shift = drop && Platform.OS === "ios" && size && line && line < NATURAL * size ? (NATURAL * size - line) / 2 : 0;
+  const shift = drop && Platform.OS === "ios" && size && line && line < NATURAL[family] * size ? (NATURAL[family] * size - line) / 2 : 0;
   if (!scaled && !shift) return <RNText {...props} style={style} />;
   const transform = shift ? [...(Array.isArray(s?.transform) ? s.transform : []), { translateY: shift }] : undefined;
   return <RNText {...props} style={[style, scaled, transform ? { transform } : null]} />;
@@ -58,6 +58,7 @@ export function Text({ className, style, numberOfLines, ...props }: ComponentPro
         <ScaledText
           {...props}
           drop={!nested}
+          family={face.family}
           className={nested || hasColorClass(rest) ? rest : `${rest} text-foreground`}
           numberOfLines={numberOfLines ?? lines}
           style={[{ fontFamily: FACES[face.family][face.weight], flexShrink: nested ? undefined : shrink }, style]}

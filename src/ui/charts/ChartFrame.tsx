@@ -134,7 +134,7 @@ const TICK_SIZE = 6;
 export const yTickX = (x0: number, margin = 8) => x0 - TICK_SIZE - margin;
 /**
  * The centre of an X tick's label (a 16 px line): Recharts sets the text's baseline 0.71 em below tick size plus
- * tickMargin; in a 16 px line a 12 px Space Grotesk baseline sits 4.8 px below the centre.
+ * tickMargin; in a 16 px line a 12 px baseline sits 4.8 px below the centre (measured for the previous face; re-measure for Space Grotesk).
  */
 export const xTickY = (y1: number, margin = 8) => y1 + TICK_SIZE + margin + 0.71 * 12 - 4.8;
 
