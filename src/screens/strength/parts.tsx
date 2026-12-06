@@ -18,10 +18,10 @@ import type { Level } from "./bodyMap";
 
 export const LEVEL_TONE: Record<Level, ChipTone> = { fresh: "fresh", recovering: "recovering", loaded: "loaded" };
 
-/** Sets as a short number: whole when whole, else one decimal (a helping muscle's set counts as half). */
 /** Kilograms as tonnes, one decimal ("5.6"). */
 export const tonnes = (kg: number) => (kg / 1000).toFixed(1);
 
+/** Sets as a short number: whole when whole, else one decimal (a helping muscle's set counts as half). */
 export const setsCount = (n: number) => Math.round(n * 10) / 10;
 
 /** "60 kg × 8", or "× 12" for a bodyweight set. */

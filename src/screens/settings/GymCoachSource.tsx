@@ -100,7 +100,7 @@ export function GymCoachSource({ now }: { now: number }) {
           {connected && (
             <View className="flex-row items-center gap-1.5">
               <View accessibilityElementsHidden className={cn("size-2 rounded-full", failing ? "bg-recovery-red" : "bg-accent-orange")} />
-              <Text className={cn("text-[13px] font-semibold leading-[18px]", failing ? "text-recovery-red-text" : "text-accent-orange")}>{failing ? t("source.notWorking") : t("source.working")}</Text>
+              <Text className={cn("text-[13px] font-semibold leading-[18px]", failing ? "text-recovery-red-text" : "text-accent-orange")}>{failing ? t("source.notWorking") : status?.lastSync ? t("source.working") : t("source.ready")}</Text>
             </View>
           )}
         </View>

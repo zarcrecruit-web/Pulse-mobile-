@@ -26,7 +26,7 @@ export function TrainingCard({ vm }: { vm: TrainingCardVM }) {
   const line = r.verdict === null ? null : r.suggest ? t("card.suggest", { group: t(`group.${r.suggest}`) }) : r.verdict === "rest" ? t("card.restBody") : t("card.noSuggest");
   const counts = { fresh: r.fresh.length, recovering: r.recovering.length, loaded: r.loaded.length };
   return (
-    <Card accessibilityLabel={t("card.title")} className="gap-3.5 p-[18px]">
+    <Card className="gap-3.5 p-[18px]">
       <View className="flex-row items-center justify-between gap-3">
         <View className="shrink flex-row items-center gap-2.5">
           <Icon icon={Dumbbell} size={22} tone="accent-orange" strokeWidth={1.8} />
