@@ -3,13 +3,13 @@
 # with code signing off, then an ad-hoc signature that only carries the app's entitlements (HealthKit) for the
 # sideloading tool to read when it re-signs with your Apple ID. Docs: docs/runbooks/ios-sideload.md.
 #
-# Start it from the Actions tab (Run workflow) or by pushing a tag named ios-build-*.
+# Start it from the Actions tab (Run workflow) or by pushing the commit to build to the ios-build branch.
 name: iOS unsigned build
 
 on:
   workflow_dispatch:
   push:
-    tags: ['ios-build-*']
+    branches: [ios-build]
 
 permissions:
   contents: read
