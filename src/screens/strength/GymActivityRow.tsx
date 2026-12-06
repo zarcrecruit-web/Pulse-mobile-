@@ -15,12 +15,12 @@ type ActivityItem = Extract<TimelineItem, { kind: "activity" }>;
 const VALUE_TRIM = capTrim(20, "numeric");
 
 /** One activity on a day's list: the gym row when Gym Coach has the day, else the plain activity card. */
-export function ActivityRow({ item, timeZone }: { item: ActivityItem; timeZone?: string }) {
-  if (item.gym) return <GymActivityRow item={item as ActivityItem & { gym: NonNullable<ActivityItem["gym"]> }} timeZone={timeZone} />;
+export function ActivityRow({ item, timeZone, fromGym }: { item: ActivityItem; timeZone?: string; fromGym?: boolean }) {
+  if (item.gym) return <GymActivityRow item={item as ActivityItem & { gym: NonNullable<ActivityItem["gym"]> }} timeZone={timeZone} fromGym={fromGym} />;
   return <ActivityCard name={item.name} kind={item.activityKind} strain={item.strain} start={item.start} end={item.end} distanceKm={item.distanceKm} paceS={item.paceS} href={activityHref(item.id)} timeZone={timeZone} />;
 }
 
-function GymActivityRow({ item, timeZone }: { item: ActivityItem & { gym: NonNullable<ActivityItem["gym"]> }; timeZone?: string }) {
+function GymActivityRow({ item, timeZone, fromGym }: { item: ActivityItem & { gym: NonNullable<ActivityItem["gym"]> }; timeZone?: string; fromGym?: boolean }) {
   const { t } = useTranslation("strength");
   // A gym day with no workout has no real time: its row shows the session alone.
   const timed = item.start !== item.end;
@@ -40,6 +40,7 @@ function GymActivityRow({ item, timeZone }: { item: ActivityItem & { gym: NonNul
       }
       name={name}
       caption={item.gym.title}
+      note={fromGym ? t("row.fromGym") : undefined}
       start={s}
       end={e}
       label={timed ? t("row.ariaTime", { name, title: item.gym.title, start: s, end: e }) : t("row.aria", { name, title: item.gym.title })}

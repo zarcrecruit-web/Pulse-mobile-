@@ -60,6 +60,7 @@ export function TimelineRow({
   barClass,
   name,
   caption,
+  note,
   start,
   end,
   label,
@@ -71,6 +72,8 @@ export function TimelineRow({
   barClass: string;
   name: string;
   caption?: string;
+  /** An optional second caption line under the first (the gym row's "From Gym Coach"). */
+  note?: string;
   start: string;
   end: string;
   label: string;
@@ -83,6 +86,11 @@ export function TimelineRow({
         {!!caption && (
           <Text className="text-xs font-medium leading-4 text-muted-foreground" numberOfLines={1}>
             {caption}
+          </Text>
+        )}
+        {!!note && (
+          <Text className="text-xs font-medium leading-4 text-muted-foreground" numberOfLines={1}>
+            {note}
           </Text>
         )}
       </View>

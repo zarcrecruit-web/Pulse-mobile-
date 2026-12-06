@@ -108,7 +108,7 @@ export function StrainScreen() {
           {vm.activities.length ? (
             <View className="gap-1.5">
               {vm.activities.map((a) => (
-                <ActivityRow key={a.id} item={a} timeZone={timeZone} />
+                <ActivityRow key={a.id} item={a} timeZone={timeZone} fromGym />
               ))}
             </View>
           ) : (

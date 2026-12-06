@@ -22,6 +22,7 @@ import { insightOf as recoveryInsight } from "./recovery";
 import { insightOf as sleepInsight } from "./sleep";
 import { detectedItem } from "./activityCost";
 import { coach } from "./strain";
+import { gymRowsFor, mergeGym } from "./strength";
 import {
   type DayRow,
   hrReason,
@@ -94,13 +95,14 @@ export async function getHome(day: string, ctx: QueryCtx, opts: HomeOptions = {}
   const today = todayOf(ctx);
   const isToday = day === today;
   const stripStart = day < addDays(today, -29) ? day : addDays(today, -29);
-  const [rows, exs, defaults, weeklyTeaser, journal, ebSeries] = await Promise.all([
+  const [rows, exs, defaults, weeklyTeaser, journal, ebSeries, gym] = await Promise.all([
     loadDays(ctx, addDays(stripStart, -30), today),
     exercisesBetween(ctx, day, day),
     dashboardDefault(ctx),
     latestReport(ctx, "week"),
     journalWeek(ctx, day),
     loadSeries(ctx, day, "energy_bank"),
+    gymRowsFor(ctx, day, day),
   ]);
   const keys = dashboardKeys(opts.dashboardKeys, defaults);
   const row = rows.get(day);
@@ -131,7 +133,7 @@ export async function getHome(day: string, ctx: QueryCtx, opts: HomeOptions = {}
     monitor: monitorSummary(row, isToday),
     stress: stressNow(row, isToday),
     // types.ts still types the title as the two English literals; it is translated text now (types.ts is shared).
-    activities: { title: i18n.t(isToday ? "home:activities.today" : "home:activities.other"), items: timelineOf(row, day, exs), detected: (row?.detected ?? []).map(detectedItem) },
+    activities: { title: i18n.t(isToday ? "home:activities.today" : "home:activities.other"), items: mergeGym(timelineOf(row, day, exs), day, exs, gym.get(day), ctx.timeZone), detected: (row?.detected ?? []).map(detectedItem) },
     energyBank: energyBankVM(ctx, row, day, isToday, ebSeries),
     tonight: planVM(ctx, row, isToday),
     keyStats: keyStats(rows, day, isToday, keys),

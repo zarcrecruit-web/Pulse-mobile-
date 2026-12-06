@@ -112,6 +112,7 @@
   },
   "row": {
     "gym": "Gym",
+    "fromGym": "From Gym Coach · see sets",
     "aria": "{{name}}, {{title}}",
     "ariaTime": "{{name}}, {{title}}, {{start}} to {{end}}"
   },

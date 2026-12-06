@@ -30,7 +30,8 @@ import {
   type ExerciseRow,
   trendPoints,
 } from "./common";
-import type { HrChart, KeyStat, Metric, SplitPoint, StrainVM, ZoneRow } from "./types";
+import { gymRowsFor, mergeGym } from "./strength";
+import type { ActivityItem, HrChart, KeyStat, Metric, SplitPoint, StrainVM, ZoneRow } from "./types";
 
 /** The activity roll-ups the Strain summary shows after Steps (spec §11 EX1). */
 export const STRAIN_EXTRAS = ["distance", "floors", "active_minutes", "azm", "active_calories"] as const satisfies readonly ExtraKey[];
@@ -41,10 +42,11 @@ const isStrength = (e: ExerciseRow) => activityKind(e.type) === "strength";
 export async function getStrain(day: string, ctx: QueryCtx): Promise<StrainVM> {
   const today = todayOf(ctx);
   const isToday = day === today;
-  const [rows, exs, hrSeries] = await Promise.all([
+  const [rows, exs, hrSeries, gym] = await Promise.all([
     loadDays(ctx, addDays(day, -181), day),
     exercisesBetween(ctx, addDays(day, -59), day),
     loadSeries(ctx, day, "hr"),
+    gymRowsFor(ctx, day, day),
   ]);
   const row = rows.get(day);
   const strain = strainMetric(row);
@@ -56,6 +58,7 @@ export async function getStrain(day: string, ctx: QueryCtx): Promise<StrainVM> {
         ? fromReason(t.reason, isToday, t.nightsLeft)
         : ok({ low: t.low, high: t.high, estimate: t.coldStart, acwrRule: t.acwrRule });
 
+  const dayExs = exs.filter((e) => e.day === day);
   const strengthMin = (d: string) => exs.filter((e) => e.day === d && isStrength(e)).reduce((a, e) => a + (e.endTs - e.startTs) / 60, 0);
   // Time in zones from..to-1 (0-based), the same zones as the zone chart and Pulse Age.
   const zoneMin = (r: DayRow | undefined, from: number, to: number) =>
@@ -104,7 +107,9 @@ export async function getStrain(day: string, ctx: QueryCtx): Promise<StrainVM> {
     zones: zoneRows(row),
     maxHr: row?.s1?.maxHr ?? maxHrOf(ctx),
     zoneNote: zoneNote(row, ctx),
-    activities: exs.filter((e) => e.day === day).map((e) => activityItem(e, row)).sort((a, b) => b.start - a.start),
+    activities: mergeGym(dayExs.map((e) => activityItem(e, row)), day, dayExs, gym.get(day), ctx.timeZone)
+      .filter((i): i is ActivityItem => i.kind === "activity")
+      .sort((a, b) => b.start - a.start),
     trend: { points: pts, target: target.value ? [target.value.low, target.value.high] : null },
     calories: calorieSplit(rows, day, soFar, 30, workoutKcal),
     workouts: { points: trendPoints(rows, day, (r) => workoutMin.get(r.day) ?? 0, 60, soFar) },

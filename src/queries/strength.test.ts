@@ -7,6 +7,9 @@ import { addDays } from "@/lib/time";
 import { runPipeline } from "@/pipeline";
 import { getActivities } from "./activities";
 import type { QueryCtx } from "./ctx";
+import { getHome } from "./home";
+import { getStrain } from "./strain";
+import type { ActivityItem, TimelineItem } from "./types";
 import { getExerciseProgress, getGymDay, getMuscleLoad, getStrengthProgress, getTrainingCard, joinedWorkout } from "./strength";
 
 const TZ = "Asia/Kolkata";
@@ -194,5 +197,57 @@ describe("with gym days", () => {
     expect(items.some((i) => i.id.startsWith("gym:"))).toBe(false);
     const short = items.find((i) => i.id === "short")!;
     expect(short.kind === "activity" && short.gym).toBeUndefined();
+  });
+});
+
+describe("gym merge on Home and Strain", () => {
+  const plain = async (): Promise<QueryCtx> => {
+    const s = new MemoryStore();
+    await seedDemo(s, { today: TODAY, timeZone: TZ, now: NOW });
+    await runPipeline(s, PROFILE, { today: TODAY });
+    return mkCtx(s);
+  };
+  const activitiesOf = (items: TimelineItem[]) => items.filter((i): i is ActivityItem => i.kind === "activity");
+
+  it("getHome: the day's longest strength workout carries gym; no second row", async () => {
+    const c = await withGym();
+    await c.store.upsertExercises([ex("short", "STRENGTH_TRAINING", 30, DAY), ex("long", "STRENGTH_TRAINING", 50, DAY)]);
+    const items = activitiesOf((await getHome(DAY, c)).activities.items);
+    const withGymRows = items.filter((i) => i.gym);
+    expect(withGymRows).toHaveLength(1);
+    expect(withGymRows[0].end - withGymRows[0].start).toBe(50 * 60_000);
+    expect(items.some((i) => i.id === `gym:${DAY}`)).toBe(false);
+  });
+
+  it("getHome: a gym day without a Helio workout adds a row with no time", async () => {
+    const c = await withGym();
+    const row = (await getHome(DAY, c)).activities.items.find((i) => i.id === `gym:${DAY}`)!;
+    expect(row.kind === "activity" && row.gym && row.start === row.end && row.strain.value === null && row.strain.reason === "no_data").toBe(true);
+  });
+
+  it("getStrain: joined row carries gym, gym-only row sorts last, strain unchanged", async () => {
+    const withG = await withGym();
+    const without = await plain();
+    await withG.store.upsertExercises([ex("w1", "STRENGTH_TRAINING", 65, DAY)]);
+    await without.store.upsertExercises([ex("w1", "STRENGTH_TRAINING", 65, DAY)]);
+    const before = await getStrain(DAY, without);
+    const after = await getStrain(DAY, withG);
+    expect(after.strain).toEqual(before.strain);
+    expect(after.summary).toEqual(before.summary);
+    expect(after.activities.find((a) => a.id === "w1")!.gym).toMatchObject({ day: DAY });
+
+    const gymOnly = await getStrain(DAY, await withGym());
+    expect(gymOnly.activities[gymOnly.activities.length - 1].id).toBe(`gym:${DAY}`);
+  });
+
+  it("getStrain on today with strain so far: totals unchanged by gym data", async () => {
+    const withG = await withGym();
+    await withG.store.replaceGymDays(addDays(TODAY, -30), TODAY, [gymDay(TODAY)], [set(TODAY, 0, "bench", 80, 8)]);
+    const without = await plain();
+    const a = await getStrain(TODAY, withG);
+    const b = await getStrain(TODAY, without);
+    expect(a.strain).toEqual(b.strain);
+    expect(a.summary).toEqual(b.summary);
+    expect(a.activities.some((x) => x.gym)).toBe(true);
   });
 });
