@@ -25,7 +25,7 @@ class WidgetRenderingTest {
   private val keys = listOf("sleep", "recovery", "strain", "steps", "calories", "hrv")
   private fun snapshot(): JSONObject {
     val metrics = JSONArray()
-    listOf(Triple("sleep", 87, "#6690ad"), Triple("recovery", 72, "#12c805"), Triple("strain", 58, "#0093e7"), Triple("steps", 4200, "#00b377"), Triple("calories", 1800, "#d97900"), Triple("hrv", 42, "#12c805")).forEach { (key, value, color) ->
+    listOf(Triple("sleep", 87, "#6246d0"), Triple("recovery", 72, "#0c7554"), Triple("strain", 58, "#1b68c4"), Triple("steps", 4200, "#0c7554"), Triple("calories", 1800, "#8a6100"), Triple("hrv", 42, "#0c7554")).forEach { (key, value, color) ->
       metrics.put(JSONObject().put("key", key).put("label", key).put("value", value).put("display", java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value)).put("unit", if (key in listOf("sleep", "recovery", "strain")) "%" else if (key == "hrv") "ms" else if (key == "calories") "kcal" else "").put("progress", if (value < 100) value else JSONObject.NULL).put("color", color).put("href", "pulse://$key"))
     }
     metrics.put(JSONObject().put("key", "heart_rate").put("label", "Heart rate").put("value", 68).put("display", "68").put("unit", "bpm").put("observedAt", now - 480).put("trend", JSONArray((0..29).map { if (it in 12..14) JSONObject.NULL else 65 + it % 8 })))
@@ -152,7 +152,7 @@ class WidgetRenderingTest {
   @Test fun ringCapsOnlyProgressAndKeepsTheTrueStrainLabel() {
     val context = RuntimeEnvironment.getApplication() as Context
     val art = WidgetArtwork(context, false)
-    val metric = JSONObject().put("display", "129").put("unit", "%").put("color", "#0093e7").put("progress", 129)
+    val metric = JSONObject().put("display", "129").put("unit", "%").put("color", "#1b68c4").put("progress", 129)
     val over = art.metric(metric, "strain", "Strain", true, "", 100f, 120f, 0f)
     val capped = art.metric(metric.put("progress", 100), "strain", "Strain", true, "", 100f, 120f, 0f)
     assertTrue(over.sameAs(capped))

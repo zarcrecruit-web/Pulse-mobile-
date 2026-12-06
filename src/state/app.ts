@@ -80,7 +80,7 @@ let state: AppInfo = {
   availability: null,
   warnings: [],
   onboarded: false,
-  theme: "system",
+  theme: "dark",
 };
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
@@ -230,8 +230,10 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
       availability().catch((): Availability => "unavailable"),
       AsyncStorage.getItem(THEME_KEY).catch(() => null),
     ]);
-    if (theme) applyTheme(theme);
-    patch({ theme: theme === "light" || theme === "dark" || theme === "black" ? theme : "system" });
+    // Nothing saved means dark (Graphite's default); a saved "system" stays system.
+    const chosen: AppInfo["theme"] = theme === "light" || theme === "dark" || theme === "black" || theme === "system" ? theme : "dark";
+    applyTheme(chosen);
+    patch({ theme: chosen });
     patch({ store: st, profile, source, sync, availability: avail });
     watchForeground();
     void checkForUpdate();

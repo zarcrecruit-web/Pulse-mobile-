@@ -1,21 +1,21 @@
 <!-- Pulse tokens (src/ui/palette.ts LIGHT; scripts/widgets.test.ts keeps them equal). values-night holds DARK. -->
 <resources>
-  <color name="pulse_widget_bg_top">#f6f8f9</color>
-  <color name="pulse_widget_bg">#e9edf0</color>
+  <color name="pulse_widget_bg_top">#f3f4f5</color>
+  <color name="pulse_widget_bg">#f3f4f5</color>
   <color name="pulse_widget_card_top">#ffffff</color>
   <color name="pulse_widget_card">#ffffff</color>
-  <color name="pulse_widget_card_edge">#0f101518</color>
-  <color name="pulse_widget_fg">#101518</color>
-  <color name="pulse_widget_secondary">#49535a</color>
-  <color name="pulse_widget_muted">#5a646b</color>
-  <color name="pulse_widget_track">#e2e6e9</color>
-  <color name="pulse_widget_warning_text">#a85a00</color>
-  <color name="pulse_widget_green">#12c805</color>
-  <color name="pulse_widget_yellow">#e5c300</color>
-  <color name="pulse_widget_red">#f20024</color>
-  <color name="pulse_widget_strain">#0093e7</color>
-  <color name="pulse_widget_sleep">#6690ad</color>
-  <color name="pulse_widget_optimal">#00b377</color>
-  <color name="pulse_widget_warning">#d97900</color>
-  <color name="pulse_widget_blue">#3f92d3</color>
+  <color name="pulse_widget_card_edge">#dde0e3</color>
+  <color name="pulse_widget_fg">#121416</color>
+  <color name="pulse_widget_secondary">#5a6168</color>
+  <color name="pulse_widget_muted">#5a6168</color>
+  <color name="pulse_widget_track">#e3e6e8</color>
+  <color name="pulse_widget_warning_text">#8a6100</color>
+  <color name="pulse_widget_green">#0c7554</color>
+  <color name="pulse_widget_yellow">#8a6100</color>
+  <color name="pulse_widget_red">#a32b10</color>
+  <color name="pulse_widget_strain">#1b68c4</color>
+  <color name="pulse_widget_sleep">#6246d0</color>
+  <color name="pulse_widget_optimal">#0c7554</color>
+  <color name="pulse_widget_warning">#8a6100</color>
+  <color name="pulse_widget_blue">#0b6e7b</color>
 </resources>

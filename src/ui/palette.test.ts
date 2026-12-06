@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { alpha, mix, parseColor, resolveCss } from "./color";
+import { alpha, contrast, mix, parseColor, resolveCss } from "./color";
 import { BLACK, DARK, LIGHT, VALUES } from "./palette";
 
 const css = readFileSync(new URL("../../global.css", import.meta.url), "utf8");
@@ -41,6 +41,34 @@ describe("global.css and palette.ts hold the same tokens", () => {
   });
 });
 
+describe("Graphite palette", () => {
+  it("dark holds the Graphite values", () => {
+    expect([DARK.background, DARK.card, DARK.border, DARK.foreground, DARK["accent-orange"], DARK.fresh, DARK.recovering, DARK.loaded])
+      .toEqual(["#121416", "#1c1f22", "#2c3035", "#f2f2ef", "#ff8a3d", "#5cc8d6", "#f2c14e", "#ff6b4a"]);
+    expect(DARK["background-top"]).toBe(DARK.background);
+    expect(DARK["card-top"]).toBe(DARK.card);
+  });
+  it("light and black grounds", () => {
+    expect([LIGHT.background, LIGHT.card, LIGHT.foreground, LIGHT["accent-orange"]]).toEqual(["#f3f4f5", "#ffffff", "#121416", "#b04a0b"]);
+    expect([BLACK.background, BLACK.card]).toEqual(["#000000", "#0e1012"]);
+  });
+  const TEXT_ON = [
+    ["foreground", "background"], ["foreground", "card"], ["foreground-secondary", "card"], ["muted-foreground", "card"],
+    ["muted-foreground", "background"], ["accent-orange", "card"], ["on-accent", "accent-orange"], ["primary-foreground", "primary"],
+    ["strain-text", "card"], ["recovery-red-text", "card"], ["optimal-text", "card"], ["warning-text", "card"],
+    ["fresh", "card"], ["recovering", "card"], ["loaded", "card"],
+  ] as const;
+  for (const [name, p] of [["light", LIGHT], ["dark", DARK], ["black", BLACK]] as const)
+    it(`${name}: every text pair meets 4.5:1`, () => {
+      for (const [fg, bg] of TEXT_ON) expect(contrast(p[fg], p[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const [name, p] of [["light", LIGHT], ["dark", DARK]] as const)
+    it(`${name}: fresh, recovering and loaded differ in lightness`, () => {
+      for (const [a, b] of [["fresh", "recovering"], ["recovering", "loaded"], ["fresh", "loaded"]] as const)
+        expect(contrast(p[a], p[b]), `${a}/${b}`).toBeGreaterThanOrEqual(1.1);
+    });
+});
+
 describe("named opacity tiers equal the alpha modifiers they replace", () => {
   const TIERS = [
     ["fill-faint", "foreground", 0.06],
@@ -76,14 +104,18 @@ describe("colour helpers", () => {
     expect(mix("#0093e7", "#ffffff", 0.78)).toBe("#38abec");
   });
   it("resolves var() and the two inline color-mix shapes", () => {
-    expect(resolveCss("var(--recovery-green)", DARK)).toBe("#16ec06");
-    expect(resolveCss("color-mix(in srgb, var(--foreground) 5%, transparent)", DARK)).toBe("rgba(255, 255, 255, 0.05)");
+    expect(resolveCss("var(--recovery-green)", DARK)).toBe("#4fd1a5");
+    expect(resolveCss("color-mix(in srgb, var(--foreground) 5%, transparent)", DARK)).toBe("rgba(242, 242, 239, 0.05)");
     expect(resolveCss("color-mix(in srgb, var(--warning) 16%, var(--card))", DARK)).toBe(mix(DARK.warning, DARK.card, 0.16));
     expect(resolveCss("#abc", DARK)).toBe("#abc");
   });
   it("the stored strain bands equal the web's color-mix of strain and card", () => {
     expect(DARK["strain-band-2"]).toBe(mix(DARK.strain, DARK.card, 0.78));
     expect(LIGHT["strain-band-4"]).toBe(mix(LIGHT.strain, LIGHT.card, 0.4));
+  });
+  it("contrast: black on white is 21, a colour on itself is 1", () => {
+    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 1);
+    expect(contrast("#1C1F22", "#1C1F22")).toBe(1);
   });
   it("throws on an unknown token rather than drawing nothing", () => {
     expect(() => resolveCss("var(--nope)", DARK)).toThrow();

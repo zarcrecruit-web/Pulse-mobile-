@@ -219,13 +219,16 @@ internal class WidgetArtwork(base: Context, night: Boolean) {
     /**
      * src/widgets/model.ts sends light-theme hex colours (src/ui/palette.ts LIGHT) as names; each maps to the colour resource
      * of that token, whose values-night copy holds the dark value. src/widgets/model.test.ts fails if model.ts sends one
-     * this map lacks. The last two are the red and sleep that older cached snapshots still carry.
+     * this map lacks. The pre-Graphite colours stay so older cached snapshots still draw.
      */
     private val DATA = mapOf(
       "#12c805" to R.color.pulse_widget_green, "#e5c300" to R.color.pulse_widget_yellow, "#f20024" to R.color.pulse_widget_red,
       "#0093e7" to R.color.pulse_widget_strain, "#6690ad" to R.color.pulse_widget_sleep, "#00b377" to R.color.pulse_widget_optimal,
       "#d97900" to R.color.pulse_widget_warning, "#3f92d3" to R.color.pulse_widget_blue,
       "#ff0026" to R.color.pulse_widget_red, "#7ba1bb" to R.color.pulse_widget_sleep,
+      // Graphite (light values; green and optimal share one, as do yellow and warning, with equal night values).
+      "#0c7554" to R.color.pulse_widget_green, "#8a6100" to R.color.pulse_widget_yellow, "#a32b10" to R.color.pulse_widget_red,
+      "#1b68c4" to R.color.pulse_widget_strain, "#6246d0" to R.color.pulse_widget_sleep, "#0b6e7b" to R.color.pulse_widget_blue,
     )
   }
 }

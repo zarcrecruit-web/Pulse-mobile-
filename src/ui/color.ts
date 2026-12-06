@@ -52,3 +52,17 @@ export function resolveCss(value: string, palette: Palette): string {
   }
   return v;
 }
+
+const luminance = (c: string) => {
+  const [r, g, b] = parseColor(c).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** The WCAG 2.x contrast ratio (1-21) of two opaque colours. */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
