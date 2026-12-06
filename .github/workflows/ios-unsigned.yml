@@ -1,0 +1,75 @@
+# An unsigned iPhone build (.ipa) for sideloading with a free Apple ID (xtool, Sideloadly, AltStore), without an Expo
+# account or a paid Apple Developer membership. It runs on a GitHub macOS runner: prebuild, CocoaPods, a Release archive
+# with code signing off, then an ad-hoc signature that only carries the app's entitlements (HealthKit) for the
+# sideloading tool to read when it re-signs with your Apple ID. Docs: docs/runbooks/ios-sideload.md.
+#
+# Start it from the Actions tab (Run workflow) or by pushing a tag named ios-build-*.
+name: iOS unsigned build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['ios-build-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: ipa
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Prebuild ios/
+        run: npx expo prebuild --platform ios --no-install
+        env:
+          CI: '1'
+      - name: Pods
+        run: pod install
+        working-directory: ios
+      - name: Archive (unsigned, Release)
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Pulse.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 200
+      - name: Package .ipa
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/Pulse.xcarchive/Products/Applications/*.app | head -1)
+          ENT=$(ls ios/"$SCHEME"/*.entitlements | head -1)
+          echo "App: $APP  Entitlements: $ENT"
+          cat "$ENT"
+          # Ad-hoc signature: no certificate, it only embeds the entitlements so the sideloading tool keeps HealthKit.
+          codesign --force --sign - --entitlements "$ENT" "$APP"
+          codesign -d --entitlements - "$APP" || true
+          mkdir -p "$RUNNER_TEMP/out/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/out/Payload/"
+          (cd "$RUNNER_TEMP/out" && zip -qry "Pulse-unsigned.ipa" Payload)
+          ls -lh "$RUNNER_TEMP/out/Pulse-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-unsigned-ipa
+          path: ${{ runner.temp }}/out/Pulse-unsigned.ipa
+          retention-days: 14
