@@ -54,7 +54,13 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Pulse.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            | tail -n 200
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+              # The full log is huge; print the compiler errors with some context, then the end of the log.
+              grep -n -B2 -A6 -E "error:|fatal error" "$RUNNER_TEMP/xcodebuild.log" | head -n 300
+              tail -n 60 "$RUNNER_TEMP/xcodebuild.log"
+              exit 1
+            }
+            tail -n 20 "$RUNNER_TEMP/xcodebuild.log"
       - name: Package .ipa
         run: |
           APP=$(ls -d "$RUNNER_TEMP"/Pulse.xcarchive/Products/Applications/*.app | head -1)
@@ -73,3 +79,11 @@ jobs:
           name: Pulse-unsigned-ipa
           path: ${{ runner.temp }}/out/Pulse-unsigned.ipa
           retention-days: 14
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
