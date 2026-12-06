@@ -14,11 +14,11 @@ import { appState, appStore, dataChanged, refresh, useApp, useDataVersion, whenI
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
 import { CAPTION } from "@/ui/metrics/primitives";
-import { SectionShell } from "@/ui/shells/SectionShell";
+import { Card } from "@/ui/Card";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { gymErrorText } from "@/screens/strength/links";
-import { BODY, ConfirmDialog, Field, SmallButton, TextField } from "./controls";
+import { ConfirmDialog, HINT, TextField } from "./controls";
 
 type Status = Awaited<ReturnType<typeof gymStatus>>;
 /** Wider than any stored day: Remove clears every Gym Coach row Pulse holds. */
@@ -91,50 +91,73 @@ export function GymCoachSource({ now }: { now: number }) {
 
   const connected = !!status?.connected;
   const line = !connected ? t("source.notConnected") : status.lastSync ? t("source.syncedAgo", { ago: ago(status.lastSync * 1000, Math.max(now, status.lastSync * 1000)) }) : t("source.notSynced");
+  const failing = connected && !!status.lastError && !syncing;
   return (
-    <SectionShell variant="card" title={t("source.title")}>
-      <Text numberOfLines={1} className="text-[13px] leading-[18px] tabular-nums text-muted-foreground">{syncing && connected ? t("source.syncing") : line}</Text>
-      <Text className={cn(BODY, "mt-3")}>{sample ? t("source.demo") : t("source.body")}</Text>
-      {connected && !!status.lastError && !syncing && (
-        <Text accessibilityRole="alert" className={cn(CAPTION, "mt-3 text-recovery-red-text")}>
-          {t("source.lastError", { error: gymErrorText(status.lastError) })}
-        </Text>
-      )}
-      <View className="mt-4 gap-3">
-        <Field label={t("source.keyLabel")} hint={connected ? t("source.keySaved") : t("source.keyHint")}>
-          <TextField
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={t("source.keyPlaceholder")}
-            secureTextEntry
-            autoCapitalize="none"
-            autoComplete="off"
-            importantForAutofill="no"
-            textContentType="none"
-            accessibilityLabel={t("source.keyLabel")}
-            onSubmitEditing={() => void save()}
-          />
-        </Field>
-        <Button disabled={!draft.trim() || busy !== null} onPress={() => void save()}>
-          {t("source.save")}
-        </Button>
-        {(connected || !!draft.trim()) && (
-          <View className="flex-row justify-end gap-2">
-            <SmallButton label={busy === "test" ? t("source.testing") : t("source.test")} onPress={() => busy === null && void test()} />
-            {connected && <SmallButton label={t("source.remove")} className={cn(syncing && "opacity-50")} onPress={() => busy === null && !syncing && setConfirm(true)} />}
-          </View>
+    <View className="gap-3.5">
+      <Card className="px-[18px] py-4">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text accessibilityRole="header" className="shrink font-numeric text-[17px] font-bold leading-6">{connected ? t("source.connected") : t("source.title")}</Text>
+          {connected && (
+            <View className="flex-row items-center gap-1.5">
+              <View accessibilityElementsHidden className={cn("size-2 rounded-full", failing ? "bg-recovery-red" : "bg-optimal")} />
+              <Text className={cn("text-[13px] font-semibold leading-[18px]", failing ? "text-recovery-red-text" : "text-optimal-text")}>{failing ? t("source.notWorking") : t("source.working")}</Text>
+            </View>
+          )}
+        </View>
+        <Text numberOfLines={1} className="mt-2 text-sm leading-5 tabular-nums text-foreground-secondary">{syncing && connected ? t("source.syncing") : line}</Text>
+        <Text className="mt-1 text-sm leading-5 text-foreground-secondary">{sample ? t("source.demo") : `${t("source.body")} ${t("source.readOnly")}`}</Text>
+        {failing && (
+          <Text accessibilityRole="alert" className={cn(CAPTION, "mt-3 text-recovery-red-text")}>
+            {t("source.lastError", { error: gymErrorText(status.lastError ?? "unknown") })}
+          </Text>
         )}
-      </View>
+      </Card>
+      <Card className="gap-3 px-[18px] py-4">
+        <Text className="text-sm font-semibold leading-5">{t("source.keyFrom")}</Text>
+        <TextField
+          value={draft}
+          onChangeText={setDraft}
+          placeholder={t("source.keyPlaceholder")}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="off"
+          importantForAutofill="no"
+          textContentType="none"
+          accessibilityLabel={t("source.keyLabel")}
+          onSubmitEditing={() => void save()}
+        />
+        {connected && <Text className={HINT}>{t("source.keySaved")}</Text>}
+        <View className="flex-row gap-2.5">
+          <Button className="h-12 flex-1" disabled={!draft.trim() || busy !== null} onPress={() => void save()}>
+            {t("source.save")}
+          </Button>
+          <Button variant="outline" className="h-12 flex-1" disabled={(!connected && !draft.trim()) || busy !== null} onPress={() => void test()}>
+            {busy === "test" ? t("source.testing") : t("source.test")}
+          </Button>
+        </View>
+      </Card>
+      <Card className="flex-row items-start gap-2.5 px-[18px] py-4">
+        <View accessibilityElementsHidden className="mt-[7px] size-2 rounded-full bg-recovery-red" />
+        <View className="min-w-0 flex-1">
+          <Text className="text-[15px] font-semibold leading-[22px]">{t("source.noteTitle")}</Text>
+          <Text className="mt-0.5 text-[13px] leading-[19px] text-foreground-secondary">{t("source.noteBody")}</Text>
+        </View>
+      </Card>
+      {connected && (
+        <Button variant="outline" className={cn("h-12", syncing && "opacity-50")} textClassName="text-recovery-red-text" onPress={() => busy === null && !syncing && setConfirm(true)}>
+          {t("source.remove")}
+        </Button>
+      )}
       <ConfirmDialog
         open={confirm}
         title={t("source.removeTitle")}
         description={t("source.removeBody")}
-        confirmLabel={t("source.remove")}
-        pendingLabel={t("source.remove")}
+        confirmLabel={t("source.removeConfirm")}
+        pendingLabel={t("source.removeConfirm")}
         pending={busy === "remove"}
         onCancel={() => setConfirm(false)}
         onConfirm={() => void remove()}
       />
-    </SectionShell>
+    </View>
   );
 }

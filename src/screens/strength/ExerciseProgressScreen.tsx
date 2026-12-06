@@ -4,20 +4,24 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
 import { Dumbbell } from "lucide-react-native";
-import { DAY, dayLabel, formatDay, formatValue } from "@/lib/format";
+import { Circle } from "@shopify/react-native-skia";
+import { dayLabel, formatValue } from "@/lib/format";
 import { getExerciseProgress, type ExerciseProgressVM } from "@/queries/strength";
 import { Card } from "@/ui/Card";
-import { ColumnChart } from "@/ui/charts/ColumnChart";
+import { ChartFigure, PlotCanvas } from "@/ui/charts/ChartFrame";
+import { linePath, linearScale } from "@/ui/charts/geometry";
+import { StrokePath } from "@/ui/charts/paint";
+import { Path } from "@/ui/charts/path";
 import { cn } from "@/ui/cn";
 import { LABEL, StatusChip } from "@/ui/metrics/primitives";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
-import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
+import { useTheme } from "@/ui/theme";
 import { ScreenError } from "../recovery/shared";
 import { useScreen } from "../useScreen";
 import { gymDayHref } from "./links";
-import { ListRow, setText, StrengthSkeleton } from "./parts";
+import { ListCard, ListRow, RowAside, setText, StrengthSkeleton } from "./parts";
 
 /** Sessions in the chart: the latest this many. */
 const CHART_SESSIONS = 24;
@@ -42,46 +46,66 @@ export function ExerciseProgressScreen() {
   if (!vm) return <DetailShell title={t("exercise.title")} primary={<EmptyState icon={Dumbbell} body={t("exercise.empty")} />} />;
   const weighted = vm.bestE1rm !== null;
   const recent = vm.history.slice(-CHART_SESSIONS);
-  const columns = recent.map((h) => ({ label: formatDay(h.day, DAY.monthDay), value: weighted ? h.bestE1rm : h.volume, highlight: h.newBest }));
+  const values = recent.map((h) => (weighted ? h.bestE1rm : h.volume));
+  const chartTitle = weighted ? t("exercise.chartE1rm") : t("exercise.chartVolume");
   return (
     <DetailShell
       title={vm.name}
       align="start"
-      hero={
-        <View className="w-full">
-          {weighted ? (
-            <>
-              <Text className="font-numeric text-[34px] font-bold leading-none tabular-nums">{t("exercise.kg", { kg: formatValue("int", vm.bestE1rm) })}</Text>
-              <Text className={cn(LABEL, "mt-2 text-foreground-secondary")}>{t("exercise.best")}</Text>
-            </>
-          ) : (
-            <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("exercise.noBest")}</Text>
-          )}
-        </View>
-      }
       primary={
-        recent.length >= 2 ? (
-          <SectionShell variant="card" title={weighted ? t("exercise.chartE1rm") : t("exercise.chartVolume")} info={false}>
-            <ColumnChart summary={weighted ? t("exercise.chartE1rm") : t("exercise.chartVolume")} data={columns} format="int" unit={t("progress.volumeUnit")} tickEvery={Math.max(1, Math.ceil(recent.length / 4))} />
-          </SectionShell>
-        ) : null
-      }
-      secondary={[
-        <SectionShell key="history" variant="section" title={t("exercise.history")}>
-          <Card className="px-4 py-1">
-            {[...vm.history].reverse().map((h, i) => (
+        <View className="gap-3.5">
+          <Card className="gap-3 px-[18px] py-4">
+            {weighted ? (
+              <View>
+                <Text className={cn(LABEL, "text-foreground-secondary")}>{t("exercise.best")}</Text>
+                <Text className="mt-1 font-numeric text-[34px] font-bold leading-10 tabular-nums">{t("exercise.kg", { kg: formatValue("decimal1", vm.bestE1rm) })}</Text>
+              </View>
+            ) : (
+              <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("exercise.noBest")}</Text>
+            )}
+            {recent.length >= 2 && <SessionLine summary={chartTitle} values={values} />}
+          </Card>
+          <ListCard title={t("exercise.history")}>
+            {[...vm.history].reverse().map((h) => (
               <ListRow
                 key={h.day}
-                first={i === 0}
                 label={dayLabel(h.day, today)}
-                caption={h.bestE1rm !== null ? t("day.topSetE1rm", { set: setText(h.topSet[0], h.topSet[1]), kg: formatValue("int", h.bestE1rm) }) : t("day.topSet", { set: setText(h.topSet[0], h.topSet[1]) })}
-                aside={h.newBest ? <StatusChip tone="accent">{t("day.newBest")}</StatusChip> : t("exercise.volume", { kg: formatValue("grouped", h.volume) })}
+                badge={h.newBest ? <StatusChip tone="accent" solid>{t("day.newBest")}</StatusChip> : undefined}
+                caption={t("day.topSet", { set: setText(h.topSet[0], h.topSet[1]) })}
+                aside={h.bestE1rm !== null ? <RowAside numeric top={formatValue("decimal1", h.bestE1rm)} /> : t("exercise.volume", { kg: formatValue("grouped", h.volume) })}
                 href={gymDayHref(h.day)}
               />
             ))}
-          </Card>
-        </SectionShell>,
-      ]}
+          </ListCard>
+        </View>
+      }
     />
+  );
+}
+
+const LINE_H = 130;
+const PAD = 8;
+
+/** One point per session, oldest first, evenly spaced: the line in `accent-orange`, the latest point a dot. No data point is invented: a null value leaves a gap. */
+function SessionLine({ summary, values }: { summary: string; values: (number | null)[] }) {
+  const { c } = useTheme();
+  return (
+    <ChartFigure summary={summary} height={LINE_H}>
+      {({ width, height }) => {
+        const real = values.filter((v): v is number => v !== null);
+        const [lo, hi] = [Math.min(...real), Math.max(...real)];
+        const x = linearScale([0, Math.max(1, values.length - 1)], [PAD, width - PAD]);
+        const y = linearScale([lo, hi === lo ? lo + 1 : hi], [height - PAD - 10, PAD]);
+        const pts = values.map((v, i) => ({ x: x(i), y: v === null ? null : y(v) }));
+        const last = pts[pts.length - 1];
+        return (
+          <PlotCanvas width={width} height={height}>
+            <Path path={`M${PAD},${height - PAD}L${width - PAD},${height - PAD}`} style="stroke" strokeWidth={1} color={c["chart-grid"]} />
+            <StrokePath path={linePath(pts)} width={2.5} paint={{ color: c["accent-orange"] }} />
+            {last.y !== null && <Circle cx={last.x} cy={last.y} r={4.5} color={c["accent-orange"]} />}
+          </PlotCanvas>
+        );
+      }}
+    </ChartFigure>
   );
 }

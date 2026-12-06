@@ -33,14 +33,15 @@ export type TagKind = keyof typeof TAG_COPY | "so_far" | "partial_week" | "parti
 const CHIP_ICON: Record<ChipTone, LucideIcon | null> = { optimal: Check, warning: TriangleAlert, alert: CircleAlert, neutral: null, fresh: null, recovering: null, loaded: null, accent: Check };
 
 /** Value plus tone, e.g. "✓ within 16.1 - 16.9". Icon follows the tone unless `delta` is given. Children may be text or nested <Text>. */
-export function StatusChip({ tone, children, delta, className, textClassName }: { tone: ChipTone; children: React.ReactNode; delta?: DeltaDir; className?: string; textClassName?: string }) {
+export function StatusChip({ tone, children, delta, className, textClassName, solid }: { tone: ChipTone; children: React.ReactNode; delta?: DeltaDir; className?: string; textClassName?: string; solid?: boolean }) {
   // CHIP_TONE_CLASS is "bg-... text-..." for the web, where the text colour inherits; here the two go to different elements.
-  const classes = CHIP_TONE_CLASS[tone].split(" ");
+  // `solid` (accent only): the filled orange pill with `on-accent` text, no glyph (the Training verdict, "New best").
+  const classes = (solid && tone === "accent" ? "bg-accent-orange text-on-accent" : CHIP_TONE_CLASS[tone]).split(" ");
   const bg = classes.find((k) => k.startsWith("bg-"));
   const text = classes.find((k) => k.startsWith("text-")) ?? "";
-  const glyph = CHIP_ICON[tone];
+  const glyph = solid && tone === "accent" ? null : CHIP_ICON[tone];
   return (
-    <View className={cn("min-h-6 flex-row items-center gap-1 self-start rounded-md px-2 py-1", bg, className)}>
+    <View className={cn("min-h-6 flex-row items-center gap-1 self-start px-2 py-1", solid && tone === "accent" ? "rounded-full px-3" : "rounded-md", bg, className)}>
       {delta ? <DeltaMark dir={delta} tone="neutral" color={text.slice(5) as TokenName} /> : glyph && <Icon icon={glyph} size={12} tone={text.slice(5) as TokenName} strokeWidth={2.5} />}
       <Text className={cn("text-xs font-bold leading-4 tabular-nums", text, textClassName)}>{children}</Text>
     </View>

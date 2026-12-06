@@ -9,10 +9,8 @@ import { dayLabel } from "@/lib/format";
 import { getMuscleLoad, type MuscleLoadVM } from "@/queries/strength";
 import type { Sex } from "@/data/types";
 import { Card } from "@/ui/Card";
-import { StatusChip } from "@/ui/metrics/primitives";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
-import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { Press } from "@/ui/Press";
@@ -22,7 +20,7 @@ import { CardButtonLink } from "../home/parts";
 import { BodyMap } from "./BodyMap";
 import { CREDIT_URL, fillFor, type Level } from "./bodyMap";
 import { PROGRESS_HREF } from "./links";
-import { LevelChip, ListRow, setsCount, StrengthSkeleton } from "./parts";
+import { LevelDot, ListCard, ListRow, RowAside, setsCount, StrengthSkeleton } from "./parts";
 
 const ORDER: Record<Level, number> = { loaded: 0, recovering: 1, fresh: 2 };
 const SOURCE_HREF = "/settings?s=source";
@@ -45,53 +43,33 @@ export function MuscleLoadScreen() {
     );
   const levels = Object.fromEntries(vm.muscles.map((m) => [m.muscle, m.level]));
   const byLevel = [...vm.muscles].sort((a, b) => ORDER[a.level] - ORDER[b.level] || b.ratio - a.ratio);
-  const weekly = [...vm.muscles].sort((a, b) => b.weekSets - a.weekSets);
   const [low, high] = vm.range;
   return (
     <DetailShell
       title={t("load.title")}
       info={info}
-      hero={
-        <View className="w-full gap-4">
-          <BodyMap sex={sex} levels={levels} />
-          <Legend />
-        </View>
-      }
       primary={
-        <SectionShell variant="section" title={t("load.byLevel")}>
-          <Card className="px-4 py-1">
+        <View className="gap-3.5">
+          <Card className="gap-3 px-3 pb-3.5 pt-[18px]">
+            <BodyMap sex={sex} levels={levels} />
+            <Legend />
+          </Card>
+          <ListCard title={t("load.byLevel")}>
             {byLevel.map((m, i) => (
               <ListRow
                 key={m.muscle}
-                first={i === 0}
+               
+                lead={<LevelDot level={m.level} />}
                 label={t(`muscle.${m.muscle}`)}
                 caption={m.lastDay ? t("load.lastTrained", { day: dayLabel(m.lastDay, today) }) : t("load.neverTrained")}
-                aside={<LevelChip level={m.level} />}
+                aside={<RowAside top={t(`level.${m.level}`)} bottom={t("load.setsWeek", { count: setsCount(m.weekSets) })} />}
               />
             ))}
-          </Card>
-        </SectionShell>
+          </ListCard>
+          <Text className="px-1 text-xs leading-4 text-muted-foreground">{t("load.weeklyInfo", { low, high })}</Text>
+          <CardButtonLink href={PROGRESS_HREF} icon={TrendingUp} label={t("load.progress")} />
+        </View>
       }
-      secondary={[
-        <SectionShell key="weekly" variant="section" title={t("load.weekly")} aside={t("load.weeklyAside", { low, high })} info={{ title: t("load.weekly"), body: t("load.weeklyInfo", { low, high }) }}>
-          <Card className="px-4 py-1">
-            {weekly.map((m, i) => {
-              const n = setsCount(m.weekSets);
-              const band = n < low ? "under" : n > high ? "over" : "inRange";
-              return (
-                <ListRow
-                  key={m.muscle}
-                  first={i === 0}
-                  label={t(`muscle.${m.muscle}`)}
-                  caption={t("load.sets", { count: n })}
-                  aside={<StatusChip tone={band === "inRange" ? "optimal" : band === "over" ? "warning" : "neutral"}>{t(`load.${band}`)}</StatusChip>}
-                />
-              );
-            })}
-          </Card>
-        </SectionShell>,
-        <CardButtonLink key="progress" href={PROGRESS_HREF} icon={TrendingUp} label={t("load.progress")} />,
-      ]}
       footer={
         <Press accessibilityRole="link" onPress={() => void Linking.openURL(CREDIT_URL)} className="self-center py-2">
           <Text className="text-center text-xs leading-4 text-muted-foreground">{t("load.credit")}</Text>

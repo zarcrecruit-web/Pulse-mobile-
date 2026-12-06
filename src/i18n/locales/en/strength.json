@@ -42,32 +42,33 @@
     "suggest": "Fresh enough for {{group}}",
     "noSuggest": "No muscle group is fully fresh",
     "restBody": "Let your muscles recover today.",
-    "counts": "{{fresh}} fresh · {{recovering}} recovering · {{loaded}} loaded",
     "countsLabel": "{{fresh}} muscles fresh, {{recovering}} recovering, {{loaded}} loaded",
     "last": "Last session · {{day}}",
-    "open": "Open Muscle Load"
+    "seeLoad": "See muscle load →",
+    "chip": {
+      "fresh": "{{count}} fresh",
+      "recovering": "{{count}} recovering",
+      "loaded": "{{count}} loaded"
+    }
   },
   "load": {
-    "title": "Muscle Load",
+    "title": "Muscle load",
     "front": "Front of the body",
     "back": "Back of the body",
     "legend": "Legend",
     "byLevel": "Muscles",
     "lastTrained": "Last trained {{day}}",
     "neverTrained": "No sets in the last 150 days",
-    "weekly": "Sets this week",
-    "weeklyAside": "Healthy: {{low}}-{{high}}",
     "sets_one": "{{count}} set",
     "sets_other": "{{count}} sets",
-    "under": "Under",
-    "inRange": "In range",
-    "over": "Over",
     "weeklyInfo": "Effective sets per muscle since Monday. A set for a helping muscle counts as half. {{low}} to {{high}} hard sets a week is a healthy range for most people.",
     "info": "How loaded each muscle still is from the sets you logged in Gym Coach. A muscle's load halves every 36 to 60 hours, depending on its size; fresh muscles are ready for hard work again.",
     "empty": "No gym sets yet. Connect Gym Coach in Settings › Data source to see your muscle load.",
     "connect": "Connect Gym Coach",
     "progress": "Strength progress",
-    "credit": "Body outlines: MuscleMap by Melih Colpan (MIT License)."
+    "credit": "Body outlines: MuscleMap by Melih Colpan (MIT License).",
+    "setsWeek_one": "{{count}} set this week",
+    "setsWeek_other": "{{count}} sets this week"
   },
   "day": {
     "title": "Gym day",
@@ -86,7 +87,14 @@
     "topSet": "Top set {{set}}",
     "topSetE1rm": "Top set {{set}} · est. 1RM {{kg}} kg",
     "newBest": "New best",
-    "muscles": "Muscles worked"
+    "muscles": "Muscles worked",
+    "setsStat": "Sets",
+    "strainStat": "Strain",
+    "noWorkout": "No Helio workout",
+    "joined": "Joined with your Helio strength workout",
+    "setsTop_one": "{{count}} set · top {{set}}",
+    "setsTop_other": "{{count}} sets · top {{set}}",
+    "e1rmCaption": "est. 1RM kg"
   },
   "progress": {
     "title": "Strength progress",
@@ -96,8 +104,9 @@
     "exercises": "Exercises",
     "caption_one": "Last {{day}} · {{count}} session",
     "caption_other": "Last {{day}} · {{count}} sessions",
-    "best": "Best {{kg}} kg",
-    "empty": "No gym sets in the last year."
+    "empty": "No gym sets in the last year.",
+    "thisWeek": "this week",
+    "tonnes": "{{tonnes}} t"
   },
   "exercise": {
     "title": "Exercise",
@@ -134,14 +143,22 @@
     "test": "Test",
     "testing": "Testing…",
     "testOk": "Gym Coach answered",
-    "remove": "Remove",
+    "remove": "Remove Gym Coach and its data",
     "removeTitle": "Remove Gym Coach?",
     "removeBody": "Pulse forgets the key and deletes the gym sets it read. Gym Coach keeps them.",
     "removed": "Gym Coach removed",
-    "failed": "Couldn't save the key"
+    "failed": "Couldn't save the key",
+    "connected": "Connected",
+    "working": "Working",
+    "notWorking": "Not working",
+    "readOnly": "Pulse only reads your sets; it never changes Gym Coach.",
+    "keyFrom": "Key from Gym Coach › Settings › Pulse app",
+    "noteTitle": "If the key stops working",
+    "noteBody": "When Gym Coach stops accepting the key, a red message appears above. Make a new key in Gym Coach and paste it here. Your imported days stay.",
+    "removeConfirm": "Remove"
   },
   "error": {
-    "unauthorized": "Gym Coach didn't accept the key. Make a new one in Gym Coach.",
+    "unauthorized": "This key is no longer valid. Make a new one in Gym Coach.",
     "rate_limited": "Gym Coach is busy. Pulse tries again at the next sync.",
     "offline": "Couldn't reach Gym Coach. Check your connection.",
     "bad_payload": "Gym Coach sent something Pulse couldn't read.",
