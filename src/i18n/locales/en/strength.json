@@ -150,6 +150,7 @@
     "failed": "Couldn't save the key",
     "connected": "Connected",
     "working": "Working",
+    "ready": "Ready",
     "notWorking": "Not working",
     "readOnly": "Pulse only reads your sets; it never changes Gym Coach.",
     "keyFrom": "Key from Gym Coach › Settings › Pulse app",

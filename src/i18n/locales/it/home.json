@@ -184,14 +184,18 @@
   },
   "hero": {
     "band": {
-      "green": "Good to go",
-      "yellow": "Take it easier",
-      "red": "Rest"
+      "green": "Via libera",
+      "yellow": "Vai più piano",
+      "red": "Riposo"
     },
     "hrv": "HRV {{value}} ms",
-    "rhr": "Resting HR {{value}}",
-    "usual": "(usual {{usual}})",
-    "aria": "Recovery {{value}} percent, {{band}}. {{vitals}}",
+    "hrvUsual": "HRV {{value}} ms (abituale {{usual}})",
+    "rhr": "FC a riposo {{value}}",
+    "rhrUsual": "FC a riposo {{value}} (abituale {{usual}})",
+    "join": "{{first}} · {{second}}",
+    "aria": "Recovery {{value}} per cento, {{band}}.",
+    "ariaVitals": "Recovery {{value}} per cento, {{band}}. {{vitals}}",
+    "ariaJoin": "{{first}}. {{second}}",
     "ariaReason": "Recovery. {{reason}}"
   }
 }

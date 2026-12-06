@@ -246,16 +246,13 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
               </View>
               {/* The end of the collapse distance: the dials' bottom (the web's sentinel; -mt-3 cancels this column's gap). */}
               <HeaderSentinel className="-mt-3 h-0" />
-              {dials.reason && (
+              {/* The cards and the hero say their own reason; only the phone-only day keeps this line, for its explanation (noBand). */}
+              {dials.reason && vm.phone && (
                 <View className="items-center pt-3">
-                  {vm.phone ? (
-                    <InfoCardTrigger info={noBandInfo()} className="flex-row items-center gap-1.5 rounded-md py-3">
-                      <ReasonPlaceholder reason={dials.reason.reason} size="sm" copy={t("noBand.short")} />
-                      <Icon icon={Info} size={14} tone="muted-foreground" strokeWidth={1.75} />
-                    </InfoCardTrigger>
-                  ) : (
-                    <ReasonPlaceholder reason={dials.reason.reason} nightsLeft={dials.reason.nightsLeft} size="sm" />
-                  )}
+                  <InfoCardTrigger info={noBandInfo()} className="flex-row items-center gap-1.5 rounded-md py-3">
+                    <ReasonPlaceholder reason={dials.reason.reason} size="sm" copy={t("noBand.short")} />
+                    <Icon icon={Info} size={14} tone="muted-foreground" strokeWidth={1.75} />
+                  </InfoCardTrigger>
                 </View>
               )}
             </View>

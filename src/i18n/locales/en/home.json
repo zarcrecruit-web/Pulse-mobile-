@@ -183,9 +183,13 @@
       "red": "Rest"
     },
     "hrv": "HRV {{value}} ms",
+    "hrvUsual": "HRV {{value}} ms (usual {{usual}})",
     "rhr": "Resting HR {{value}}",
-    "usual": "(usual {{usual}})",
-    "aria": "Recovery {{value}} percent, {{band}}. {{vitals}}",
+    "rhrUsual": "Resting HR {{value}} (usual {{usual}})",
+    "join": "{{first}} · {{second}}",
+    "aria": "Recovery {{value}} percent, {{band}}.",
+    "ariaVitals": "Recovery {{value}} percent, {{band}}. {{vitals}}",
+    "ariaJoin": "{{first}}. {{second}}",
     "ariaReason": "Recovery. {{reason}}"
   }
 }

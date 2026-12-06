@@ -17,13 +17,15 @@ export function RecoveryHero({ recovery, nightsLeft, vitals, href }: { recovery:
   const { t: tu } = useTranslation("ui");
   const value = recovery.value;
   const band = value === null ? null : recoveryBand(value);
-  const parts = vitalParts(vitals).map((p) => {
-    const text = t(`hero.${p.key}`, { value: p.value });
-    return p.usual === null ? text : `${text} ${t("hero.usual", { usual: p.usual })}`;
-  });
+  const parts = vitalParts(vitals).map((p) => (p.usual === null ? t(`hero.${p.key}`, { value: p.value }) : t(`hero.${p.key}Usual`, { value: p.value, usual: p.usual })));
+  // One or two parts: the join keys own the separator, so each language places it (and any sentence stop) itself.
+  const line = parts.length === 2 ? t("hero.join", { first: parts[0], second: parts[1] }) : (parts[0] ?? "");
+  const spoken = parts.length === 2 ? t("hero.ariaJoin", { first: parts[0], second: parts[1] }) : (parts[0] ?? "");
   const aria =
     band !== null && value !== null
-      ? t("hero.aria", { value: Math.round(value), band: t(`hero.band.${band}`), vitals: parts.join(". ") }).trim()
+      ? spoken
+        ? t("hero.ariaVitals", { value: Math.round(value), band: t(`hero.band.${band}`), vitals: spoken })
+        : t("hero.aria", { value: Math.round(value), band: t(`hero.band.${band}`) })
       : t("hero.ariaReason", { reason: reasonCopy(recovery.reason, nightsLeft).long });
   return (
     <Press activeScale={0.98} accessibilityRole="link" accessibilityLabel={aria} onPress={() => push(href)}>
@@ -37,7 +39,7 @@ export function RecoveryHero({ recovery, nightsLeft, vitals, href }: { recovery:
           {band !== null && value !== null ? (
             <>
               <Text className={`font-numeric text-[22px] font-bold ${DATA_COLORS[dialColor("recovery", value)].text}`}>{t(`hero.band.${band}`)}</Text>
-              {parts.length > 0 && <Text className="text-sm leading-5 text-muted-foreground">{parts.join(" · ")}</Text>}
+              {line !== "" && <Text className="text-sm leading-5 text-muted-foreground">{line}</Text>}
             </>
           ) : (
             <ReasonPlaceholder reason={recovery.reason} nightsLeft={nightsLeft} size="sm" />
