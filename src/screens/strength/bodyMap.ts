@@ -41,7 +41,7 @@ export function pathCounts(sex: Sex): Record<Muscle, number> {
   return out;
 }
 
-/** A muscle's fill: fresh green, recovering amber, loaded red; no level (no sets to judge from) muted. */
+/** A muscle's fill: its own freshness colour; no level (no sets to judge from) muted. */
 export function fillFor(level: Level | null): DataColor {
-  return level === "fresh" ? "optimal" : level === "recovering" ? "warning" : level === "loaded" ? "recovery-red" : "muted";
+  return level ?? "muted";
 }

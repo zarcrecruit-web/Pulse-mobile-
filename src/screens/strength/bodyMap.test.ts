@@ -4,9 +4,9 @@ import { bodySide, fillFor, MM_SKIP, pathCounts } from "./bodyMap";
 
 describe("fillFor", () => {
   it("gives each freshness level its data colour and no level the muted one", () => {
-    expect(fillFor("fresh")).toBe("optimal");
-    expect(fillFor("recovering")).toBe("warning");
-    expect(fillFor("loaded")).toBe("recovery-red");
+    expect(fillFor("fresh")).toBe("fresh");
+    expect(fillFor("recovering")).toBe("recovering");
+    expect(fillFor("loaded")).toBe("loaded");
     expect(fillFor(null)).toBe("muted");
   });
 });

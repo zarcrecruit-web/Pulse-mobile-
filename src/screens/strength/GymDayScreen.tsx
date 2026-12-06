@@ -101,7 +101,7 @@ function ExerciseCard({ e }: { e: GymExerciseVM }) {
         first
         label={e.name}
         caption={e.e1rm !== null ? t("day.topSetE1rm", { set: top, kg: formatValue("int", e.e1rm) }) : t("day.topSet", { set: top })}
-        aside={e.newBest ? <StatusChip tone="optimal">{t("day.newBest")}</StatusChip> : undefined}
+        aside={e.newBest ? <StatusChip tone="accent">{t("day.newBest")}</StatusChip> : undefined}
         href={exerciseHref(e.key)}
       />
       <View className="flex-row flex-wrap gap-2 border-t border-border py-3">

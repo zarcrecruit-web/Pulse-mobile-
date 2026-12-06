@@ -25,6 +25,10 @@ export const DATA_COLORS = {
   "chart-5": { bg: "bg-chart-5", text: "text-chart-5", css: "var(--chart-5)" },
   "bp-systolic": { bg: "bg-bp-systolic", text: "text-bp-systolic", css: "var(--bp-systolic)" },
   "bp-diastolic": { bg: "bg-bp-diastolic", text: "text-bp-diastolic", css: "var(--bp-diastolic)" },
+  fresh: { bg: "bg-fresh", text: "text-fresh", css: "var(--fresh)" },
+  recovering: { bg: "bg-recovering", text: "text-recovering", css: "var(--recovering)" },
+  loaded: { bg: "bg-loaded", text: "text-loaded", css: "var(--loaded)" },
+  accent: { bg: "bg-accent-orange", text: "text-accent-orange", css: "var(--accent-orange)" },
   muted: { bg: "bg-muted-foreground", text: "text-muted-foreground", css: "var(--muted-foreground)" },
 } as const;
 export type DataColor = keyof typeof DATA_COLORS;
@@ -174,12 +178,17 @@ export function deltaTone(
 
 // --- Status chips (spec §5.0) ---
 
-export type ChipTone = "optimal" | "warning" | "alert" | "neutral";
+export type ChipTone = "optimal" | "warning" | "alert" | "neutral" | "fresh" | "recovering" | "loaded" | "accent";
 export const CHIP_TONE_CLASS: Record<ChipTone, string> = {
   optimal: "bg-optimal/15 text-optimal-text",
   warning: "bg-warning/15 text-warning-text",
   alert: "bg-recovery-red/15 text-recovery-red-text",
   neutral: "bg-secondary text-foreground-secondary",
+  fresh: "bg-fresh/15 text-fresh",
+  recovering: "bg-recovering/15 text-recovering",
+  loaded: "bg-loaded/15 text-loaded",
+  // 10% tint: orange text on a 15% tint is 4.42:1 in the light theme, under 4.5.
+  accent: "bg-accent-orange/10 text-accent-orange",
 };
 
 const ACWR_TONE: Record<AcwrBand, ChipTone> = { LOAD_RAMPING_DOWN: "neutral", LOAD_SWEET_SPOT: "optimal", LOAD_BUILDING_FAST: "warning", LOAD_SPIKING: "alert" };

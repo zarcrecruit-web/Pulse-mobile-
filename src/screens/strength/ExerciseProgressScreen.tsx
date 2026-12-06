@@ -75,7 +75,7 @@ export function ExerciseProgressScreen() {
                 first={i === 0}
                 label={dayLabel(h.day, today)}
                 caption={h.bestE1rm !== null ? t("day.topSetE1rm", { set: setText(h.topSet[0], h.topSet[1]), kg: formatValue("int", h.bestE1rm) }) : t("day.topSet", { set: setText(h.topSet[0], h.topSet[1]) })}
-                aside={h.newBest ? <StatusChip tone="optimal">{t("day.newBest")}</StatusChip> : t("exercise.volume", { kg: formatValue("grouped", h.volume) })}
+                aside={h.newBest ? <StatusChip tone="accent">{t("day.newBest")}</StatusChip> : t("exercise.volume", { kg: formatValue("grouped", h.volume) })}
                 href={gymDayHref(h.day)}
               />
             ))}

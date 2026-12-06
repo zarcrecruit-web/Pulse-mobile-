@@ -17,7 +17,7 @@ import { cn } from "@/ui/cn";
 import { IconLink } from "../home/parts";
 import { gymDayHref, STRENGTH_HREF } from "./links";
 
-const VERDICT_TONE: Record<"ready" | "light" | "rest", ChipTone> = { ready: "optimal", light: "warning", rest: "alert" };
+const VERDICT_TONE: Record<"ready" | "light" | "rest", ChipTone> = { ready: "accent", light: "warning", rest: "alert" };
 
 export function TrainingCard({ vm }: { vm: TrainingCardVM }) {
   const { t } = useTranslation("strength");

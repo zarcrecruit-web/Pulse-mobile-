@@ -31,7 +31,7 @@ function P({ children }: { children: ReactNode }) {
 }
 
 /** A meter stays quiet unless it flags something: only a weak value (warning, alert) takes a colour. */
-const TONE_FILL: Record<ChipTone, TokenName> = { optimal: "foreground-secondary", warning: "warning", alert: "recovery-red", neutral: "foreground-secondary" };
+const TONE_FILL: Record<ChipTone, TokenName> = { optimal: "foreground-secondary", warning: "warning", alert: "recovery-red", neutral: "foreground-secondary", fresh: "foreground-secondary", recovering: "warning", loaded: "recovery-red", accent: "foreground-secondary" };
 /** The score heroes' number (Health's Fitness and Heart rate cards), in the foreground colour. */
 export const HERO = "font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]";
 export const LINE = "text-[15px] leading-[22px] text-foreground-secondary";

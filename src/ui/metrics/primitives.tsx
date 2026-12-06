@@ -30,7 +30,7 @@ export function capTrim(fontSize: number, family: Family = "sans") {
 
 export type TagKind = keyof typeof TAG_COPY | "so_far" | "partial_week" | "partial_month" | "estimate" | "beta";
 
-const CHIP_ICON: Record<ChipTone, LucideIcon | null> = { optimal: Check, warning: TriangleAlert, alert: CircleAlert, neutral: null };
+const CHIP_ICON: Record<ChipTone, LucideIcon | null> = { optimal: Check, warning: TriangleAlert, alert: CircleAlert, neutral: null, fresh: null, recovering: null, loaded: null, accent: Check };
 
 /** Value plus tone, e.g. "✓ within 16.1 - 16.9". Icon follows the tone unless `delta` is given. Children may be text or nested <Text>. */
 export function StatusChip({ tone, children, delta, className, textClassName }: { tone: ChipTone; children: React.ReactNode; delta?: DeltaDir; className?: string; textClassName?: string }) {

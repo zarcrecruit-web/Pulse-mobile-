@@ -44,7 +44,7 @@ const VITAL_ORDER: HubVital[] = ["resp", "restingHr", "hrv", "skinTempDev", "bp"
 /** The tile's short name (five columns leave no room for the full one); RHR and HRV are glossary terms. */
 const SHORT_KEY = { resp: "shortResp", skinTempDev: "shortTemp", bp: "shortBp", restingHr: "shortRhr", hrv: "shortHrv" } as const satisfies Record<HubVital, string>;
 const shortOf = (key: HubVital) => i18n.t(`health:hub.${SHORT_KEY[key]}`);
-const ACWR_KEY: Record<ChipTone, "optimal" | "pushing" | "highRisk" | "detraining"> = { optimal: "optimal", warning: "pushing", alert: "highRisk", neutral: "detraining" };
+const ACWR_KEY: Record<ChipTone, "optimal" | "pushing" | "highRisk" | "detraining"> = { optimal: "optimal", warning: "pushing", alert: "highRisk", neutral: "detraining", fresh: "optimal", recovering: "pushing", loaded: "highRisk", accent: "optimal" };
 
 const skeleton = <Skeleton className="h-16 w-full" />;
 const Chip = () => <Skeleton className="h-6 w-24 rounded-md" />;

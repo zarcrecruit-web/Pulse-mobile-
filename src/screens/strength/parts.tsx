@@ -16,7 +16,7 @@ import { DetailShell } from "@/ui/shells/DetailShell";
 import { Text } from "@/ui/Text";
 import type { Level } from "./bodyMap";
 
-export const LEVEL_TONE: Record<Level, ChipTone> = { fresh: "optimal", recovering: "warning", loaded: "alert" };
+export const LEVEL_TONE: Record<Level, ChipTone> = { fresh: "fresh", recovering: "recovering", loaded: "loaded" };
 
 /** Sets as a short number: whole when whole, else one decimal (a helping muscle's set counts as half). */
 export const setsCount = (n: number) => Math.round(n * 10) / 10;

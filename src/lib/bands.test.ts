@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { acwrBand, acwrSignal } from "@/core/scoring/readiness";
-import { acwrTone, deltaTone, dialColor, GOOD_DIRECTION, partColor, recoveryBand, stressLevel } from "./bands";
+import { contrast, mix } from "@/ui/color";
+import { BLACK, DARK, LIGHT } from "@/ui/palette";
+import { acwrTone, CHIP_TONE_CLASS, DATA_COLORS, deltaTone, dialColor, GOOD_DIRECTION, partColor, recoveryBand, stressLevel } from "./bands";
 
 describe("partColor", () => {
   it("draws blood pressure as Health Monitor does: systolic rose, diastolic blue", () => {
@@ -81,4 +83,26 @@ describe("stress and training load", () => {
       expect(acwrSignal(acwr, 0, 0).detail, String(acwr)).toBe(band);
     }
   });
+});
+
+describe("freshness and accent tones", () => {
+  it("DATA_COLORS carries fresh, recovering, loaded and accent on their own tokens", () => {
+    expect(DATA_COLORS.fresh).toEqual({ bg: "bg-fresh", text: "text-fresh", css: "var(--fresh)" });
+    expect(DATA_COLORS.recovering.css).toBe("var(--recovering)");
+    expect(DATA_COLORS.loaded.css).toBe("var(--loaded)");
+    expect(DATA_COLORS.accent).toEqual({ bg: "bg-accent-orange", text: "text-accent-orange", css: "var(--accent-orange)" });
+  });
+  it("the new chip tones use a tinted fill and their own text colour", () => {
+    expect(CHIP_TONE_CLASS.fresh).toBe("bg-fresh/15 text-fresh");
+    expect(CHIP_TONE_CLASS.recovering).toBe("bg-recovering/15 text-recovering");
+    expect(CHIP_TONE_CLASS.loaded).toBe("bg-loaded/15 text-loaded");
+    expect(CHIP_TONE_CLASS.accent).toBe("bg-accent-orange/10 text-accent-orange");
+  });
+  for (const [name, p] of [["light", LIGHT], ["dark", DARK], ["black", BLACK]] as const)
+    it(`${name}: chip text on its tint over a card is at least 4.5:1`, () => {
+      for (const [tone, fg] of [["fresh", p.fresh], ["recovering", p.recovering], ["loaded", p.loaded], ["accent", p["accent-orange"]]] as const) {
+        const tint = Number(/\/(\d+) /.exec(CHIP_TONE_CLASS[tone])?.[1]) / 100;
+        expect(contrast(fg, mix(fg, p.card, tint)), tone).toBeGreaterThanOrEqual(4.5);
+      }
+    });
 });

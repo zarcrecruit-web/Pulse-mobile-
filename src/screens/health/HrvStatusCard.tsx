@@ -42,7 +42,7 @@ export const HRV_STATUS_INFO: InfoContent = {
 };
 
 const H = 72;
-const TONE_COLOR = { optimal: "optimal", warning: "warning", alert: "recovery-red", neutral: "foreground-secondary" } as const;
+const TONE_COLOR = { optimal: "optimal", warning: "warning", alert: "recovery-red", neutral: "foreground-secondary", fresh: "fresh", recovering: "recovering", loaded: "loaded", accent: "accent-orange" } as const;
 
 /** The last 28 nights as bars against the usual range (a soft band) and the Low line; the last 7 in the status colour. */
 function Nights({ vm }: { vm: HrvStatusVM }) {
