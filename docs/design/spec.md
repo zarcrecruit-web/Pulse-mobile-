@@ -18,7 +18,7 @@ It is also the project's design-system record. There is no second copy.
 
 Contents
 
-0. Changelog v2 → v3 (and the earlier v1 → v2 history)
+0. Changelog v2 → v3
 1. Direction
 2. Tokens (ground and surfaces, text tiers, data colours, surfaces)
 3. Typography
@@ -50,7 +50,7 @@ v2 text left in the other sections describes layout only; any reference-app word
 | G6 | Data colours | Saturated recovery green / yellow / red, strain `#0093e7`, sleep steel blue | `#4FD1A5` / `#F2C14E` / `#FF6B4A`, strain `#5AA9FF`, sleep `#B49CFF` (§2.3) |
 | G7 | Muscle states | Phase 1 reused `optimal`, `warning`, `recovery-red` | New `fresh`, `recovering`, `loaded` tokens that also differ in lightness (§2.3) |
 | G8 | Text | White on slate, Figtree and Barlow | `#F2F2EF` and `#A3A9AE`; Inter text, Space Grotesk numerals (§2.2, §3.1) |
-| G9 | Themes | Dark only in v2's direction; the app had a theme choice | Default theme is dark. System, light ("Graphite light") and black (AMOLED) stay in Settings (§2.1) |
+| G9 | Themes | v2 shipped with the theme set to follow the system | v3 defaults to dark. System, Light ("Graphite light") and Black (AMOLED) stay in Settings (§2.1) |
 | G10 | Home top | Three equal dials | A Recovery hero card, then Strain and Sleep half-width cards (§7.29) |
 | G11 | Training card | v2 card | Title row with the verdict pill, one sentence, three group chips with freshness dots, "See muscle load →" (§7.30) |
 | G12 | Strength screens | Phase 1 styling | Muscle load, Gym day, Progress, Exercise and the Gym Coach setting match their mockups (§7.30) |
@@ -59,34 +59,7 @@ v2 text left in the other sections describes layout only; any reference-app word
 
 Unchanged and still binding: the single meaning of every data colour, the reason-code states (§4.9, §5.14), the copy rules (§6), every kit component's data behaviour (§5.2 to §5.15), and the honest-state rules.
 
-### 0.1 History: changelog v1 → v2
-
-The table below is the v2 changelog, kept as history. Its materials, colours and reference citations are not targets.
-v1 copied the reference app's 2024-25 look from App Store frames and pre-redesign posts. v2 follows the app as members post it from October 2025 to October 2026 (48 dated captures and 3 screen recordings, README "Latest"). What changed, and the evidence:
-
-| # | Area | v1 | v2 | Evidence |
-|---|---|---|---|---|
-| C1 | Materials | Flat: no shadows, no rings, no translucency; "no glass" in Do not | A restrained glass system (§2.6): translucent blurred chrome (tab bar, rail, sidebar, floating action), opaque content cards with a 1 px top highlight. Content never turns to glass | Tab bar shows content through it [latest-home-collapsed-2], [latest-home-collapsed-3], [latest-tabbar-1]; card top hairline sampled `#2c2f34` over `#252a2d` [latest-recovery-1] |
-| C2 | Page ground | Gradient that scrolls with the page | Gradient fixed to the viewport, so the sticky header and the page share one ground | Header region reads `#242b32` → `#1d252a` in both scrolled and unscrolled states [latest-home-sticky-header-user-2025], [latest-home-collapsed-1] |
-| C3 | Home top bar | Demo chip, date pill, sync dot; solid fill | Collapsing header (§4.3): avatar, streak flame + count, `‹ TODAY ›` pill, sync status (the reference app's band battery). It gains a row of mini Sleep / Recovery / Strain rings once the dials scroll away, and the avatar row hides on scroll down and returns on scroll up | [latest-home-sticky-header-user-2025], [latest-home-collapsing-1], [latest-home-collapsed-1..3], [latest-home-dashboard-1] |
-| C4 | Home day strip | DayStrip under the top bar | Removed from Home. Days change with the pill's chevrons and the top calendar; the DayStrip stays on Journal only | No current Home capture has a day strip [latest-home-top-1..3], [latest-home-pastday-1] |
-| C5 | Navigation, phone | Opaque pill, 4 items, `bg-muted/95` | Floating glass tab bar (4 destinations) plus a separate round glass action button on its right, as the reference app's coach button. Tab roots only: detail screens show the round button alone | [latest-tabbar-1], [latest-home-top-1]; detail screens without a tab bar [latest-recovery-1], [latest-strain-1], [latest-activity-2] |
-| C6 | Navigation, tablet and laptop | shadcn Sidebar, opaque | The same glass material as a floating rail (tablet, 88 px) and floating sidebar (laptop, 232 px). **Inferred** (the reference app has no desktop app) | Material from [latest-tabbar-1] |
-| C7 | Detail header | Title = metric name, date pill below | Recovery, Strain and Sleep: the title is the date ("TODAY", "MON, JUL 27"); the metric name lives in the dial. Monitors and Healthspan keep their name as title with the date switcher below | [latest-recovery-1], [latest-strain-1], [latest-sleep-1]; [latest-stress-monitor-1], [latest-age-orb-amber-1] |
-| C8 | Calendar | Bottom sheet with shadcn Calendar | `CalendarPanel` (§5.16, built and committed): a flat, opaque panel that drops from the top edge over a 65 % black dim with no blur, month header `‹ MAY ›`, day numbers in band colours, legend bottom right. Flat, not glass, because that is what the May 2026 captures show | README "Calendar references" (May 2026); rows CAL1-CAL7 |
-| C9 | Info sheets | Bottom drawer / right sheet | Centred info card over an 85% dim with a close button and an outline action, on every width | [latest-popover-info-1] |
-| C10 | Edit sheets | Drawer, `rounded-t-2xl` | Drawer with 28 px top corners, a 1 px top highlight, white primary and outline secondary buttons, 56 px tall | [latest-sheet-edit-1], [latest-sheet-behaviors-1] |
-| C11 | Healthspan hero | Static ringed circle with a radial glow | Living Pulse Age orb (§5.17): organic blob, particle field, inner rim glow, colour by years younger or older, entry and idle animation, pointer swirl | [latest-age-orb-green-1], [latest-age-orb-green-2], [latest-age-orb-touch-frames], [latest-age-orb-cyan-1], [latest-age-orb-mixed-1], [latest-age-orb-mixed-2], [latest-age-orb-amber-1] |
-| C12 | Healthspan scroll | Static | The orb shrinks into a sticky header flanked by years younger and Pace of Aging | [latest-healthspan-collapsed-1] |
-| C13 | Health hub ground | Same as every page | Near-black ground with a teal glow at the top | Sampled `#0b3625` / `#112a2e` top centre over `#090909` edges [latest-health-tab-1], [latest-age-orb-mixed-2] |
-| C14 | Stress gauge | 240° arc in three flat segments | 240° arc in one continuous gradient (blue → teal → green → yellow → orange), thin, with a white needle | [latest-stress-monitor-1] |
-| C15 | Home sections | Key statistics, weekly teaser at the bottom | Order and names follow the reference app: monitors, My Day (outlook, activities, journal week, Tonight's sleep), My Dashboard (renamed from Key statistics), the week-in-review banner styled as the reference app's "Your Day In Review" | [latest-home-top-1], [latest-home-collapsed-1], [latest-home-dashboard-1] |
-| C15a | Edit Home | Fixed order | Everything under the dials is a module the owner orders and hides on Edit Home (`/edit-home`, an "Edit Home" card button at the foot of Home), as Zepp's "Edit data cards": live heart rate, Health Monitor and Stress, insights, My Day (outlook and activities), Tonight's sleep, My Journal, Energy Bank, My Dashboard, Strain & recovery, the week banner. The default is the order above; the dials and a Health Monitor alert stay fixed. One width per module (no sizes); a module with nothing to show still hides itself. Stored on the phone (`pulse.home.layout`, default stored as nothing); a module added later lands after the one it follows by default | Owner request, 2026-11-29 |
-| C16 | Motion | Dial sweep only; sheets use library defaults | Adds the header collapse, tab press, sheet and calendar entrances, the orb, and tooltips that follow the pointer; still no page-load choreography (§2.7) | Collapse frames [latest-home-collapsing-1] → [latest-home-collapsed-1]; orb [latest-age-orb-touch-frames] |
-| C17 | Skeletons | Each kit component exports a `.Skeleton` | Same, plus a rule set (§5.19): skeletons reuse the component's own box, so nothing moves when data arrives; the header and tab bar never skeleton | User review 2026-10-02 (plan U16) |
-| C18 | Radii | Cards 12, sheets 16, tab bar 22 | Cards 16, rows inside cards 10, chips 8, sheets 28, tab bar full | Card corners measured 16 pt on [latest-home-top-1]; sheet 28 pt on [latest-sheet-edit-1]; tab bar is a capsule [latest-tabbar-1] |
-
-(v1 to v2 carry-forward note, history: the v1 data colours, text tiers, faces, reason-code states, copy rules and kit behaviour stayed in v2. v3 supersedes the colours, tiers, faces and the equal Home dials; the rest still holds.)
+History of v1 and v2 is in git; nothing in it is a target.
 
 ---
 
@@ -146,7 +119,7 @@ Values below are the dark theme unless a column says otherwise. "Token" gives th
 | `--dial-track` | `fill-dial-track` | `#2C3035` | `#E3E6E8` | `#24282C` | The unfilled part of a ring or a bar |
 | `--dial-target` | `fill-dial-target` | `#4A5057` | `#B9BFC4` | `#3A4046` | The Strain Target range on a track |
 
-Retired in v3: `--ground`, `--ground-healthspan`, `--ground-health`, `--sheet`, `--sheet-bottom` (sheets use `--popover`), and every gradient token. The page ground is one flat `background` colour; the Health hub and Healthspan no longer swap grounds.
+**Tokens that stay, now flat.** No token is retired and none is added beyond `accent-orange`, `on-accent`, `fresh`, `recovering` and `loaded`; v2 names keep working so no caller changes. `--background-top` and `--background-mid` equal `--background`; `--card-top` equals `--card`; `--popover-top` equals `--popover`; `--ground-healthspan` equals `--background` (and `--ground` resolves to it, so `bg-(image:--ground)` is a flat fill); `--sheet` and `--sheet-bottom` equal `--popover`; every `-from` / `-to` pair (`--insight-from` / `--insight-to`, `--banner-from` / `--banner-to`, `--outlook-from` / `--outlook-to`) holds one value on both ends, so a gradient utility draws a flat fill; the `--glass-*` tokens equal `--card` (fill) and `--border` (edge and rim), with a shadow of `none`; `--action-rim-from` and `--action-rim-to` equal `--border`. The page ground is one flat colour; the Health hub and Healthspan do not swap grounds.
 
 **Themes.** The default theme is dark. Settings keeps System, Light, Dark and Black. Light and Black are re-derivations of the same roles, not separate designs: the same layout, the same hairlines, the same accent role.
 
@@ -158,17 +131,17 @@ Retired in v3: `--ground`, `--ground-healthspan`, `--ground-health`, `--sheet`, 
 | `--foreground-secondary` | `text-foreground-secondary` | `#A3A9AE` | `#5A6168` | `#A3A9AE` | 7.0 / 7.8 | Supporting lines under a value, times in rows |
 | `--muted-foreground` | `text-muted-foreground` | `#A3A9AE` | `#5A6168` | `#A3A9AE` | 7.0 / 7.8 | Captions, averages, axis ticks, placeholders |
 | `--primary-foreground` | `text-primary-foreground` | `#121416` | `#FFFFFF` | `#121416` | n/a | Text on a filled primary control that is not the accent |
-| `--on-accent` (new) | `text-on-accent` | `#1A0E05` | `#FFFFFF` | `#1A0E05` | 8.1 on `#FF8A3D` (light: 4.5 on `#C2560F`) | Text and icons on an `accent-orange` fill |
+| `--on-accent` (new) | `text-on-accent` | `#1A0E05` | `#FFFFFF` | `#1A0E05` | 8.1 on `#FF8A3D` (light: 5.5 on `#B04A0B`) | Text and icons on an `accent-orange` fill |
 
 Light theme: `#121416` on `#FFFFFF` is 18.5 and `#5A6168` on `#F3F4F5` is 5.7. On black, `#A3A9AE` on `#0E1012` is 8.0. Axis ticks and any text on a track use `--muted-foreground`; a lighter grey is never text.
 
 ### 2.3 Data colours
 
-Every data token keeps its name and its single meaning. Values are re-derived for Graphite. Dark is the design; light and black are listed beside it. All dark values are at least 4.5:1 on `--card` (`#1C1F22`) and on the ground; all light values are at least 4.5:1 on `#FFFFFF` and on `#F3F4F5`.
+Every data token keeps its name and its single meaning. Values are re-derived for Graphite. Dark is the design; light and black are listed beside it. All dark values are at least 4.5:1 on `--card` (`#1C1F22`) and on the ground. In the light theme every colour that is used as text is at least 4.5:1 on `#FFFFFF`, on the ground `#F3F4F5`, on `--secondary` rows `#ECEEF0` and on the three flat tints (`#F0EEFB`, `#EAF0F8`, `#FBF0E6`); the lowest is `#1B68C4` at 4.7 on a secondary row. Fills and tracks need 3:1 against what they sit on.
 
 | Token | Tailwind | Dark | Light | Meaning (and only this meaning) |
 |---|---|---|---|---|
-| `--accent-orange` (new) | `*-accent-orange` | `#FF8A3D` | `#C2560F` | The accent: primary action, selected tab, the current bar or line point, the "New best" pill, link text. Never a data value. Light: orange text sits on cards (4.5:1 on `#FFFFFF`); on the grey ground the accent is a fill with `--on-accent` text, not text |
+| `--accent-orange` (new) | `*-accent-orange` | `#FF8A3D` | `#B04A0B` | The accent: primary action, selected tab, the current bar or line point, the "New best" pill, link text. Never a data value. Light: `#B04A0B` is 5.5 on white, 5.0 on the ground and 4.8 to 5.0 on the tints, so accent text passes everywhere; it is `#C2560F` darkened until it did |
 | `--recovery-green` | `*-recovery-green` | `#4FD1A5` | `#0C7554` | Recovery 67 and above. Energy 67 and above. "Good to go" |
 | `--recovery-yellow` | `*-recovery-yellow` | `#F2C14E` | `#8A6100` | Recovery 34 to 66. Energy 34 to 66. "Take it easier" |
 | `--recovery-red` | `*-recovery-red` | `#FF6B4A` | `#A32B10` | Recovery 33 and below. Energy 33 and below. "Rest". Fills, rings and text |
@@ -177,21 +150,21 @@ Every data token keeps its name and its single meaning. Values are re-derived fo
 | `--strain-deep` | `bg-strain-deep` | `#24508F` | `#C9DDF7` | Activity chip fill and workout spans in charts (text on it uses `--foreground`) |
 | `--sleep` | `*-sleep` | `#B49CFF` | `#6246D0` | Sleep performance fill, the sleep line and bars |
 | `--sleep-deep` | `bg-sleep-deep` | `#4B3C85` | `#DDD5F8` | Sleep and nap chip fill, sleep spans in charts |
-| `--fresh` (new) | `*-fresh` | `#5CC8D6` | `#0D7A88` | A muscle group that has recovered |
-| `--recovering` (new) | `*-recovering` | `#F2C14E` | `#7A5600` | A muscle group still recovering |
-| `--loaded` (new) | `*-loaded` | `#FF6B4A` | `#8C220A` | A muscle group that is loaded |
+| `--fresh` (new) | `*-fresh` | `#5CC8D6` | `#0B6E7B` | A muscle group that has recovered |
+| `--recovering` (new) | `*-recovering` | `#F2C14E` | `#6B4B00` | A muscle group still recovering |
+| `--loaded` (new) | `*-loaded` | `#FF6B4A` | `#7A1A06` | A muscle group that is loaded |
 | `--optimal` | `*-optimal` | `#4FD1A5` | `#0C7554` | Good: in range, helps, optimal, positive delta, improving, years younger |
 | `--warning` | `*-warning` | `#F2C14E` | `#8A6100` | Attention: out of range, hurts, poor, negative delta |
-| `--stress-low` | `*-stress-low` | `#5CC8D6` | `#0D7A88` | Stress below 1.0 (inferred: the teal of `fresh`, as a calm level) |
+| `--stress-low` | `*-stress-low` | `#5CC8D6` | `#0B6E7B` | Stress below 1.0 (inferred: the teal of `fresh`, as a calm level) |
 | `--stress-medium` | `*-stress-medium` | `#4FD1A5` | `#0C7554` | Stress 1.0 to 1.9 |
 | `--stress-high` | `*-stress-high` | `#F2C14E` | `#8A6100` | Stress 2.0 and above |
-| `--coach` | `text-coach` | `#FF8A3D` | `#C2560F` | Insight-card links and "See muscle load →" style links (the accent) |
-| `--insight` | `bg-insight` | `#211F2E` | `#F0EEFB` | A flat violet-tinted card: the insight card. Replaces the `--insight-from` → `--insight-to` hairline gradient |
-| `--banner` | `bg-banner` | `#1F2631` | `#EAF0F8` | A flat steel-tinted card: the week-in-review banner. Replaces `--banner-from` → `--banner-to` |
-| `--outlook` | `bg-outlook` | `#2A2119` | `#FBF0E6` | A flat warm-tinted card: the Daily Outlook row. Replaces `--outlook-from` → `--outlook-to` |
+| `--coach` | `text-coach` | `#FF8A3D` | `#B04A0B` | Insight-card links and "See muscle load →" style links (the accent) |
+| `--insight-from`, `--insight-to` | `from-insight-from to-insight-to` | `#211F2E` (both) | `#F0EEFB` (both) | A flat violet-tinted card: the insight card. From equals to, so no gradient and no hairline gradient |
+| `--banner-from`, `--banner-to` | `from-banner-from to-banner-to` | `#1F2631` (both) | `#EAF0F8` (both) | A flat steel-tinted card: the week-in-review banner |
+| `--outlook-from`, `--outlook-to` | `from-outlook-from to-outlook-to` | `#2A2119` (both) | `#FBF0E6` (both) | A flat warm-tinted card: the Daily Outlook row |
 | `--destructive` | `*-destructive` | `#FF6B4A` | `#A32B10` | Destructive buttons and form errors |
 
-**Fresh, recovering, loaded.** The three are never told apart by hue alone. In the dark theme their relative luminance steps `0.48` (fresh), `0.58` (recovering), `0.32` (loaded), and every chip carries the word and a dot beside the colour ("Legs · fresh"). In the light theme the luminance steps `0.16`, `0.11`, `0.07`. The Phase 1 freshness colours (`optimal`, `warning`, `recovery-red`) move to these tokens.
+**Fresh, recovering, loaded.** The three are never told apart by hue alone. In the dark theme their relative luminance steps `0.48` (fresh), `0.58` (recovering), `0.32` (loaded), and every chip carries the word and a dot beside the colour ("Legs · fresh"). In the light theme the luminance steps `0.13`, `0.08`, `0.05`. The Phase 1 freshness colours (`optimal`, `warning`, `recovery-red`) move to these tokens.
 
 **Black theme.** Black reuses the dark values for every data colour and the accent; only the ground, card, border, secondary, accent, muted, inset, field and track surfaces change (§2.1). Checked pairs on `#0E1012`: `#FF6B4A` 6.8, `#F2F2EF` 17.0, `#A3A9AE` 8.0.
 
@@ -214,13 +187,13 @@ Explicit scale in `@theme inline` (shadcn's multiplier scale stays replaced):
 |---|---|---|---|
 | `rounded-xs` (`BAR_CORNERS`) | 2 px | Every bar, track and dash: progress, ranges, breakdowns, the Poor / Sufficient / Optimal dashes, impact bars, sleep-stage bars, the Trend View's month segments (square caps). Never a pill, whatever the bar's height | WHOOP's plan progress, HR zones breakdown and status dashes (pulse `docs/research/whoop-walkthrough`: home-my-plan-card-top, strain-hr-zones-1-3-goal, sleep-performance-dial-top, recovery-respiratory-rate-trend-6m) |
 | `rounded-sm` | 4 px | Legend swatches | v1 |
-| `rounded-md` | 8 px | Status chips, activity chips' inner badge | chips [latest-health-monitor-1] |
+| `rounded-md` | 8 px (status chips are `rounded-full` in v3) | Activity chips' inner badge | chips [latest-health-monitor-1] |
 | `rounded-lg` | 10 px | Rows inside cards (activity rows, zone rows), inputs, fields | activity rows 10 pt inside a 16 pt card with a 6 pt inset [latest-home-collapsed-1] |
 | `rounded-xl` | 12 px | Buttons inside cards and sheets, segmented tracks | "ADD ACTIVITY" button [latest-home-collapsed-1] |
 | `rounded-2xl` | 16 px | Cards, alerts, banners, insight cards | 16 pt measured on [latest-home-top-1] (v1 12) |
 | `rounded-3xl` | 24 px | Info card | [latest-popover-info-1] |
 | `rounded-[28px]` | 28 px | Sheet top corners, the top calendar panel's bottom corners, the laptop sidebar | [latest-sheet-edit-1]; panel corners inferred to match |
-| `rounded-full` | pill | Tab bar, rail items, date pill, streak pill, tags, dials, dots, primary buttons in sheets. Never a bar | [latest-tabbar-1], [latest-sheet-edit-1] |
+| `rounded-full` | pill | Chips (status, group, verdict) in v3, tab bar, rail items, date pill, streak pill, tags, dials, dots, primary buttons in sheets. Never a bar | [latest-tabbar-1], [latest-sheet-edit-1] |
 
 Concentric rule: a row inset 6 px inside a 16 px card is 10 px (`rounded-lg`); a 1 px gradient hairline around a `rounded-2xl` card has an inner `rounded-[15px]`; the tab bar's active lens inset 4 px inside a 31 px half-height capsule is `rounded-full`. Surfaces inset more than 16 px are separate and keep their own radius.
 
@@ -265,7 +238,7 @@ Graphite has three surfaces and a ground. There is no glass, no blur, no gradien
 
 **Shape.** Cards 16, buttons and fields 12, chips full. Rings are 8 to 10 px thick with round caps. Bars (progress, tracks, the week bars) are 6 px thick with a 3 px radius. Hairlines are 1 px.
 
-**Gradients and glow.** Retired: the page ground gradient, the card top light, the insight, banner and outlook gradients (now the flat `--insight`, `--banner` and `--outlook` cards, §2.3), the Health hub's teal glow, and the round action's rim. The one glow is the Pulse Age orb's inner rim glow (§5.17), drawn in its canvas. No coloured drop shadows, no neon.
+**Gradients and glow.** None. The page ground, the card top light, the insight, banner and outlook pairs (§2.3), the Health hub's teal glow and the round action's rim are flat (§2.1 lists how each v2 token resolves). The one glow is the Pulse Age orb's inner rim glow (§5.17), drawn in its canvas. No coloured drop shadows, no neon.
 
 **Depth order (z-index).** Ground, then content, sticky headers, the tab bar and round action, then overlays (including the calendar panel), then toasts. Nothing else sets a z-index.
 
@@ -327,7 +300,7 @@ Unchanged from v1 (lucide-react, `strokeWidth={1.75}`, sizes 16 / 20 / 24, `curr
 
 ### 2.9 Pattern
 
-Unchanged: `--pattern-hatch` (the reference app's diagonal hatched track) on zone rows, journal impact rows and, new in v2, the sleep stage rows (stage time drawn as solid blocks on a hatched track) [latest-sleep-stages-1]. It is the only background image besides the grounds, the banner and outlook gradients, and the orb canvas.
+Unchanged: `--pattern-hatch` (a diagonal hatched track) on zone rows, journal impact rows and, new in v2, the sleep stage rows (stage time drawn as solid blocks on a hatched track). It is the only background image besides the orb canvas.
 
 ---
 
@@ -346,6 +319,8 @@ Figtree and Barlow are removed from `package.json` and from the loaded fonts. Th
 - Text is Inter 400 for body, 500 for labels and rows, 600 for chips, tab labels and small headings, 700 for card titles that are not numbers.
 
 ### 3.2 Roles
+
+In v3 the face names in the table below map to the new families: Barlow means Space Grotesk, Figtree means Inter (§3.1).
 
 Rem values assume 16 px root. "Caps" means the source string is sentence case and the style applies `uppercase` (screen readers read it normally).
 
