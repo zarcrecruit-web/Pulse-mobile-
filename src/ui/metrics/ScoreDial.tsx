@@ -197,7 +197,7 @@ export function ScoreDial(props: ScoreDialProps) {
         ) : (
           <>
             <Path d={arcPath(rad, rad, trackR, ARC_FROM, ARC_FROM + ARC_SWEEP)} stroke={c["dial-track"]} strokeWidth={s.ring - 0.5} strokeLinecap={cap} fill="none" />
-            {target && <Path d={arcPath(rad, rad, trackR, sweepAt(target[0], 100), sweepAt(target[1], 100))} stroke={c["dial-target"]} strokeWidth={s.ring - 0.5} strokeLinecap={cap} fill="none" />}
+            {target && <Path d={arcPath(rad, rad, trackR, sweepAt(target[0], 100), sweepAt(target[1], 100))} stroke={c["dial-target"]} strokeWidth={s.ring - 0.5} fill="none" />}
             {/* Fill layer: draws above the target band, so the band is covered once strain passes it. */}
             {!loading && !empty && value > 0 && <Path d={arcPath(rad, rad, fillR, ARC_FROM, sweepAt(value, r.max))} stroke={css(r.color)} strokeWidth={s.ring} strokeLinecap={cap} fill="none" />}
             {/* Strain Target tick: one white tick across the ring, above the fill. */}

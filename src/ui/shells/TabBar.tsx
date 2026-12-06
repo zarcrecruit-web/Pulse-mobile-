@@ -19,6 +19,8 @@ import { Press } from "../Press";
 import { DURATION } from "../motion";
 import { GLASS_RADIUS } from "../radius";
 
+/** Glass's 1 px border plus the bar's 4 px padding: where the tab row starts from the bar's outer edge. */
+const INSET = 5;
 /** The lens and each tab sit 4 px inside the bar (rounded-[18px] on the tabs, which a class must spell out). */
 const LENS_RADIUS = GLASS_RADIUS - 4;
 
@@ -59,7 +61,8 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
   // The tab under a finger sliding along the bar: the lens follows it, and letting go opens it.
   const [dragged, setDragged] = useState<number | null>(null);
   const current = dragged ?? tapped ?? shown;
-  const itemWidth = Math.max(0, (width - 8) / TABS.length);
+  // The row starts inside Glass's 1 px border and 4 px padding: 5 px each side of the outer width.
+  const itemWidth = Math.max(0, (width - 2 * INSET) / TABS.length);
   const go = (i: number) => {
     const route_ = state.routes.find((r) => r.name === TABS[i].route);
     if (!route_) return;
@@ -80,7 +83,7 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
   const last = TABS.length - 1;
   const at = (x: number) => {
     "worklet";
-    return Math.min(last, Math.max(0, Math.floor((x - 4) / itemWidth)));
+    return Math.min(last, Math.max(0, Math.floor((x - INSET) / itemWidth)));
   };
   const slide = Gesture.Pan()
     .enabled(itemWidth > 0)

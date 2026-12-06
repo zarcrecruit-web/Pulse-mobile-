@@ -1,11 +1,9 @@
 import { useRef, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ground } from "../Ground";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
-import { alpha } from "../color";
 import { useKeyboardInset, useRevealFocused } from "../keyboard";
 import { DetailHeader, DetailHeaderRow, detailRowHeight } from "./DetailHeader";
 import { DoneScreen } from "./DoneScreen";
@@ -20,7 +18,7 @@ export type TaskPageProps = {
   footer?: ReactNode;
   /** The header's right-hand control (the Journal's pencil), opposite Back. */
   action?: ReactNode;
-  /** The sand glow at the top that fades into the ground, under an X (the Journal, as WHOOP's journal page). */
+  /** Keeps the header in the flow under an X (the Journal). Graphite draws no glow: the ground stays flat. */
   glow?: boolean;
   /** What Back does where a page asks first (the Journal's "Dismiss journal?"): the web's `onOpenChange(false)`. Default: close. */
   onClose?: () => void;
@@ -49,7 +47,7 @@ export function TaskPage({ title, description, children, footer, action, glow, d
   const { ref: keyboardRef, onLayout: measureKeyboard, inset: keyboardInset } = useKeyboardInset();
   const rows = detailRowHeight({ subtitle: description });
   const framed = useHeaderHeight(rows);
-  // A glow page keeps its header in the flow over the glow (the detail header's ground fill would cover the glow).
+  // A glow page keeps its header in the flow, under an X.
   const top = glow ? 0 : framed;
   const padTop = glow ? 8 : top + HEADER_FADE;
   const scroll = useRef<ScrollView>(null);
@@ -64,7 +62,6 @@ export function TaskPage({ title, description, children, footer, action, glow, d
   return (
     <View ref={keyboardRef} onLayout={measureKeyboard} style={[styles.fill, { backgroundColor: c.background, paddingBottom: keyboardInset }]}>
       <Ground />
-      {glow && <LinearGradient pointerEvents="none" colors={[c["glow-sand"], alpha(c["glow-sand"], 0)]} style={[StyleSheet.absoluteFill, { bottom: "55%" }]} />}
       {glow && (
         <View style={{ paddingTop: insets.top }}>
           <DetailHeaderRow {...header} dismiss="close" />
