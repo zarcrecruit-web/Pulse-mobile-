@@ -1010,3 +1010,13 @@ Graphite swaps Figtree and Barlow for Inter (400/500/600/700) and Space Grotesk 
 ## Workouts on iOS: a TypeScript journal, HealthKit's workout save, and expo-audio for the rest chime
 
 Android records a workout in a native foreground service (`modules/pulse-workouts`), which iOS does not allow for a strapless timer. Metro picks `modules/pulse-workouts/index.ios.ts` over `index.ts`, so iOS gets the same `workoutNative` API from a TypeScript journal in AsyncStorage (`src/live/iosJournal.ts`). iOS stops JavaScript in the background, so the journal never ticks: it stores "active time so far" and "running since" and works the elapsed time out from the clock whenever it is read. `workoutNeeds` (exported by both files) tells the recorder that iOS needs no live strap and no notification channel. Finishing saves the time and type with `saveWorkoutSample` from `@kingstinct/react-native-healthkit` (`NSHealthUpdateUsageDescription` in `app.json`); the returned uuid is the id `convert.ts` gives the workout on import, so the recorder reads it straight back. Unlike reads, HealthKit does say whether writing was allowed (`authorizationStatusFor`). The rest chime uses `expo-audio` (`createAudioPlayer`, `setAudioModeAsync` with `mixWithOthers` so music keeps playing). Its config plugin adds the microphone permission, Android's `RECORD_AUDIO` and background playback by default, so `app.json` turns all three off: Pulse only plays a short sound in the foreground. In the background a scheduled local notification (`scheduleRestDone` in `src/background/notify.ts`) sounds instead.
+
+## Apple Health extras: read live, raw samples, never statistics
+
+The iOS "Apple Health data" screen (More) lists every HealthKit type the engine doesn't score
+(`src/health/apple/extras.ts`), read live for the last 30 days and never stored. It queries raw samples
+(`queryQuantitySamples`, `queryCategorySamples`) rather than `queryStatisticsForQuantity`: asking HealthKit for a
+statistic a type doesn't support (an average of a cumulative type, a sum of a discrete one) raises a native exception
+that closes the app, and a sample query never does. Types are filtered with `areObjectTypesAvailableAsync` first, so a
+type newer than the phone's iOS is never asked for. Values come in Apple Health's preferred unit for the type; its
+percent is a fraction, shown times 100.

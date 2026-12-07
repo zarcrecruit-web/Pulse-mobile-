@@ -1,9 +1,9 @@
 // More `/more` (spec §7.14, U21): four groups, then About. Settings (each part of Settings, the check-in's behaviours and
 // the coach's settings), Tools (the coach's chat and the two live sessions), Reports and trends, Help and data.
 // No row carries an aside: the label says where it goes.
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Activity, Bluetooth, BookOpen, BotMessageSquare, CalendarRange, ChartLine, Database, ListChecks, Palette, Plug, SlidersHorizontal, Target, UserRound, Wind } from "lucide-react-native";
+import { Activity, Bluetooth, BookOpen, BotMessageSquare, HeartPulse, CalendarRange, ChartLine, Database, ListChecks, Palette, Plug, SlidersHorizontal, Target, UserRound, Wind } from "lucide-react-native";
 import { SCORING_VERSION } from "@/pipeline";
 import { APP_VERSION } from "@/queries/settings";
 import { LinkList, MORE_COLUMN, type LinkListRow } from "@/ui/shells/LinkList";
@@ -49,6 +49,7 @@ export function MoreScreen() {
       [
         { icon: BookOpen, label: t("row.howPulseWorks"), href: "/more/how-it-works" },
         { icon: Database, label: t("row.yourData"), href: "/more/data" },
+        ...(Platform.OS === "ios" ? [{ icon: HeartPulse, label: t("row.appleHealthData"), href: "/more/apple-health" }] : []),
       ],
     ],
   ];

@@ -7,7 +7,7 @@ import { initReactI18next } from "react-i18next";
 import { platformCopy } from "./platformCopy";
 import { resources } from "./resources";
 
-export const NAMESPACES = ["common", "reasons", "metrics", "home", "sleep", "recovery", "strain", "health", "journal", "trends", "nutrition", "goals", "reports", "coach", "settings", "onboarding", "more", "howItWorks", "notifications", "errors", "ui", "coachTools", "widgets", "workouts", "search", "strength"] as const;
+export const NAMESPACES = ["common", "reasons", "metrics", "home", "sleep", "recovery", "strain", "health", "journal", "trends", "nutrition", "goals", "reports", "coach", "settings", "onboarding", "more", "howItWorks", "notifications", "errors", "ui", "coachTools", "widgets", "workouts", "appleData", "search", "strength"] as const;
 
 
 /** Each language by its own name. Add a code here with its folder under locales/. */
