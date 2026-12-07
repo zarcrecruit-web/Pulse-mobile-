@@ -139,6 +139,8 @@ export const APPLE_TYPES: Partial<Record<ReadType, AppleRead>> = {
   // The library's own spelling of the unit (types/Units.ts): mmol/L at glucose's molar mass.
   BloodGlucose: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBloodGlucose"], unit: "mmol<180.15588000005408>/l" },
   BodyTemperature: { kind: "quantity", ids: ["HKQuantityTypeIdentifierBodyTemperature"], unit: "degC" },
+  // The wrist temperature Apple Health keeps per night of sleep (absolute °C), for the illness signal and Recovery.
+  SkinTemperature: { kind: "quantity", ids: ["HKQuantityTypeIdentifierAppleSleepingWristTemperature"], unit: "degC" },
   FloorsClimbed: { kind: "quantity", ids: ["HKQuantityTypeIdentifierFlightsClimbed"], unit: "count" },
   MenstruationFlow: { kind: "category", ids: [ID.flow] },
   MenstruationPeriod: { kind: "category", ids: [ID.flow] },
@@ -297,6 +299,11 @@ export function convertFor<T extends ReadType>(type: T, samples: AppleSample[] |
       return out(qs.map((s) => ({ ...instant(s), level: { inMillimolesPerLiter: q(s), inMilligramsPerDeciliter: q(s) * GLUCOSE_MG_DL_PER_MMOL } })));
     case "BodyTemperature":
       return out(qs.map((s) => ({ ...instant(s), temperature: { inCelsius: q(s), inFahrenheit: q(s) * 1.8 + 32, inKelvin: q(s) + 273.15 } })));
+    case "SkinTemperature":
+      // One record per night: the absolute temperature as its one delta with no baseline, so the import stores it as
+      // the night's value (baseline 0) and the engine judges it against its own rolling baseline, as with a source
+      // that writes deltas only. Apple's own baseline isn't in Apple Health.
+      return out(qs.map((s) => ({ ...interval(s), deltas: [{ time: iso(s.startDate), delta: { inCelsius: q(s), inFahrenheit: q(s) * 1.8 } }], measurementLocation: 1 })));
     case "FloorsClimbed":
       return out(qs.map((s) => ({ ...interval(s), floors: q(s) })));
     case "MenstruationFlow":

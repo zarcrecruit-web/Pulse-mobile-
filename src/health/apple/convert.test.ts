@@ -139,12 +139,20 @@ describe("convertFor", () => {
 
   it("returns nothing for a type with no Apple mapping", () => {
     expect(APPLE_TYPES.ElevationGained).toBeUndefined();
-    expect(APPLE_TYPES.SkinTemperature).toBeUndefined();
     expect(convertFor("ElevationGained", one(1))).toEqual([]);
   });
 });
 
 describe("more Apple Health types", () => {
+  it("reads the sleeping wrist temperature as the night's skin temperature", () => {
+    const start = new Date("2026-12-06T22:00:00Z");
+    const [r] = convertFor("SkinTemperature", [sample(ZEPP, start, new Date("2026-12-07T06:00:00Z"), { typeId: "HKQuantityTypeIdentifierAppleSleepingWristTemperature", quantity: 34.6 })]);
+    expect(APPLE_TYPES.SkinTemperature?.ids).toEqual(["HKQuantityTypeIdentifierAppleSleepingWristTemperature"]);
+    expect(r.baseline).toBeUndefined();
+    expect(r.deltas.map((d) => d.delta.inCelsius)).toEqual([34.6]);
+    expect(r.startTime).toBe(start.toISOString());
+  });
+
   const noon = (day: string) => at(day, "12:00:00"); // the same civil day in every time zone from UTC-9 to UTC+14
   const q = (typeId: string, start: Date, quantity: number, source = ZEPP, end = start) => sample(source, start, end, { typeId, quantity });
   const cat = (typeId: string, start: Date, value: number, source = ZEPP) => sample(source, start, start, { typeId, value });

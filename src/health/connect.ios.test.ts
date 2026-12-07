@@ -114,7 +114,8 @@ describe("permissions", () => {
     const mapped = READ_TYPES.filter((t) => APPLE_TYPES[t]);
     expect(state.granted).toEqual(mapped);
     expect(state.granted).toEqual(expect.arrayContaining(["Hydration", "BloodPressure", "MenstruationFlow"]));
-    expect(state.granted).not.toContain("SkinTemperature");
+    expect(state.granted).toContain("SkinTemperature");
+    expect(state.granted).not.toContain("ElevationGained");
     // Types Apple Health has no mapping for are neither granted nor missing: no sheet could grant them.
     expect(state.missing).toEqual([]);
     expect(state.granted.length + state.missing.length).toBeLessThan(READ_TYPES.length);
