@@ -9,7 +9,7 @@ describe("featuresFor", () => {
   });
 
   it("turns the Android-only ones off on iOS and keeps the workout recorder", () => {
-    expect(featuresFor("ios")).toEqual({ workoutRecording: true, widgets: false, appUpdates: false, liveHeartRate: false, fitbitAir: false });
+    expect(featuresFor("ios")).toEqual({ workoutRecording: true, widgets: false, appUpdates: true, liveHeartRate: false, fitbitAir: false });
   });
 
   it("turns everything off elsewhere", () => {

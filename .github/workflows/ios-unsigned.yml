@@ -4,6 +4,10 @@
 # sideloading tool to read when it re-signs with your Apple ID. Docs: docs/runbooks/ios-sideload.md.
 #
 # Start it from the Actions tab (Run workflow) or by pushing the commit to build to the ios-build branch.
+#
+# Each run bakes its run number into the app (EXPO_PUBLIC_IOS_BUILD) and publishes the .ipa as the pre-release
+# ios-build-<run number>. Pulse on the iPhone finds a later one and its Update button hands it to SideStore
+# (src/lib/iosRelease.ts, docs/runbooks/ios-sidestore.md). Pre-releases, so Android's "latest release" is untouched.
 name: iOS unsigned build
 
 on:
@@ -23,6 +27,11 @@ jobs:
     name: ipa
     runs-on: macos-26
     timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      # Inlined into the JS bundle by Metro (the archive's bundle phase reads the environment).
+      EXPO_PUBLIC_IOS_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,6 +86,12 @@ jobs:
           cp -R "$APP" "$RUNNER_TEMP/out/Payload/"
           (cd "$RUNNER_TEMP/out" && zip -qry "Pulse-unsigned.ipa" Payload)
           ls -lh "$RUNNER_TEMP/out/Pulse-unsigned.ipa"
+      - name: Publish the release for SideStore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ios-build-${{ github.run_number }}"
+          gh release create "$TAG" "$RUNNER_TEMP/out/Pulse-unsigned.ipa"             --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease             --title "Pulse iPhone build ${{ github.run_number }}"             --notes "$(git log -1 --pretty=%s) (${GITHUB_SHA:0:7})"
       - uses: actions/upload-artifact@v4
         with:
           name: Pulse-unsigned-ipa

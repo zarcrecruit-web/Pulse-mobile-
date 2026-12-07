@@ -124,6 +124,7 @@
     "connect": "Daten verbinden"
   },
   "update": {
+    "needsSideStore": "Installiere SideStore, um Pulse auf diesem iPhone zu aktualisieren. Die Anleitung steht in docs/runbooks/ios-sidestore.md.",
     "failed": "Das Update konnte nicht heruntergeladen werden. Versuche es erneut oder hole es dir von GitHub.",
     "available": "Update verfügbar",
     "body": "Pulse {{version}} ist da. Beim Aktualisieren bleiben deine Daten erhalten.",

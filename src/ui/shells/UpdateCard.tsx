@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 // The update notice at the top of every tab root, beside the Sample data card (src/state/update.ts): a newer Pulse is
-// out. Update downloads it and opens Android's installer; Later hides it until the app is next started (a version cannot
+// out. Update downloads it and opens Android's installer (on iOS, hands it to SideStore); Later hides it until the app is next started (a version cannot
 // be skipped); What's new opens the release on GitHub.
 import { Linking, View } from "react-native";
 import { ArrowDownToLine } from "lucide-react-native";
@@ -19,7 +19,7 @@ export function UpdateCard() {
   if (!u) return null;
   const update = () => {
     haptic.tap();
-    installUpdate().catch(() => toast.error(t("update.failed")));
+    installUpdate().catch((e: unknown) => toast.error(e instanceof Error && e.message === "sidestore_missing" ? t("update.needsSideStore") : t("update.failed")));
   };
   return (
     <Card className="mb-6 gap-1 px-4">

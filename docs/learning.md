@@ -1020,3 +1020,12 @@ statistic a type doesn't support (an average of a cumulative type, a sum of a di
 that closes the app, and a sample query never does. Types are filtered with `areObjectTypesAvailableAsync` first, so a
 type newer than the phone's iOS is never asked for. Values come in Apple Health's preferred unit for the type; its
 percent is a fraction, shown times 100.
+
+## iPhone updates through SideStore: a pre-release per build and a sidestore:// link
+
+With a free Apple ID an iOS app can't install a new version of itself, and each signature lasts 7 days. SideStore
+re-signs on the phone and accepts `sidestore://install?url=<ipa>`. So each iPhone CI run bakes its run number into the
+bundle (`EXPO_PUBLIC_IOS_BUILD`, inlined by Metro from the archive's environment) and publishes the `.ipa` as the
+pre-release `ios-build-<run>`; Pulse lists the repository's releases, and a later build number shows the update notice,
+whose Update opens SideStore. `LSApplicationQueriesSchemes: ["sidestore"]` lets `Linking.canOpenURL` see whether
+SideStore is installed. Setup: docs/runbooks/ios-sidestore.md.

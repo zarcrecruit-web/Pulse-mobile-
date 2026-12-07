@@ -174,7 +174,8 @@
       "bundleIdentifier": "com.ubaid.pulse",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": ["sidestore"]
       }
     },
     "runtimeVersion": {
