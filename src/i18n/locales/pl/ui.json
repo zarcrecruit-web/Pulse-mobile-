@@ -128,7 +128,7 @@
     "connect": "Połącz swoje dane"
   },
   "update": {
-    "needsSideStore": "Zainstaluj SideStore, aby aktualizować Pulse na tym iPhonie. Instrukcja jest w docs/runbooks/ios-sidestore.md.",
+    "bodyIos": "Pulse {{version}} jest już dostępny. Zainstaluj go z komputera przez xtool; dane zostaną zachowane.",
     "failed": "Nie udało się pobrać aktualizacji. Spróbuj ponownie lub pobierz ją z GitHuba.",
     "available": "Dostępna aktualizacja",
     "body": "Pulse {{version}} już jest. Aktualizacja zachowuje Twoje dane.",

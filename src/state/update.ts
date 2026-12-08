@@ -2,15 +2,15 @@
 // carrying nothing about the person (docs/releases.md). When a newer version is out, Home and More show it; Update
 // downloads the APK for this phone's CPU into the app's cache and hands it to Android's installer, which asks the person
 // to confirm (and, the first time, to let Pulse install apps). Installing over the old version keeps the data, as long
-// as the APK is signed with the same key. On iOS it reads the owner's iPhone builds instead and Update opens SideStore,
-// which installs the .ipa over this app (src/lib/iosRelease.ts). Settings › App turns the check off.
+// as the APK is signed with the same key. On iOS it reads the owner's iPhone builds instead and Update opens the release,
+// whose .ipa is installed from the PC with xtool (src/lib/iosRelease.ts). Settings › App turns the check off.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Device from "expo-device";
 import { File, Paths } from "expo-file-system";
 import * as IntentLauncher from "expo-intent-launcher";
 import { useSyncExternalStore } from "react";
 import { Linking, Platform } from "react-native";
-import { IOS_BUILD, IOS_RELEASES_URL, parseIosReleases, sideStoreInstallUrl } from "@/lib/iosRelease";
+import { IOS_BUILD, IOS_RELEASES_URL, parseIosReleases } from "@/lib/iosRelease";
 import { apkFor, isNewer, parseRelease, type Release } from "@/lib/release";
 import { report } from "@/lib/telemetry";
 import { APP_VERSION } from "@/queries/settings";
@@ -129,10 +129,9 @@ export async function installUpdate(): Promise<void> {
   const u = state.available;
   if (!u || state.progress !== null) return;
   if (IS_IOS) {
-    // SideStore downloads the .ipa, re-signs it with the owner's Apple ID and installs it over this app, data kept.
-    const link = sideStoreInstallUrl(u.apk);
-    if (!(await Linking.canOpenURL(link).catch(() => false))) throw new Error("sidestore_missing");
-    await Linking.openURL(link);
+    // A free Apple ID's SideStore signature drops the HealthKit entitlement, so the build is installed from the PC with
+    // xtool (docs/runbooks/ios-sideload.md); Update opens the release, where the .ipa is.
+    await Linking.openURL(u.page);
     return;
   }
   const file = new File(Paths.cache, `pulse-${u.version}.apk`);

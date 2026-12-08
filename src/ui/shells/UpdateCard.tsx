@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 // The update notice at the top of every tab root, beside the Sample data card (src/state/update.ts): a newer Pulse is
-// out. Update downloads it and opens Android's installer (on iOS, hands it to SideStore); Later hides it until the app is next started (a version cannot
+// out. Update downloads it and opens Android's installer (on iOS, opens the release to install from the PC); Later hides it until the app is next started (a version cannot
 // be skipped); What's new opens the release on GitHub.
-import { Linking, View } from "react-native";
+import { Linking, Platform, View } from "react-native";
 import { ArrowDownToLine } from "lucide-react-native";
 import { installUpdate, putOffUpdate, useUpdate } from "@/state/update";
 import { Card } from "../Card";
@@ -19,12 +19,12 @@ export function UpdateCard() {
   if (!u) return null;
   const update = () => {
     haptic.tap();
-    installUpdate().catch((e: unknown) => toast.error(e instanceof Error && e.message === "sidestore_missing" ? t("update.needsSideStore") : t("update.failed")));
+    installUpdate().catch(() => toast.error(t("update.failed")));
   };
   return (
     <Card className="mb-6 gap-1 px-4">
       <Text className={LABEL}>{t("update.available")}</Text>
-      <Text className="text-[13px] leading-[18px] text-foreground-secondary">{t("update.body", { version: u.version })}</Text>
+      <Text className="text-[13px] leading-[18px] text-foreground-secondary">{t(Platform.OS === "ios" ? "update.bodyIos" : "update.body", { version: u.version })}</Text>
       {progress !== null ? (
         <Text accessibilityLiveRegion="polite" className="mt-2 min-h-11 py-3 text-[15px] font-semibold leading-5 tabular-nums">
           {t("update.downloading", { percent: Math.round(progress * 100) })}

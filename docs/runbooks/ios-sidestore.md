@@ -1,5 +1,9 @@
 # Pulse on your iPhone with SideStore: updates and 7-day renewals on the phone
 
+> **Does not work for Pulse with a free Apple ID.** SideStore's signer keeps only the entitlements a free account's
+> profile carries, and HealthKit isn't one: Pulse then fails with "Missing com.apple.developer.healthkit entitlement".
+> Install Pulse with xtool instead ([ios-sideload.md](ios-sideload.md)); this page stays for reference.
+
 [ios-sideload.md](ios-sideload.md) installs Pulse from the PC with xtool, and with a free Apple ID that install expires
 after 7 days. SideStore is an open-source installer that re-signs apps **on the iPhone** with a free Apple ID: it renews
 Pulse in the background before the 7 days run out, and it installs new Pulse builds when Pulse says one is out.
