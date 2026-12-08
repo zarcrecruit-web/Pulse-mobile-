@@ -32,9 +32,6 @@ jobs:
     env:
       # Inlined into the JS bundle by Metro (the archive's bundle phase reads the environment).
       EXPO_PUBLIC_IOS_BUILD: ${{ github.run_number }}
-      # The bundle phase (react-native-xcode.sh) writes the JS source map here, composed with Hermes' bytecode map, so
-      # a stack from the phone ("address at …:1:<offset>") maps back to the source. Uploaded below.
-      SOURCEMAP_FILE: ${{ runner.temp }}/main.jsbundle.map
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +56,9 @@ jobs:
       - name: Archive (unsigned, Release)
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          # The bundle phase (react-native-xcode.sh) writes the JS source map here, composed with Hermes' bytecode
+          # map, so a stack from the phone ("address at …:1:<offset>") maps back to the source. Uploaded below.
+          SOURCEMAP_FILE: ${{ runner.temp }}/main.jsbundle.map
         run: |
           set -o pipefail
           WS=$(ls -d ios/*.xcworkspace | head -1)
