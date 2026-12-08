@@ -4,7 +4,7 @@
 // app (halo's askPermissions: every read type, older data and background reads).
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, BackHandler, View } from "react-native";
+import { ActivityIndicator, BackHandler, Platform, View } from "react-native";
 import { Activity, Footprints, HeartPulse, Moon, Utensils, Weight } from "lucide-react-native";
 import { openHealthConnectSettings } from "@/health/connect";
 import { connectHealth, useApp } from "@/state/app";
@@ -56,7 +56,10 @@ export function ConnectFlow({ sample, onCancel }: { sample?: boolean; onCancel: 
     } catch (e) {
       // A coded sentence, never the native exception's text.
       if (__DEV__) console.warn("[connect]", e);
-      setError(t("connect.openFailed"));
+      // iOS: the system's reason follows (a missing entitlement after re-signing, say), so a sideloaded build can be
+      // diagnosed on the phone. It names the failure, never health data.
+      const why = Platform.OS === "ios" && e instanceof Error && e.message ? `\n${e.message}` : "";
+      setError(t("connect.openFailed") + why);
       haptic.error();
     }
     setWaiting(false);
