@@ -27,6 +27,12 @@ export function ScreenError({ error, retry }: ErrorBoundaryProps) {
       <Text selectable className="max-w-80 text-center text-[12px] leading-[17px] text-muted-foreground">
         {error.message}
       </Text>
+      {/* Where it failed: the first frames, which the build's source map (iOS workflow artifact) turns into file and line. */}
+      <Text selectable className="max-w-80 text-center text-[10px] leading-[14px] text-muted-foreground">
+        {(error.stack ?? "").split("
+").slice(0, 6).map((l) => l.trim()).join("
+")}
+      </Text>
       <View className="mt-2 flex-row gap-3">
         <Button variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
           {t("actions.back", { ns: "common" })}

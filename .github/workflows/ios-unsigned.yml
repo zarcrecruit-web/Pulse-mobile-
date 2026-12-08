@@ -32,6 +32,9 @@ jobs:
     env:
       # Inlined into the JS bundle by Metro (the archive's bundle phase reads the environment).
       EXPO_PUBLIC_IOS_BUILD: ${{ github.run_number }}
+      # The bundle phase (react-native-xcode.sh) writes the JS source map here, composed with Hermes' bytecode map, so
+      # a stack from the phone ("address at …:1:<offset>") maps back to the source. Uploaded below.
+      SOURCEMAP_FILE: ${{ runner.temp }}/main.jsbundle.map
     steps:
       - uses: actions/checkout@v7
         with:
@@ -97,6 +100,14 @@ jobs:
           name: Pulse-unsigned-ipa
           path: ${{ runner.temp }}/out/Pulse-unsigned.ipa
           retention-days: 14
+      - name: Upload the JS source map
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-sourcemap
+          path: ${{ runner.temp }}/main.jsbundle.map
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload the build log
         if: always()
         uses: actions/upload-artifact@v4
