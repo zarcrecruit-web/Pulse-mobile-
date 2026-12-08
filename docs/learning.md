@@ -1029,3 +1029,12 @@ bundle (`EXPO_PUBLIC_IOS_BUILD`, inlined by Metro from the archive's environment
 pre-release `ios-build-<run>`; Pulse lists the repository's releases, and a later build number shows the update notice,
 whose Update opens SideStore. `LSApplicationQueriesSchemes: ["sidestore"]` lets `Linking.canOpenURL` see whether
 SideStore is installed. Setup: docs/runbooks/ios-sidestore.md.
+
+## Live heart rate on iOS: CoreBluetooth asks when the manager starts
+
+react-native-ble-plx works on iOS unchanged for the standard Heart Rate Service, but iOS shows its Bluetooth prompt the
+moment a `BleManager` is created, and reports the answer as the radio state (`Unauthorized` when refused, after which
+iOS never asks again). So on iOS `src/health/ble.ts` creates the manager only on the first Go live (then at boot once
+asked, `pulse.ble.iosAsked`), waits out `Unknown` while the prompt is up, and sends a refused permission to Settings.
+The prompt text is the ble-plx plugin's `bluetoothAlwaysPermission`. A Helio Strap shares heart rate with Zepp's
+Heart Rate Broadcast on, for up to two connections at once.

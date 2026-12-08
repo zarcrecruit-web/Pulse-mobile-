@@ -1,6 +1,6 @@
 import { i18n } from "@/i18n/config";
 // Live heart rate over Bluetooth: one controller for the app around react-native-ble-plx's BleManager. It owns the
-// Android permissions (Nearby devices), the radio state, the scan for bands advertising the standard Heart Rate
+// Android permissions (Nearby devices) or iOS's Bluetooth prompt, the radio state, the scan for bands advertising the standard Heart Rate
 // Service (0x180D), the connection and the 0x2A37 subscription, and emits each notification as a sample. The React
 // side (src/state/liveBle.tsx) turns samples into what the screens draw; the parsing is src/health/bleHr.ts.
 //
@@ -22,6 +22,9 @@ export const DEVICE_KEY = "pulse.ble.device";
 export const AUTO_CONNECT_KEY = "pulse.ble.autoConnect";
 /** "1" once the person stopped live heart rate: no automatic connect, across restarts, until they go live again. */
 export const STOPPED_KEY = "pulse.ble.stopped";
+/** iOS: "1" once Pulse has started Bluetooth (and so shown iOS's Bluetooth prompt); until then it isn't started at boot. */
+export const IOS_ASKED_KEY = "pulse.ble.iosAsked";
+const IOS = Platform.OS === "ios";
 
 /** A scan the person starts runs this long. */
 const SCAN_MS = 15_000;
@@ -298,7 +301,10 @@ class LiveHeartRate {
       // Stopped last time: stay off when the app opens again (no search, no "Connecting…") until Go live.
       this.userStopped = stopped === "1";
       this.permission = await this.checkPermission();
-      this.manager = this.createManager();
+      // iOS shows its Bluetooth prompt when the manager starts, so before Pulse has asked it starts on Go live instead.
+      const iosAsked = IOS && (await AsyncStorage.getItem(IOS_ASKED_KEY).catch(() => null)) === "1";
+      this.manager = IOS && !iosAsked ? null : this.createManager();
+      if (IOS && !iosAsked) this.permission = "needed";
       if (this.manager) {
         this.manager.onStateChange((s) => this.onRadio(s), false);
         await this.readRadio();
@@ -313,7 +319,7 @@ class LiveHeartRate {
   }
 
   private createManager(): BleManager | null {
-    if (Platform.OS !== "android") {
+    if (Platform.OS !== "android" && !IOS) {
       this.radio = "unavailable";
       return null;
     }
@@ -337,6 +343,13 @@ class LiveHeartRate {
   }
 
   private setRadio(s: State) {
+    // iOS reports a refused Bluetooth permission as the radio's state.
+    if (IOS && s === State.Unauthorized) {
+      this.permission = "blocked";
+      this.radio = "unknown";
+      return;
+    }
+    if (IOS && s !== State.Unknown && s !== State.Resetting) this.permission = "granted";
     this.radio =
       s === State.PoweredOn ? "on" : s === State.PoweredOff ? "off" : s === State.Resetting ? "turning" : s === State.Unsupported ? "unsupported" : "unknown";
   }
@@ -370,6 +383,11 @@ class LiveHeartRate {
   }
 
   private async checkPermission(): Promise<BlePermission> {
+    if (IOS) {
+      if (!this.manager) return this.permission === "blocked" ? "blocked" : "needed";
+      const st = await this.manager.state().catch(() => State.Unknown);
+      return st === State.Unauthorized ? "blocked" : st === State.Unknown ? this.permission : "granted";
+    }
     if (Platform.OS !== "android") return "unknown";
     try {
       const ok = await Promise.all(this.permissions().map((p) => PermissionsAndroid.check(p)));
@@ -391,6 +409,7 @@ class LiveHeartRate {
   };
 
   private async askPermission(): Promise<BlePermission> {
+    if (IOS) return this.askIos();
     if (Platform.OS !== "android") return this.permission;
     if (this.permission === "blocked") {
       // Re-check first: the person may have allowed it in Android settings since.
@@ -417,6 +436,35 @@ class LiveHeartRate {
       this.error = null;
       await this.readRadio();
     }
+    this.emit();
+    return this.permission;
+  }
+
+  /**
+   * iOS: starting the manager shows iOS's Bluetooth prompt the first time; its answer arrives as the radio's state
+   * (Unauthorized when refused). Once refused, iOS never asks again, so this opens Pulse's page in Settings.
+   */
+  private async askIos(): Promise<BlePermission> {
+    if (this.permission === "blocked") {
+      await this.openSettings();
+      this.emit();
+      return this.permission;
+    }
+    if (!this.manager) {
+      this.manager = this.createManager();
+      if (!this.manager) return this.permission;
+      this.manager.onStateChange((st) => this.onRadio(st), false);
+      await AsyncStorage.setItem(IOS_ASKED_KEY, "1").catch(() => {});
+    }
+    // Wait for the answer: the state stays Unknown while the prompt is up.
+    const until = Date.now() + 60_000;
+    let st = await this.manager.state().catch(() => State.Unknown);
+    while ((st === State.Unknown || st === State.Resetting) && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 400));
+      st = await this.manager.state().catch(() => State.Unknown);
+    }
+    this.setRadio(st);
+    if (this.permission === "granted") this.error = null;
     this.emit();
     return this.permission;
   }
@@ -456,11 +504,12 @@ class LiveHeartRate {
 
   /** Permission, then the radio: true when a scan or connection can start now. Prompts for whichever is missing. */
   private async prepare(): Promise<boolean> {
-    if (!this.manager) {
+    if (!this.manager && !IOS) {
       this.emit();
       return false;
     }
     if (this.permission !== "granted" && (await this.askPermission()) !== "granted") return false;
+    if (!this.manager) return false;
     if (this.radio !== "on") await this.readRadio();
     if (this.radio === "off") {
       this.emit();

@@ -100,7 +100,8 @@
         {
           "isBackgroundEnabled": false,
           "modes": [],
-          "neverForLocation": true
+          "neverForLocation": true,
+          "bluetoothAlwaysPermission": "Pulse connects to your heart-rate band over Bluetooth to show your live heart rate during a workout. Nothing is stored or sent."
         }
       ],
       "expo-background-task",

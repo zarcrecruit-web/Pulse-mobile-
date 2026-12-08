@@ -53,3 +53,10 @@ describe("forIos and the band's app", () => {
     expect(out.rec).toBe("There is no score rather than a guess. Blood oxygen is not used. Recovery is an estimate.");
   });
 });
+
+describe("live heart rate on iOS", () => {
+  it("points to Zepp's Heart Rate Broadcast and iOS's Bluetooth setting", () => {
+    const out = forIos({ a: "Pulse needs the Nearby devices permission.", b: "Allow it in Android settings › Apps › Pulse › Permissions.", c: "Turn on Share heart rate in Google Health." });
+    expect(out).toEqual({ a: "Pulse needs the Bluetooth permission.", b: "Allow it in Settings › Pulse › Bluetooth.", c: "Turn on Heart Rate Broadcast in Zepp." });
+  });
+});
