@@ -43,3 +43,28 @@ entitlement for a free Apple ID, tell the maintainer: the build can drop `backgr
 `app.json` (Pulse then reads Health only while it is open).
 
 Then continue with steps 6 to 9 of `ios-eas.md` (connect the Helio, the data check, Gym Coach).
+
+## The install route that works on Windows: Apple's driver plus a relay
+
+Passing the iPhone to WSL with usbipd lets xtool sign Pulse but often hangs at `[Connecting] 100%` (usbipd drops the
+large messages an install sends). Let Windows keep the phone instead and relay Apple's own service into WSL:
+
+1. Install iTunes (or Apple Devices), plug in the iPhone, unlock it and tap **Trust**.
+2. Once, in an admin PowerShell (the firewall rule and the relay stay after a restart):
+   ```powershell
+   New-NetFirewallRule -DisplayName "WSL usbmuxd" -Direction Inbound -InterfaceAlias "vEthernet (WSL*" -Action Allow
+   ```
+   ```powershell
+   netsh interface portproxy add v4tov4 listenport=27015 listenaddress=172.23.240.1 connectport=27015 connectaddress=127.0.0.1
+   ```
+   `172.23.240.1` is what `ip route list default` shows after `via` in Ubuntu; use that number if yours differs. The
+   relay needs the **IP Helper** service (`Start-Service iphlpsvc`). `netstat -an | findstr 27015` must list it as
+   LISTENING.
+3. If the phone was given to WSL before: `usbipd detach --busid 1-1`, `usbipd unbind --busid 1-1`, then
+   `Start-Service "Apple Mobile Device Service"` and replug the phone.
+4. Each install, in Ubuntu (no usbmuxd of its own: `sudo killall -9 usbmuxd` if one runs):
+   ```bash
+   export USBMUXD_SOCKET_ADDRESS="172.23.240.1:27015"
+   ideviceinfo -k DeviceName
+   xtool install /mnt/c/Users/<you>/Downloads/Pulse-unsigned-ipa/Pulse-unsigned.ipa
+   ```

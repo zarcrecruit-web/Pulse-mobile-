@@ -1038,3 +1038,10 @@ iOS never asks again). So on iOS `src/health/ble.ts` creates the manager only on
 asked, `pulse.ble.iosAsked`), waits out `Unknown` while the prompt is up, and sends a refused permission to Settings.
 The prompt text is the ble-plx plugin's `bluetoothAlwaysPermission`. A Helio Strap shares heart rate with Zepp's
 Heart Rate Broadcast on, for up to two connections at once.
+
+## Hermes on iOS has no Intl.NumberFormat#formatToParts
+
+Hermes' Intl on iOS is built on Foundation and is thinner than Android's ICU one: `Intl.NumberFormat.prototype.formatToParts`
+is missing, so calling it throws "undefined is not a function" (every score card read the decimal mark that way, and
+Home, Health and Journal failed to draw). `src/lib/locale.ts` now reads the mark from `format(1.1)`. Before using an Intl
+method beyond `format`, check it on iOS or guard it; `DateTimeFormat#formatToParts` is present.
