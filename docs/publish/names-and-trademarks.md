@@ -25,6 +25,35 @@ WHOOP ONE, WHOOP PEAK, WHOOP MG, WHOOP UNITE, WHOOP CONNECTED CARE, ANY-WEAR, FA
 "Pulse" is used by many apps, so the store needs another name. Names were checked in both registers and against
 the App Store.
 
+### Short brand names (preferred)
+
+A short made-up word is easier to remember and to recommend than a long descriptive one. The App Store name can
+still say what the app does after it, for example **"Ryva: Recovery & Sleep"** (the name field allows 30 characters,
+plus a 30-character subtitle).
+
+**Clear for apps and health in the US and the EU, and no app with the name found:**
+
+| Name | Why it works | Notes |
+|---|---|---|
+| **Ryva** | Sounds like "revive": made for recovery | ryva.com, ryva.app, getryva.com and ryvahealth.com are registered by someone, but no company or app using the name was found. US marks only for sleep masks with headphones and for vaping liquid |
+| **Tejo** | From the Sanskrit *tejas*: energy, glow | Also the Portuguese name of the river Tagus (many wine marks in the EU, none for apps) |
+| **Zuli** | Short, friendly, easy to spell after hearing it once | US marks only for spoons, children's books and milk |
+| **Hivo** | Sounds lively ("high" + "vo") | Nothing in either register |
+
+Every four-letter .com and .app checked is already registered, so the website would use a longer address such as
+`ryva.health` or `useryva.app` (not checked yet).
+
+**Usable, with a small risk** (a mark near the health or software field): Kinu (spa services, EU and US), Kavi
+(web design, US), Teyo (headphones, US), Tavo (medical masks, US).
+
+**Dropped:** Kova (a strength-training app), Zova (a workout app), Tovi (a habits app linked to Apple Health), Zuno
+(a mental health app), Ruvo (a workout music app), Orvo (a doctor booking app), Rivo, Vimo, Zeva and Navo (apps of
+the same name), Avra (sounds like Awra, a health app), Nyra and Dayo (US trademarks for app software), Vyra (US
+trademark for wearable activity trackers), Yuvi (EU trademark in the software class), Revi (Revi Health, a
+training app).
+
+### Longer descriptive names
+
 **Clear everywhere** (no trademark in the US or the EU, no app with the name found):
 
 | Name | Idea behind it |
@@ -64,5 +93,5 @@ Before committing to the name:
 1. Reserve it in App Store Connect (My Apps › + › New App). Apple refuses names already used on the store, so this is
    the real availability test, and it holds the name for you.
 2. Search the App Store and Google Play on the phone for close spellings.
-3. Check that a web address is free (for example oakbeat.app) for the privacy policy and support pages.
+3. Check that a web address is free for the privacy policy and support pages.
 4. If the app ever earns money or grows, file the name as a trademark (USPTO class 9, about 350 USD per class).
