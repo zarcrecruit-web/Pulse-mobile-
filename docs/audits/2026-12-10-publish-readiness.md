@@ -49,3 +49,10 @@ original author for permission before publishing to a store (finding 1).
   Pulse Age, but the official USPTO and EUIPO search tools could not be checked automatically: search those names there
   by hand before a store release. Garmin claims **Body Battery** (not used by Pulse).
 - **14**: the stray root files are deleted.
+
+## Decision (same day)
+
+The owner chose not to publish this fork at all. The store app will be a new app written from zero, with none of
+this repository's code, text or design: see [the plan](../publish/own-app-plan.md), the
+[name and trademark check](../publish/names-and-trademarks.md) and the [privacy policy draft](../publish/privacy-policy.md).
+This repository stays for personal use on the owner's phone.
