@@ -30,7 +30,8 @@
     "scoringVersion": "Scoring version",
     "sourceCode": "Source code",
     "sourceCodeLabel": "Source code, opens outside the app",
-    "reportBug": "Report a problem"
+    "reportBug": "Report a problem",
+    "licenses": "Open-source licences"
   },
   "data": {
     "title": "Your data",
@@ -132,5 +133,11 @@
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
     "cardBody": "A few minutes of slow breathing to settle."
+  },
+  "licenses": {
+    "title": "Open-source licences",
+    "intro": "Pulse is free for noncommercial use. Its code and the works it builds on are used under these licences.",
+    "open": "Open source",
+    "openLabel": "{{name}}, opens outside the app"
   }
 }

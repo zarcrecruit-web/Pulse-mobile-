@@ -61,6 +61,7 @@ const INFO_KEY = {
   "VO2 max": "vo2Max",
   "Lean body mass": "leanBodyMass",
   "Pace of Aging": "paceOfAging",
+  "Aging Rate": "paceOfAging",
   "Pulse Age history": "pulseAgeHistory",
   "Percentile": "percentile",
   "VO2 max trend": "vo2MaxTrend",

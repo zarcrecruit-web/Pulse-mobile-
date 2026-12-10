@@ -30,7 +30,8 @@
     "scoringVersion": "Wersja punktacji",
     "sourceCode": "Kod źródłowy",
     "sourceCodeLabel": "Kod źródłowy, otwiera się poza aplikacją",
-    "reportBug": "Zgłoś problem"
+    "reportBug": "Zgłoś problem",
+    "licenses": "Licencje open source"
   },
   "data": {
     "title": "Twoje dane",
@@ -138,5 +139,11 @@
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
     "cardBody": "Kilka minut spokojnego oddechu, żeby się wyciszyć."
+  },
+  "licenses": {
+    "title": "Licencje open source",
+    "intro": "Pulse jest darmowy do użytku niekomercyjnego. Jego kod i dzieła, na których się opiera, są używane na tych licencjach.",
+    "open": "Otwórz źródło",
+    "openLabel": "{{name}}, otwiera się poza aplikacją"
   }
 }

@@ -30,7 +30,8 @@
     "scoringVersion": "Version du calcul",
     "sourceCode": "Code source",
     "sourceCodeLabel": "Code source, s’ouvre hors de l’app",
-    "reportBug": "Signaler un problème"
+    "reportBug": "Signaler un problème",
+    "licenses": "Licences open source"
   },
   "data": {
     "title": "Tes données",
@@ -135,5 +136,11 @@
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
     "cardBody": "Quelques minutes de respiration lente pour te poser."
+  },
+  "licenses": {
+    "title": "Licences open source",
+    "intro": "Pulse est gratuit pour un usage non commercial. Son code et les œuvres sur lesquelles il repose sont utilisés sous ces licences.",
+    "open": "Ouvrir la source",
+    "openLabel": "{{name}}, s’ouvre hors de l’app"
   }
 }

@@ -1,6 +1,6 @@
 // About (U21): one line, the version (and the scoring version in development builds), the repo, and Report a bug (the in-app report page,
 // docs/telemetry.md § Shake to report). Ported from
-// pulse (app)/more/About.tsx. Licence and full credits stay in LICENSE, NOTICE and the README.
+// pulse (app)/more/About.tsx. The licence and every notice are on Open-source licences (src/screens/more/Licenses.tsx).
 import { Linking, View } from "react-native";
 import { push } from "@/ui/navigate";
 import { useTranslation } from "react-i18next";
@@ -41,6 +41,10 @@ export function About({ version, scoringVersion }: { version: string; scoringVer
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="shrink text-[13px] font-bold uppercase tracking-[0.1em]">{t("about.reportBug")}</Text>
         </Button>
       </View>
+      {/* PolyForm Noncommercial and the works Pulse ships ask that their terms and notices travel with every copy. */}
+      <Button variant="outline" className="mt-2" onPress={() => push("/more/licenses")}>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="shrink text-[13px] font-bold uppercase tracking-[0.1em]">{t("about.licenses")}</Text>
+      </Button>
     </SectionShell>
   );
 }

@@ -30,7 +30,8 @@
     "scoringVersion": "Bewertungsversion",
     "sourceCode": "Quellcode",
     "sourceCodeLabel": "Quellcode, öffnet außerhalb der App",
-    "reportBug": "Problem melden"
+    "reportBug": "Problem melden",
+    "licenses": "Open-Source-Lizenzen"
   },
   "data": {
     "title": "Deine Daten",
@@ -132,5 +133,11 @@
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
     "cardBody": "Ein paar Minuten langsames Atmen zum Runterkommen."
+  },
+  "licenses": {
+    "title": "Open-Source-Lizenzen",
+    "intro": "Pulse ist für nichtkommerzielle Nutzung frei. Der Code und die Werke, auf denen er aufbaut, werden unter diesen Lizenzen genutzt.",
+    "open": "Quelle öffnen",
+    "openLabel": "{{name}}, öffnet außerhalb der App"
   }
 }

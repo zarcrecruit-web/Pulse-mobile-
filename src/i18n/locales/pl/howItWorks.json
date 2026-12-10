@@ -204,7 +204,7 @@
     "s0R8Detail": "100 minus Twój % tkanki tłuszczowej. Odniesienie: 100 minus typowa zawartość tłuszczu dla Twojego wieku i płci.",
     "s1Title": "Jak jest ważone",
     "s1P0": "Pulse przelicza iloraz hazardów każdego czynnika na lata, mnożąc jego logarytm naturalny przez 10. Stałe wagi ograniczają nakładanie się wpływu długości snu, kroków, czasu w strefach tętna i tętna spoczynkowego. Brakujące czynniki wnoszą zero lat.",
-    "s1P1": "Pace of Aging to Twój Pulse Age podzielony przez Twój wiek, od 0,6x do 1,6x.",
+    "s1P1": "Aging Rate to Twój Pulse Age podzielony przez Twój wiek, od 0,6x do 1,6x.",
     "s2Title": "Co znaczą progi",
     "s2R0Term": "Młodziej niż Twój wiek",
     "s2R0Detail": "Twoje czynniki łącznie biją odniesienie.",

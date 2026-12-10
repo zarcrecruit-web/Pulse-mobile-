@@ -30,7 +30,8 @@
     "scoringVersion": "Versão da pontuação",
     "sourceCode": "Código-fonte",
     "sourceCodeLabel": "Código-fonte, abre fora do app",
-    "reportBug": "Relatar um problema"
+    "reportBug": "Relatar um problema",
+    "licenses": "Licenças de código aberto"
   },
   "data": {
     "title": "Seus dados",
@@ -135,5 +136,11 @@
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
     "cardBody": "Alguns minutos de respiração lenta para se acalmar."
+  },
+  "licenses": {
+    "title": "Licenças de código aberto",
+    "intro": "O Pulse é gratuito para uso não comercial. Seu código e as obras em que se baseia são usados sob estas licenças.",
+    "open": "Abrir fonte",
+    "openLabel": "{{name}}, abre fora do app"
   }
 }

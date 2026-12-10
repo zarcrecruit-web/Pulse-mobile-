@@ -1,8 +1,8 @@
 # Workout UI: the WHOOP activity flow
 
-The live workout follows WHOOP's Android activity flow screen by screen. Every element below was read off a real WHOOP screenshot. The screenshots are in `reference/`, and each section names the files it uses. Where Pulse has no data for an element, the section says what Pulse shows instead. Where no screenshot exists, the section says the screen is Pulse's own.
+The live workout follows WHOOP's Android activity flow screen by screen. Every element below was read off public screenshots of that app. Those screenshots were removed from this repository (they are another company's copyrighted work), so the file names the sections mention no longer exist. Where Pulse has no data for an element, the section says what Pulse shows instead. Where no screenshot exists, the section says the screen is Pulse's own.
 
-Sources: r/whoop posts (read through a logged-in browser), WHOOP Community threads, two 2026 YouTube walkthroughs ("How to Log an Activity in WHOOP (2026 Update)", "FULL WHOOP App Walkthrough (2026 Update)") and the reference set in `~/personal/pulse-all/pulse/docs/design/reference/raw/`. The Esquire "Oura vs WHOOP" image with a blue "Recording / Pause / End activity" panel is Oura's screen, so it is not used.
+Sources: r/whoop posts (read through a logged-in browser), WHOOP Community threads, two 2026 YouTube walkthroughs ("How to Log an Activity in WHOOP (2026 Update)", "FULL WHOOP App Walkthrough (2026 Update)"). The Esquire "Oura vs WHOOP" image with a blue "Recording / Pause / End activity" panel is Oura's screen, so it is not used.
 
 ```mermaid
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
 
 ## Where it starts
 
-WHOOP has no workout tab. Its bottom bar is Home, Health, Community and More, and an activity starts from Home (`reference/start-flow-2026.jpg`, left):
+WHOOP has no workout tab. Its bottom bar is Home, Health, Community and More, and an activity starts from Home:
 
 - The Today's Activities card ends with two buttons side by side: "+ ADD ACTIVITY" and "◷ START ACTIVITY" (stopwatch icon).
 - The My Day "+" menu lists Start Activity first (`~/personal/pulse-all/pulse/docs/research/whoop-walkthrough/home-plus-menu-open.png`).

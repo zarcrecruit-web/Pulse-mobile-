@@ -1,6 +1,6 @@
 # Live workout recorder
 
-Start a workout from Home: **Start activity** on the Today's Activities card, or the first entry in My Day's **+** menu. The screens follow WHOOP's activity flow; `whoop-ui.md` has the spec and `reference/` the screenshots it was read from. `/workout-live` (the notification, Strain, More and onboarding link there) opens the running workout, else the start screen. Recorded workouts show among the day's activities and open `/workout/[id]`, where they can be deleted. The earlier Strain Coach screen is removed: the live dial now shows the day's Strain against its target.
+Start a workout from Home: **Start activity** on the Today's Activities card, or the first entry in My Day's **+** menu. The screens follow WHOOP's activity flow; `whoop-ui.md` has the spec (the screenshots it was read from are not kept in this repository). `/workout-live` (the notification, Strain, More and onboarding link there) opens the running workout, else the start screen. Recorded workouts show among the day's activities and open `/workout/[id]`, where they can be deleted. The earlier Strain Coach screen is removed: the live dial now shows the day's Strain against its target.
 
 ## Recording
 
