@@ -25,16 +25,39 @@ WHOOP ONE, WHOOP PEAK, WHOOP MG, WHOOP UNITE, WHOOP CONNECTED CARE, ANY-WEAR, FA
 "Pulse" is used by many apps, so the store needs another name. Names were checked in both registers and against
 the App Store.
 
-| Name | Idea behind it | US | EU | Apps found |
-|---|---|---|---|---|
-| **Oakbeat** | Oak (steady strength) + heartbeat | Nothing | Nothing | None |
-| **Restline** | Rest + baseline: your rest measured against your own normal | Nothing | Only different words (Crestline) | None |
-| Heartwood | The hard core of a tree: strength from inside | Live marks in other fields, and HEARTWOOD VAULT pending for software | not checked | None |
+**Clear everywhere** (no trademark in the US or the EU, no app with the name found):
 
-Dropped because they are taken: **Ebbwell** (an open-source period tracker), **Tendwell** (a dog care app and a
-clinic), **Kairn** (a running coach app).
+| Name | Idea behind it |
+|---|---|
+| **Oakbeat** | Oak (steady strength) + heartbeat |
+| **Northbeat** | Your heart as a compass: your own true north |
+| **Evenbeat** | A steady, even heartbeat: balance between effort and rest |
+| **Stillbeat** | A calm heart: rest and stillness |
+| **Morrowmark** | Your mark for tomorrow: how ready you are for the next day |
+| **Oakrest** | Strong as an oak, well rested |
+| **Restline** | Rest + baseline: your rest measured against your own normal (EU: only Crestline, a different word) |
+| **Lumarest** | Light (luma) + rest: waking up rested |
+| **Restfold** | Rest folding back into strength |
+| **Fernbeat** | A fern unrolling: growth through recovery, with a heartbeat |
+| **Vishram** | Hindi and Sanskrit for rest (विश्राम) |
+| **Tidebeat** | Energy that comes and goes like a tide. Close to "Tide", an existing sleep and focus app |
 
-Recommended: **Oakbeat**, then **Restline**.
+**Usable, but the name is already a trademark in another field:**
+
+| Name | Registered for |
+|---|---|
+| Heartloom | Clothing (US, class 25) |
+| Heartwood | Games, coffee and others; HEARTWOOD VAULT pending for software |
+| Aaram (Hindi for comfort) | Perfume (US, pending) |
+| Oakline | Furniture and real estate (US); "Oak" is also a meditation app |
+
+**Dropped, because an app or a software trademark already uses the name:** Ebbwell (period tracker), Tendwell
+(dog care app), Kairn (running coach app), Restwise (athlete recovery app), Beatwell (heart rhythm app), Dawnly
+(news app), Vigora (several "Vigor" health apps), Hridaya (Hridayam, a heart app), Steadyline (US software
+trademark), Brightbeat (Bright, a heart rate app), Calmwood (Calmwoods, a meditation app), Ojas (several wellness apps).
+
+Recommended: **Oakbeat**, **Northbeat** or **Evenbeat**: short, easy to say in any language, and the "beat" tells
+people it is about the heart.
 
 Before committing to the name:
 
