@@ -1,5 +1,7 @@
 # App name and feature names: trademark check
 
+**Chosen on 2026-12-10: Hivo.** The new app lives in its own project, `F:\Projects\Hivo`, started from zero.
+
 Checked on 2026-12-10 in the US register ([USPTO Trademark Search](https://tmsearch.uspto.gov)) and the EU
 register ([EUIPO eSearch plus](https://euipo.europa.eu/eSearch/)). This is a search, not legal advice: a trademark
 lawyer's clearance search is the only firm answer, and new filings appear every day.
